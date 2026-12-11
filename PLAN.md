@@ -116,7 +116,9 @@ Not in the repo (.gitignore): data/raw, data/runs, data/state, data/digest, data
   refuses bad plans). watchlist.json is now personal (gitignored); watchlist.example.json is in git; scripts load it via
   scripts/watchlist.mjs. Found + fixed: morning run only had 1 hour of news; "digest.mjs prep --fetch" now gets 24h.
   Tried as a new user (Bitcoin, Nvidia, oil, AI chips): 110-145 stories per item.
-- V2. Prices in the morning news: one line per item (price + 24h change), from the free named sources, checked by code.
+- [x] V2 prices (done 2026-12-12): scripts/prices.mjs. One dated line per item under its name ("$46,497 · down 1.9% in 24h ·
+  CoinGecko, as of Dec 12"). Downloads saved in <digest>/raw; build recomputes and refuses on mismatch (tested by tampering).
+  Known: FRED oil lags days (showed Dec 8 on Dec 12); the date makes that visible. Option later: Yahoo futures for fresher oil.
 - V3. News spike in the morning news: "unusual amount of news today" flag from the existing spike detector.
 - V4. Simplify the skill: morning news + setup first; old fact-check/cards flow moved to a separate, optional section.
 - V5. Install in one step: Claude Code plugin from the GitHub repo + AGENTS.md so Codex can run it too.

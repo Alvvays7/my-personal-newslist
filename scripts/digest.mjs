@@ -11,6 +11,7 @@
 //   - no advice wording
 import fs from "node:fs";
 import path from "node:path";
+import { fetchPrices, computePrice, priceLine } from "./prices.mjs";
 import { loadWatchlist } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -87,6 +88,17 @@ export function checkLines(prep, lines) {
   return problems;
 }
 
+// every price shown must equal a fresh recompute from the saved downloads
+export function checkPrices(prep, watchlist, rawDir) {
+  const problems = [], byId = Object.fromEntries(watchlist.items.map(i => [i.id, i]));
+  for (const i of prep.items) {
+    if (!i.price || i.price.error) continue;
+    const re = byId[i.id] ? computePrice(byId[i.id], rawDir) : null;
+    if (JSON.stringify(re) !== JSON.stringify(i.price)) problems.push(`${i.id}: price ${JSON.stringify(i.price)} does not match the saved download (${JSON.stringify(re)})`);
+  }
+  return problems;
+}
+
 // ---------- render ----------
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // the user's own local day (they read it in the morning where they live)
@@ -98,6 +110,7 @@ export function renderMd(prep, lines) {
   for (const i of prep.items) {
     const arr = lines.items[i.id] || [], byId = Object.fromEntries(i.stories.map(s => [s.id, s]));
     md += `\n**${i.name}**\n`;
+    if (i.price) md += `_${priceLine(i.price)}_\n`;
     if (!arr.length) { md += `- Nothing new worth your time.\n`; continue; }
     for (const l of arr) { const first = byId[l.stories[0]]; md += `- ${l.text} [read](${first.url})${l.stories.length > 1 ? ` (+${l.stories.length - 1} more)` : ""}\n`; }
   }
@@ -111,7 +124,7 @@ export function renderHtml(prep, lines) {
     const body = arr.length ? arr.map(l => `<li><div class="line">${esc(l.text)}</div><details><summary>${l.stories.length} source${l.stories.length > 1 ? "s" : ""}</summary><ul>${
       l.stories.map(id => byId[id]).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <span>${esc(s.outlet)}</span></li>`).join("")}</ul></details></li>`).join("")
       : `<li><div class="line quiet">Nothing new worth your time.</div></li>`;
-    return `<section><h2>${esc(i.name)}</h2><ul class="lines">${body}</ul><div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})</div></section>`;
+    return `<section><h2>${esc(i.name)}</h2>${i.price ? `<div class="price">${esc(priceLine(i.price))}</div>` : ""}<ul class="lines">${body}</ul><div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})</div></section>`;
   }).join("");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -122,7 +135,7 @@ main{max-width:640px;margin:0 auto;padding:22px 18px 40px}h1{font-size:24px;marg
 section{border-top:1px solid #2a313c;padding:14px 0 6px}h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#f2b84b;margin:0 0 6px}
 ul.lines{list-style:none;margin:0;padding:0}ul.lines>li{padding:7px 0}.line{font-weight:600}.line.quiet{font-weight:400;color:#9aa5b1}
 details{font-size:13px;color:#9aa5b1;margin-top:2px}summary{cursor:pointer}details ul{margin:6px 0 0;padding-left:18px}details a{color:#c9d1d9}details span{color:#6e7681}
-.skip{color:#6e7681;font-size:12.5px;margin:4px 0 6px}footer{color:#6e7681;font-size:12px;margin-top:18px}
+.price{color:#c9d1d9;font-size:14px;margin:-2px 0 6px}.skip{color:#6e7681;font-size:12.5px;margin:4px 0 6px}footer{color:#6e7681;font-size:12px;margin-top:18px}
 </style></head><body><main>
 <h1><b>Receipts</b>: your news</h1>
 <div class="sub">${esc(dayName(prep.generated_at))} · last ${prep.hours} hours</div>
@@ -154,14 +167,16 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     const prep = prepStories(readJson(feedFile), loadWatchlist(), now, hours);
     const dir = path.join(ROOT, "data/digest", localDate(now));
     fs.mkdirSync(dir, { recursive: true });
+    const prices = await fetchPrices(loadWatchlist(), dir);
+    for (const i of prep.items) i.price = prices[i.id] || null;
     fs.writeFileSync(path.join(dir, "stories.json"), JSON.stringify(prep, null, 2) + "\n");
     fs.writeFileSync(path.join(dir, "stories.txt"), storiesText(prep));
     console.log(path.relative(ROOT, dir));
-    for (const i of prep.items) console.log(`  ${i.name}: ${i.stories.length} stories`);
+    for (const i of prep.items) console.log(`  ${i.name}: ${i.stories.length} stories${i.price ? " · " + priceLine(i.price) : ""}`);
   } else if (cmd === "build") {
     const dir = path.resolve(arg);
     const prep = readJson(path.join(dir, "stories.json")), lines = readJson(path.join(dir, "lines.json"));
-    const problems = checkLines(prep, lines);
+    const problems = [...checkLines(prep, lines), ...checkPrices(prep, loadWatchlist(), path.join(dir, "raw"))];
     if (problems.length) { console.error("REFUSED, nothing written:\n- " + problems.join("\n- ")); process.exit(1); }
     fs.writeFileSync(path.join(dir, "digest.md"), renderMd(prep, lines));
     fs.writeFileSync(path.join(dir, "digest.html"), renderHtml(prep, lines));

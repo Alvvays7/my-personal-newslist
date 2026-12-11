@@ -1,0 +1,67 @@
+// One price line per item for the morning news. Downloads are saved in <dir>/raw; every number shown is
+// recomputed from those saved files (computePrice) and the build refuses if the two disagree.
+//   crypto  (CoinGecko): price now + 24h change as CoinGecko reports it
+//   stock   (Yahoo):     last daily close vs the one before (or "today so far" while the market is open)
+//   FRED    (oil etc.):  last daily value vs the one before; FRED is often a few days behind, so the date is always shown
+// Topics have no price.
+import fs from "node:fs";
+import path from "node:path";
+import * as src from "./sources.mjs";
+
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fdate = d => `${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;
+const r = (x, n) => +x.toFixed(n);
+
+export async function fetchPrices(watchlist, dir) {
+  const rawDir = path.join(dir, "raw"); fs.mkdirSync(rawDir, { recursive: true });
+  const errors = {};
+  const cg = watchlist.items.filter(i => i.price && i.price.source === "coingecko").map(i => i.price.id);
+  if (cg.length) try { await src.coingeckoPrices(cg, rawDir); } catch (e) { for (const i of watchlist.items) if (i.price && i.price.source === "coingecko") errors[i.id] = e.message; }
+  for (const i of watchlist.items) {
+    if (!i.price || i.price.source === "coingecko") continue;
+    try { i.price.source === "yahoo" ? await src.yahoo(i.price.id, rawDir) : await src.fred(i.price.id, rawDir); }
+    catch (e) { errors[i.id] = e.message; }
+  }
+  const out = {};
+  for (const i of watchlist.items) out[i.id] = errors[i.id] ? { error: errors[i.id] } : computePrice(i, rawDir);
+  return out;
+}
+
+// pure (reads only the saved files): the numbers for one item, or null for a topic
+export function computePrice(item, rawDir) {
+  if (!item.price) return null;
+  const { source, id } = item.price;
+  if (source === "coingecko") {
+    const f = path.join(rawDir, "coingecko_price.json");
+    if (!fs.existsSync(f)) return { error: "no CoinGecko download" };
+    const p = JSON.parse(fs.readFileSync(f, "utf8"))[id];
+    if (!p || typeof p.usd !== "number") return { error: `CoinGecko returned no price for "${id}"` };
+    return { source: "CoinGecko", series: id, value: p.usd, change_pct: typeof p.usd_24h_change === "number" ? r(p.usd_24h_change, 2) : null,
+      basis: "24h", as_of: new Date(p.last_updated_at * 1000).toISOString().replace(/\.\d+Z$/, "Z"), currency: "USD" };
+  }
+  const f = path.join(rawDir, source === "yahoo" ? `yahoo_${id}.json` : `fred_${id}.csv`);
+  if (!fs.existsSync(f)) return { error: `no ${source} download` };
+  const text = fs.readFileSync(f, "utf8");
+  const s = source === "yahoo" ? src.parse.yahoo(text) : src.parse.fred(text);
+  if (s.length < 2) return { error: `${source} returned too little data for "${id}"` };
+  const a = s[s.length - 2], b = s[s.length - 1];
+  const cur = source === "yahoo" ? (JSON.parse(text).chart.result[0].meta.currency || "USD") : "USD";
+  return { source: source === "yahoo" ? "Yahoo Finance" : "FRED", series: id, value: b.value, prev: a.value, prev_date: a.date,
+    change_pct: r((b.value / a.value - 1) * 100, 2), basis: "day", as_of: b.date, currency: cur };
+}
+
+const money = (v, cur) => {
+  const n = v >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 })
+    : v >= 1 ? v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : v.toLocaleString("en-US", { maximumSignificantDigits: 4 });
+  return cur === "USD" ? "$" + n : `${n} ${cur}`;
+};
+// one plain line, e.g. "$46,495 · down 2.1% in 24h · CoinGecko, Dec 12"  /  "$84.21 · down 0.6% since Dec 5 · FRED, Dec 8"
+export function priceLine(p) {
+  if (!p) return null;
+  if (p.error) return `price unavailable today (${p.error})`;
+  const ch = p.change_pct == null ? "" : ` · ${p.change_pct > 0 ? "up" : p.change_pct < 0 ? "down" : "flat"}${p.change_pct ? " " + Math.abs(p.change_pct).toFixed(1) + "%" : ""} ${p.basis === "24h" ? "in 24h" : `since ${fdate(p.prev_date)}`}`;
+  // CoinGecko gives a moment: show the reader's local day. Daily series give a trading day: show it as is.
+  const when = p.basis === "24h" ? (d => `${MON[d.getMonth()]} ${d.getDate()}`)(new Date(p.as_of)) : fdate(p.as_of);
+  return `${money(p.value, p.currency)}${ch} · ${p.source}, as of ${when}`;
+}

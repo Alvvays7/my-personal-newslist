@@ -27,7 +27,8 @@ Rules: read CLAUDE.md and FACTCHECK.md in the project root. The short version:
 Short, plain-English lines about what the user follows. Code gathers stories and checks your lines; you only write the lines.
 1. `node scripts/digest.mjs prep --fetch` (downloads the last 24 hours of news, about 10 seconds per search).
    If it says there is no watchlist yet, do "First-time setup" below first.
-   It prints a folder like `data/digest/2026-12-12`. Read `stories.txt` there: every story of the last 24 hours, per item, with ids.
+   It prints a folder like `data/digest/2026-12-12`, plus each item's price line (fetched and saved by code; never write
+   prices yourself, the page shows them). Read `stories.txt` there: every story of the last 24 hours, per item, with ids.
 2. Write `<folder>/lines.json`:
 ```json
 { "items": { "btc": [ { "text": "Bitcoin slid under $46K after briefly topping $50K.", "stories": ["btc-2", "btc-1"] } ], "wti": [] } }

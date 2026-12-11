@@ -237,5 +237,27 @@ console.log("\n13. First-time watchlist setup");
   });
 }
 
+console.log("\n14. Prices in the morning news (recomputed from saved downloads)");
+{
+  const { computePrice, priceLine } = await import("../scripts/prices.mjs");
+  const { checkPrices } = await import("../scripts/digest.mjs");
+  const raw = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-prices-"));
+  fs.writeFileSync(path.join(raw, "coingecko_price.json"), JSON.stringify({ bitcoin: { usd: 46497.12, usd_24h_change: -1.9349, last_updated_at: 1797037200 } }));
+  fs.writeFileSync(path.join(raw, "fred_DCOILWTICO.csv"), "observation_date,DCOILWTICO\n2026-12-04,85.10\n2026-12-07,83.55\n2026-12-08,\n");
+  const ts = [Date.parse("2026-12-10T14:30:00Z") / 1000, Date.parse("2026-12-11T14:30:00Z") / 1000];
+  fs.writeFileSync(path.join(raw, "yahoo_NVDA.json"), JSON.stringify({ chart: { result: [{ meta: { currency: "USD" }, timestamp: ts, indicators: { quote: [{ close: [125.57, 127.695] }] } }] } }));
+  const wl = { items: [{ id: "btc", price: { source: "coingecko", id: "bitcoin" } }, { id: "nvda", price: { source: "yahoo", id: "NVDA" } }, { id: "oil", price: { source: "fred", id: "DCOILWTICO" } }, { id: "ai", news_queries: ["AI"] }] };
+  const P = Object.fromEntries(wl.items.map(i => [i.id, computePrice(i, raw)]));
+  t("crypto: price and 24h change as CoinGecko reports them", () => { eq(P.btc.value, 46497.12); eq(P.btc.change_pct, -1.93); });
+  t("stock: last close vs the one before", () => { eq(P.nvda.value, 127.695); eq(P.nvda.change_pct, 1.69); eq(P.nvda.as_of, "2026-12-11"); });
+  t("FRED: a blank day is skipped, never filled", () => { eq(P.oil.as_of, "2026-12-07"); eq(P.oil.prev_date, "2026-12-04"); });
+  t("topic: no price", () => eq(P.ai, null));
+  t("price line is plain and dated", () => { eq(priceLine(P.nvda), "$127.70 · up 1.7% since Dec 10 · Yahoo Finance, as of Dec 11"); eq(priceLine(P.oil), "$83.55 · down 1.8% since Dec 4 · FRED, as of Dec 7"); });
+  t("a missing source says so instead of guessing", () => ok(computePrice({ price: { source: "yahoo", id: "XYZ" } }, raw).error));
+  const prep = { items: wl.items.map(i => ({ id: i.id, price: P[i.id] })) };
+  t("matching prices pass the build check", () => eq(checkPrices(prep, wl, raw), []));
+  t("an edited price fails the build check", () => { const bad = JSON.parse(JSON.stringify(prep)); bad.items[0].price.value = 56497.12; ok(checkPrices(bad, wl, raw).length === 1); });
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
