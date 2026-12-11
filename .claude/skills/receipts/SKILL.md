@@ -11,9 +11,22 @@ Rules: read CLAUDE.md and FACTCHECK.md in the project root. The short version:
 - **No advice.** Never say buy, sell, or what the user "should" do. Facts and history only.
 - If something failed or can't be checked, say so. Never fill a gap.
 
+## First-time setup (no watchlist.json yet, or the user wants to change what they follow)
+1. Ask in plain words: "What do you want to follow? Coins, stocks, oil or gold, or topics like 'AI chips'." Up to 15 things.
+2. For each thing with a price: `node scripts/setup_watchlist.mjs find "<name>"`. Pick what the user means (a company's
+   main stock, e.g. NVDA, not futures or tokens; for oil the FRED series). If two different things fit, ask them.
+   Topics ("AI chips", "interest rates") have no price: kind "topic".
+3. Pick a news search per item (usually just the name). Check it: `node scripts/setup_watchlist.mjs news "<search>"`.
+   If the examples are mostly off-topic, make it more specific and check again.
+4. Write the plan to `data/setup_plan.json` (format at the top of scripts/setup_watchlist.mjs), then
+   `node scripts/setup_watchlist.mjs save data/setup_plan.json`. It tests every price source live and refuses if any fails.
+5. Show the user the saved list in one short line per item. Then run "Morning news" once so they see it working,
+   and offer "Every morning, automatically".
+
 ## Morning news (the default: use this when the user asks for their news / briefing)
 Short, plain-English lines about what the user follows. Code gathers stories and checks your lines; you only write the lines.
-1. `node scripts/live_count.mjs` (fetches fresh news, about 1 minute), then `node scripts/digest.mjs prep`.
+1. `node scripts/digest.mjs prep --fetch` (downloads the last 24 hours of news, about 10 seconds per search).
+   If it says there is no watchlist yet, do "First-time setup" below first.
    It prints a folder like `data/digest/2026-12-12`. Read `stories.txt` there: every story of the last 24 hours, per item, with ids.
 2. Write `<folder>/lines.json`:
 ```json

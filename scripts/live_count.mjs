@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { slug, parseItems } from "./news_counts.mjs";
 import { RULE, baselineAt, judge } from "./spike.mjs";
+import { loadWatchlist } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const STATE = path.join(ROOT, "data/state");
@@ -153,6 +154,6 @@ export async function runLive(wl, { fetchNews = true, log = console.log } = {}) 
 }
 
 if (process.argv[1] && process.argv[1].endsWith("live_count.mjs")) {
-  const wl = JSON.parse(fs.readFileSync(path.join(ROOT, "watchlist.json"), "utf8"));
+  const wl = loadWatchlist();
   await runLive(wl, { fetchNews: !process.argv.includes("--no-fetch") });
 }

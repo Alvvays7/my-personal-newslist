@@ -8,6 +8,7 @@ import * as src from "./sources.mjs";
 import { runLive, fetchWindow } from "./live_count.mjs";
 import { slug } from "./news_counts.mjs";
 import { historyBlock, onOrBefore } from "./history.mjs";
+import { loadWatchlist } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const KEEP_RUNS = 10;
@@ -20,7 +21,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const runId = iso(now).replace(/[-:]/g, "").slice(0, 13) + "Z";
 const runDir = path.join(ROOT, "data/runs", runId), rawDir = path.join(runDir, "raw");
 fs.mkdirSync(rawDir, { recursive: true });
-const wlAll = JSON.parse(fs.readFileSync(path.join(ROOT, "watchlist.json"), "utf8"));
+const wlAll = loadWatchlist();
 // --items btc,wti : only these items (used for spike alerts, so only the spiking item is fact-checked)
 const only = process.argv.includes("--items") ? process.argv[process.argv.indexOf("--items") + 1].split(",") : null;
 const wl = only ? { ...wlAll, items: wlAll.items.filter(i => only.includes(i.id)) } : wlAll;

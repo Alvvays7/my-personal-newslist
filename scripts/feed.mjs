@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { articleKey } from "./live_count.mjs";
+import { loadWatchlist } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const readJson = f => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
@@ -117,7 +118,7 @@ export function buildFeed({ out = path.join(ROOT, "data/feed.html"), nowMs = Dat
   const runsDir = path.join(ROOT, "data/runs");
   const briefings = fs.existsSync(runsDir) ? fs.readdirSync(runsDir).sort().map(r => readJson(path.join(runsDir, r, "briefing.json"))).filter(Boolean) : [];
   const stories = collectStories(readJson(path.join(ROOT, "data/state/feed.json")), briefings);
-  const html = renderFeed({ stories, watchlist: readJson(path.join(ROOT, "watchlist.json")), status: readJson(path.join(ROOT, "data/state/live_status.json")), builtAt: new Date(nowMs).toISOString() });
+  const html = renderFeed({ stories, watchlist: loadWatchlist(), status: readJson(path.join(ROOT, "data/state/live_status.json")), builtAt: new Date(nowMs).toISOString() });
   fs.writeFileSync(out, html);
   return { out, count: stories.length };
 }

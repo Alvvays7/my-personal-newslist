@@ -1,6 +1,7 @@
 // Plain-English morning briefing ("digest"). Code gathers stories and checks Claude's lines; Claude only writes the lines.
 // Usage:
-//   node scripts/digest.mjs prep [hours]   -> data/digest/<date>/stories.txt + stories.json (last 24h by default)
+//   node scripts/digest.mjs prep [hours] [--fetch]  -> data/digest/<date>/stories.txt + stories.json (last 24h by default);
+//                                          --fetch first downloads the last 24h of news for every search
 //   (Claude writes data/digest/<date>/lines.json, see the skill)
 //   node scripts/digest.mjs build <dir>    -> checks lines.json, then writes digest.md (chat) and digest.html (page)
 // Checks (build refuses on any problem, nothing written):
@@ -10,6 +11,7 @@
 //   - no advice wording
 import fs from "node:fs";
 import path from "node:path";
+import { loadWatchlist } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 export const MAX_LINES = 5, MAX_WORDS = 16, TOL = 0.02;
@@ -136,8 +138,20 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
   if (cmd === "prep") {
     const now = Date.now(), hours = +arg || 24;
     const feedFile = path.join(ROOT, "data/state/feed.json");
+    if (process.argv.includes("--fetch")) {
+      // the morning run: get the last 24 hours for every search (Google gives at most 100 per search, newest first),
+      // saved for the feed only; the spike counter's numbers are not touched
+      const { fetchWindow, addToFeed } = await import("./live_count.mjs");
+      const wl = loadWatchlist();
+      for (const i of wl.items) for (const q of [...(i.news_queries || []), ...(i.themes || [])]) {
+        try { const got = await fetchWindow(q, 24); addToFeed(got, { item: i.id, query: q }, new Date().toISOString().replace(/\.\d+Z$/, "Z"));
+          console.error(`fetched "${q}": ${got.length}${got.length >= 100 ? " (Google's cap: the 100 newest)" : ""}`); }
+        catch (e) { console.error(`fetch failed for "${q}": ${e.message}`); }
+        await new Promise(r => setTimeout(r, 8000));
+      }
+    }
     if (!fs.existsSync(feedFile)) { console.error("No saved stories yet. Run: node scripts/live_count.mjs"); process.exit(1); }
-    const prep = prepStories(readJson(feedFile), readJson(path.join(ROOT, "watchlist.json")), now, hours);
+    const prep = prepStories(readJson(feedFile), loadWatchlist(), now, hours);
     const dir = path.join(ROOT, "data/digest", localDate(now));
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "stories.json"), JSON.stringify(prep, null, 2) + "\n");

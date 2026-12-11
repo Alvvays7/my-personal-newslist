@@ -24,9 +24,9 @@ Needs [Node.js](https://nodejs.org) 20+ and Claude Code (or Codex). No packages 
 git clone <this repo>
 cd receipts
 ```
-1. Edit `watchlist.json` with your own items (the ones there are examples).
-2. Open the folder in Claude Code and ask: **"what's my news?"**
-   The `receipts` skill (`.claude/skills/receipts/`) does the rest.
+1. Open the folder in Claude Code and say what you follow, e.g. **"set up my watchlist: Bitcoin, Nvidia, oil and AI chips"**.
+   Claude finds the right free price source for each, tests it live, and saves your list (it stays on your computer).
+2. Ask: **"what's my news?"** The `receipts` skill (`.claude/skills/receipts/`) does the rest.
 
 3. Want it every morning? Ask Claude: **"send me my news every morning"**. It asks you where (a pop-up on your
    computer, or your phone via the free ntfy app or the Claude app) and what time, sends a test, then schedules it.

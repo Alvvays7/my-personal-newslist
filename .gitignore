@@ -12,3 +12,6 @@ delivery.json
 .claude/settings.local.json
 .DS_Store
 node_modules/
+
+# Your own watchlist (personal; watchlist.example.json shows the format)
+watchlist.json

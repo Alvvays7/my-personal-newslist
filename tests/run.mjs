@@ -217,5 +217,25 @@ console.log("\n12. Morning notification");
   t("delivery: valid choices pass", () => { eq(checkDelivery({ notify: "computer", time: "07:00" }), []); eq(checkDelivery({ notify: "none" }), []); });
 }
 
+console.log("\n13. First-time watchlist setup");
+{
+  const { checkPlan, buildWatchlist } = await import("../scripts/setup_watchlist.mjs");
+  const good = [
+    { name: "Bitcoin", kind: "crypto", price: { source: "coingecko", id: "bitcoin" }, news: "bitcoin" },
+    { name: "Nvidia", kind: "stock", price: { source: "yahoo", id: "NVDA" }, news: "Nvidia" },
+    { name: "AI chips", kind: "topic", news: "AI chips" }];
+  t("a good plan passes", () => eq(checkPlan(good), []));
+  t("a stock without a price source is refused", () => ok(checkPlan([{ name: "Nvidia", kind: "stock", news: "Nvidia" }]).some(p => /needs price/.test(p))));
+  t("a topic with a price is refused", () => ok(checkPlan([{ name: "AI", kind: "topic", news: "AI", price: { source: "yahoo", id: "NVDA" } }]).some(p => /topic has no price/.test(p))));
+  t("the same thing twice is refused", () => ok(checkPlan([good[0], { ...good[0] }]).some(p => /listed twice/.test(p))));
+  t("more than 15 items is refused", () => ok(checkPlan(Array.from({ length: 16 }, (_, i) => ({ name: "T" + i, kind: "topic", news: "t" + i }))).some(p => /max 15/.test(p))));
+  const wl = buildWatchlist(good);
+  t("watchlist gets simple ids, news searches, and long Bitcoin history", () => {
+    eq(wl.items.map(i => i.id), ["bitcoin", "nvidia", "ai-chips"]);
+    eq(wl.items[0].history, { source: "fred", id: "CBBTCUSD" });
+    eq(wl.items[2].price, undefined); eq(wl.items[1].news_queries, ["Nvidia"]);
+  });
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

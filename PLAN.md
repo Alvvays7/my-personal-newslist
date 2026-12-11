@@ -110,3 +110,14 @@ Most important now: news that is dead easy to understand. Later, slowly: consequ
 
 ## 2026-12-12: GitHub repo created (PRIVATE): https://github.com/Alvvays7/receipts, MIT license, branch main.
 Not in the repo (.gitignore): data/raw, data/runs, data/state, data/digest, data/feed.html (each user's own run data).
+
+## v1 "the whole tracker" (proposed 2026-12-12, waiting for approval). Build all, then try it end to end.
+- [x] V1 easy setup (done 2026-12-12): scripts/setup_watchlist.mjs find / news / save (tests every price source live,
+  refuses bad plans). watchlist.json is now personal (gitignored); watchlist.example.json is in git; scripts load it via
+  scripts/watchlist.mjs. Found + fixed: morning run only had 1 hour of news; "digest.mjs prep --fetch" now gets 24h.
+  Tried as a new user (Bitcoin, Nvidia, oil, AI chips): 110-145 stories per item.
+- V2. Prices in the morning news: one line per item (price + 24h change), from the free named sources, checked by code.
+- V3. News spike in the morning news: "unusual amount of news today" flag from the existing spike detector.
+- V4. Simplify the skill: morning news + setup first; old fact-check/cards flow moved to a separate, optional section.
+- V5. Install in one step: Claude Code plugin from the GitHub repo + AGENTS.md so Codex can run it too.
+Then: one full real test (scheduled run -> notification). Later: consequences, sentiment, tweets.
