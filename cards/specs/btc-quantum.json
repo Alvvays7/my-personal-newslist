@@ -1,0 +1,32 @@
+{
+  "id": "btc-quantum",
+  "claim": {
+    "text": "Bitcoin is tanking amid rising quantum computing risks.",
+    "as_seen": [
+      { "name": "CBS News headline", "date": "2026-12-03", "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9lV1pWcEd2azdzaHBweXh4WjBHY1lCd0ttYk1RLVRwNXZSbkcyV1VOV3V2VkxCT3NEOGduU1Fac0s0TklreFFnUFZnT0hpckthVk1nRlFmRURjSjJ0Yzl4SjhMZEJ4WjNwSElqTmRTdFRyamM?oc=5" }
+    ],
+    "number": null,
+    "cause": "quantum computing risks"
+  },
+  "series": [{ "source": "fred", "id": "CBBTCUSD" }],
+  "news_counts": [{ "id": "bq", "file": "data/news_counts/bitcoin-quantum.json" }],
+  "facts": [
+    { "id": "spike", "kind": "first_spike", "label": "First quantum news spike", "counts": "bq", "from": "2026-11-01" },
+    { "id": "before", "kind": "change", "label": "Peak to the day before the spike", "series": "fred:CBBTCUSD", "from": "peak:2024-01-01..2026-12-02", "to": "2026-12-02" },
+    { "id": "after", "kind": "change", "label": "Day before the spike to latest", "series": "fred:CBBTCUSD", "from": "2026-12-02", "to": "latest" },
+    { "id": "share", "kind": "share_of_move", "label": "Share of the fall that came before the spike", "series": "fred:CBBTCUSD", "start": "peak:2024-01-01..2026-12-02", "mid": "2026-12-02", "end": "latest" }
+  ],
+  "chart": {
+    "series": "fred:CBBTCUSD",
+    "from": "2023-01-01",
+    "highlight": { "from": "peak:2024-01-01..2026-12-02", "to": "latest" },
+    "marks": [{ "fact": "spike", "label": "Quantum news spike" }]
+  },
+  "verdict": {
+    "label": "MISLEADING",
+    "sentence": "Bitcoin did crash, but {share.value} of its fall from the {before.from_date} peak happened before the quantum news spike on {spike.date}. The timing does not back quantum fears as the main cause."
+  },
+  "notes": [
+    "Spike: {spike.count} Google News articles on bitcoin quantum that day, {spike.ratio} the normal level. Prices alone can't prove or rule out a cause."
+  ]
+}

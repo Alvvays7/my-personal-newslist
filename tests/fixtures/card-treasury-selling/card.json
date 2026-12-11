@@ -1,0 +1,57 @@
+{
+  "mode": "receipts",
+  "version": 1,
+  "id": "treasury-selling",
+  "created_at": "2026-12-11T18:50:38Z",
+  "claim": {
+    "text": "Crypto-hoarding firms pose fresh threat to market after rout.",
+    "as_seen": [
+      {
+        "name": "Bloomberg News headline (via Bloomberg Law)",
+        "date": "2026-02-06",
+        "url": "https://news.bloomberglaw.com/financial-accounting/crypto-hoarding-firms-pose-fresh-threat-to-market-after-rout-1"
+      }
+    ],
+    "number": null,
+    "cause": "companies that hold bitcoin selling it",
+    "looked_for": "a free, named, daily series of how much bitcoin treasury companies buy or sell. None exists: their trades show up one company at a time, in filings and press releases, often weeks later. The price series alone can't separate their selling from everyone else's."
+  },
+  "verdict": {
+    "label": "CAN'T TELL",
+    "sentence": "Some bitcoin treasury companies are selling coins, but no free data shows how much of the market's selling is theirs. Without that, a price chart can't confirm or rule out this threat."
+  },
+  "notes": [
+    "What would answer it: a total of treasury company sales by day, set against the price. If you know a free, named source for that, we can check this claim properly.",
+    "Receipts says CAN'T TELL instead of guessing."
+  ],
+  "facts": {},
+  "chart": null,
+  "series": {},
+  "spec": {
+    "id": "treasury-selling",
+    "claim": {
+      "text": "Crypto-hoarding firms pose fresh threat to market after rout.",
+      "as_seen": [
+        {
+          "name": "Bloomberg News headline (via Bloomberg Law)",
+          "date": "2026-02-06",
+          "url": "https://news.bloomberglaw.com/financial-accounting/crypto-hoarding-firms-pose-fresh-threat-to-market-after-rout-1"
+        }
+      ],
+      "number": null,
+      "cause": "companies that hold bitcoin selling it",
+      "looked_for": "a free, named, daily series of how much bitcoin treasury companies buy or sell. None exists: their trades show up one company at a time, in filings and press releases, often weeks later. The price series alone can't separate their selling from everyone else's."
+    },
+    "series": [],
+    "facts": [],
+    "chart": null,
+    "verdict": {
+      "label": "CAN'T TELL",
+      "sentence": "Some bitcoin treasury companies are selling coins, but no free data shows how much of the market's selling is theirs. Without that, a price chart can't confirm or rule out this threat."
+    },
+    "notes": [
+      "What would answer it: a total of treasury company sales by day, set against the price. If you know a free, named source for that, we can check this claim properly.",
+      "Receipts says CAN'T TELL instead of guessing."
+    ]
+  }
+}

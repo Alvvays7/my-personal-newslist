@@ -1,0 +1,602 @@
+[
+ {
+  "title": "Bitcoin trades at 33% below its long-term trend, other assets are faring worse",
+  "outlet": "CoinDesk",
+  "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxON215M2FXSVY3bVcydHNPVHV6YlNMNVJUT3NuSG5MTHF3NTZFeGduYlRQX0RSNzJQMnVCYmhGNlFNYnc0OU5HT3hxTks1UURFbU9Xa2R4ZWE4cUg3d2tpWlFhY0JadmI0NXE5QTcyTXFsMjBHd2tuMjlVU1RRSjh4cU1RYnBodmZhSE5BcHgxNDRMSkVOZWE1YWRRVy1DTHpjeDZ0YUF4TFhkQThQWC1GUWVhN1RPTXg0LWJmaDJOb3c?oc=5",
+  "published": "2026-12-11T12:15:38.000Z"
+ },
+ {
+  "title": "Bitcoin forecast: quantum computing fears drag BTC to $50,000",
+  "outlet": "www.stonex.com",
+  "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOWl9LWjFNdXRoNmxjSEJlS2Y5a0d0Ui1lZ2JsOHNSQWxxVlVTOXl6RWVIaWFKV1dwZGZxeE10SXJveDJobWdtdHdidGpyV29UODR6akRJQlVFaXhKYmU3dVRtVEVpaGN0S21Sa0RpTzBKdW1qWFU1OG4zMTMyMzl4UUJiNFJWd1pXS3dJeVVjdTY1NVpBcGlyTU9mWDlLX3JHa09lcWVFRzd3YVU?oc=5",
+  "published": "2026-12-11T10:28:49.000Z"
+ },
+ {
+  "title": "Satoshi’s $52 Billion Fortune Looms Over Bitcoin’s Quantum Fight",
+  "outlet": "Bloomberg.com",
+  "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQMFRGVHhKWHhkYUlTNWR4ajFEeUxFWGhnbXhKLWVuNGFmcUgyTS1KWjNLWnEtRGNXODlYUkNhd1Ywc0dmWTVRODVrOXhGcVctMlpKYlpfd0pMT3BmUnVib0tVZXdnSXg2dDYzUlE4RUZNSTBKcUpCbEQ1TEZZNlB3NmFXRHE0dnV4VlhpLWhDV0hIamRjdm9PeS1MZW9RRVNkOFpkMTZNMjAyc3l1V3d6Q0ZIX2g?oc=5",
+  "published": "2026-12-11T13:00:00.000Z"
+ },
+ {
+  "title": "This Billionaire Says Bitcoin Goes to Zero, but Its Past Says Otherwise",
+  "outlet": "Nasdaq",
+  "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOczc2eTVRRUNSc1lHalRJN2RoNmNkenlnSFowbndLNzBlT3ZkUGNycjRod3ZaMkRZTnpjOXFXczhxeG1ua2hCVHVIeV9GOHFLQm9UZ2tkQWpHNjBlRm0tZlpESE1LUm04Znpmb2NDd21idnNGNjNRRWF4aFk1Mm9iZUQ3TFdUMXlIUC1wMlBCS1ZNR280?oc=5",
+  "published": "2026-12-11T17:08:00.000Z"
+ },
+ {
+  "title": "Bitcoin Price Slides Below $47,000 Overnight After Wall Street’s Worst Day Since November",
+  "outlet": "Bitcoin Magazine",
+  "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1xcXJWNTNGVnVvZVNnZGtZRnJVOHhIMFBKZl9ndjcxaWpxc2pBMHMzUXU2ak0ta0cxVFk1M1o1Q1cxMnlVNnN5OFJoa3AzeTJNVnJ4eFdjSks5cExDY1VvbGhIM3F3N3RsNF9lVmlycE1nWjlHZnpJ?oc=5",
+  "published": "2026-12-11T14:01:22.000Z"
+ },
+ {
+  "title": "This Billionaire Says Bitcoin Goes to Zero, but Its Past Says Otherwise",
+  "outlet": "The Motley Fool",
+  "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNaG5YeWliTmhHUUxhTDNWR3NHTHFwbkpSa1JZaUd1STAyN1FyTmVQNHEwNl9jOHBtVU9qWFlScWdyOGlUbzJidVZpdGJuNS1rM3lhVUE2LUZ2b0RrS25yOHNsa1pGeF85VXRlVXFpRlV3M1VvSUd2OXh4VndWekM0c2dTcVJIY1RzaC05dFEteTN6VjZfaTJpbzVES21VWi1YNFUxYkJZUnVPdmNpeHd5UFZLdw?oc=5",
+  "published": "2026-12-11T16:48:02.000Z"
+ },
+ {
+  "title": "Bitcoin Heads For Record Losing Streak",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPUllFLUNLYkRHN2tRNUs4M2VHNlUyTFVwZEJJd3dTVkFKdEZjTmhjaDVnVnA0VzgzZDNOLVRqaHBFSHlpYWx3TGQ1STBGZTlndGI3YjBoVnRCWVBZV1JhUS00VVVZN0tQcGtheWVyYjYwODFFSGJTbUFrNnJTSjd4amNBbE42YURkMmljOUUxcDZuNEVRcTVJbGtQM1hzOVo4?oc=5",
+  "published": "2026-12-11T14:14:00.000Z"
+ },
+ {
+  "title": "Current price of Bitcoin for December 11, 2026",
+  "outlet": "Fortune",
+  "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9FR3EtalNIdlBTUy1CWDRKVGRmUkQxV3lady1QdDlSWUt3SVJReU9xZmxIT0d3RUNMbExzZFlROE83OHFHcFFwMEswQXQ5V2o1dGF4VGFtYlhxald0cFpEbzlTbW8wS1U?oc=5",
+  "published": "2026-12-11T13:15:00.000Z"
+ },
+ {
+  "title": "Quantum Headlines Rattle Bitcoin, but Upgrades Are Underway",
+  "outlet": "ETF Database",
+  "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOcGZjNng5Z2x3N2tKc2xLWklsQnFLNGpfSXJxZ21ka2hmanRuSnpmM3RYUjR1MEl1U3VEOXhsejJIUjNpRzcyai1zMThFRTZYaEZSVGZ5ZUxld0hkSmFMTmtBcExwVTZtTG5uU3lSUWEtTE1mQ3BFR2hDdFZaSi1SZmVYd29OQmotMzlxX0ZLVFRBNHdaX0IzYlpncmw?oc=5",
+  "published": "2026-12-11T15:03:36.000Z"
+ },
+ {
+  "title": "Bitcoin Below $47,000 as Fed Rate Hike Sends Risk Assets Tumbling",
+  "outlet": "WSJ",
+  "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPNTlVVTRNTE5hMVlROW50RDBpU0FPaS01SHVGREdFalF3U21vLXZ6US1pMFpQQ3hTYktudjFHVEdQNEx3ZTFFY1pxZkhKeDdxWlBVbjBUdWJWdjRLUGlORUQxMmxKMFlMTHJ2dXVUYnlWMkRmU0gzUlJIXzN3UjlhdnhDTnF4MjBTV2djRW9COUloRHJuZWw3d0RXQ0VjcF8tSmJlbVhTdWhrTDd3a09XMFF3?oc=5",
+  "published": "2026-12-11T08:16:00.000Z"
+ },
+ {
+  "title": "Bitcoin, Silver Outlook: Have They Finally Reached a Bottom?",
+  "outlet": "www.stonex.com",
+  "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNSkNoN1FlSTFOWV83aVE2bE9Rb3lBa3RmSkUyNVV4NEQxRV9pbmRzM0xGNWJ1UmxfUmNpNFdpQjBhbmxKOTBGVlk5X01EeVhUN1BkcW50SmxRcWw4WXhUcnlWNklSTUpzeU1jc19KSS1TbEkzdFNMcG05V2hzeDExYmpNZ1lXOWp1VzRfUVZYUzFvTXgycHZQN0wweFNFeWVRa21aaUwyNHJVU29US3BXckZmYkhJbjA?oc=5",
+  "published": "2026-12-11T13:45:23.000Z"
+ },
+ {
+  "title": "Bitcoin to Hit New All-Time High in 2027: 21shares",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQVG5nY3U2cjluVTdabHdMcEJFWUhkSnhyTXlMaDNNOFR2b0pwZGdxQWltLTBDekhRZmEwdVpqY3BRVlF1eDZYdE8xTkM2VGhGbXZqdUdSeGJpcy1DMjVXejZucmFHYmY3RENMN2lOYU8zMS14cGdtXzJXdkhyaWFOMG1EWnczMUk1NTl3bDBibE0wVGNMVFE?oc=5",
+  "published": "2026-12-11T15:33:00.000Z"
+ },
+ {
+  "title": "Block (XYZ) Speeds Up Post-Quantum Security Work, Says It Is Evaluating Bitcoin Developers’ Upgrade Design",
+  "outlet": "Bitcoin Magazine",
+  "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE4xU2hkdWdybFdLVmpKMHN4LXo1VV8zTWQwU2NhQlo1Z1BxZ3FvcU1rVjRCM0c4eDQwR1h1RkNlLUNqZG9HREpndmtFWGprS3VhZkxuMFc1QVR2YXRfNVlGNDdBZ0kyN1JRdnVnakR6OVQxM00?oc=5",
+  "published": "2026-12-11T14:55:00.000Z"
+ },
+ {
+  "title": "BTC price news: Bitcoin drops nearly 5% to $46,700 as AI fears hammer Asian tech stocks",
+  "outlet": "CoinDesk",
+  "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOWC1DWGhaNjB6ZDRTZ0ZNMVpWRWYyZ3VYVjVsTTJhRmZYYmNTcFpMUmxhNlc2LWRTTUIyTEVKZFExcno2bDlKTnR2RTM0Mmc4bTdMc1U2QnNnREx1VGpVZ3E2TGZUOGd4OEt5TGlVbWRHZVNBTi1vblpGY1ZZdlVTNnhnVXBuZDVKMEp0RDVxeU5hNXF6R29HSGFCTUZ2TzJKbWdzcWN5eTVaMmVLZzIwbl81MDMtOVE?oc=5",
+  "published": "2026-12-11T05:50:37.000Z"
+ },
+ {
+  "title": "This Billionaire Says Bitcoin Goes to Zero, but Its Past Says Otherwise",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQNDl2TTZGTDBacmVVV0ItY2pibXpob2dsY3VoNG9kNnBYRWNsUEJxeTVqT1RKYnRWWUtOR2dBVjA4NGR6MFhGeS1ZVkp1NjNjeEJyZWgyWFNicnRUejlsQWNKQTc5VGRxNVJCU3IxdU1oUDNYVXREQ3FBSkQ1RnZQdVJqLVktMjBHT3dvR1NrTHZObzdyeHdLZE5YLVN5cUQ4?oc=5",
+  "published": "2026-12-11T17:08:02.000Z"
+ },
+ {
+  "title": "TD Cowen Cuts 2027 Bitcoin Target to $104,000 After Quantum Selloff",
+  "outlet": "Bitcoin Magazine",
+  "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE11UmxfZXFQVmoxdERwMnhkNTNhc09SQ2otWnN2Y3ZRcWZ0dGxyOEVNdFlULUdocGVUc3dIcThlTE5vMVJIT1JDU21lYWY0N1I0Y0FnaE1mZWFKTVVQQ2I5U1RiM2tXSnRFc0pnUU1LVDlkallG?oc=5",
+  "published": "2026-12-11T16:20:04.000Z"
+ },
+ {
+  "title": "Reports of bitcoin's death have always been greatly exaggerated",
+  "outlet": "CoinDesk",
+  "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNXzJSbFhWa1loQmNPNkVrNkZCQTROU2w5VFdYVDNKTjdkNEQ0Mm9PWDFCSFdrTUI3dnA5SE1jMHN5MkRMdWVsck56UnRrZlh3MjhuWUhuV0VoTWZ0U1czZ2dwY1hEOWplU0NKZG5VRkttemhiOGloNlBOLWtOUEtfVGNkVXlYMHM5ZGhzOWFPNW9YNzBwOFFXX3pRb2ZZRS04RV93S2JlWG11ejg?oc=5",
+  "published": "2026-12-11T14:45:41.000Z"
+ },
+ {
+  "title": "Goldman pulls the plug on its Bitcoin income ETF before it ever launches",
+  "outlet": "CoinDesk",
+  "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNM1F3N2dLbHVXdVBianRVSHNHNm5hQlpNcUlnbXpmNVlmdHhMN2VsUmI0aE53MTc5RWJNc1g1eTNXazlrYmw4anV3T2FWRk0yaE0wMjdtWkdOVnlBYi1hNnRJNUVtVjgtTVpaaEp4dno2MjFQTDIya18tWGk3amdzdE1DTmp1Zk5iOWN0RW92VVFyaGIwTzJ5akVXM3lOQzhBb2NweUw5enBIbHBBMWYydGNleXFIZzQ?oc=5",
+  "published": "2026-12-11T06:06:46.000Z"
+ },
+ {
+  "title": "Bitcoin users warned to move funds from older Ledger wallets after reports of stolen coins",
+  "outlet": "CoinDesk",
+  "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOS05Ea2liZzZJUmljdHVWV3p1d2lmVXdONk4yQy1hU2FLaFZscHpGc2dfV2R2M2tuTm1pZUtzMjVTOHljT0M4ZHRfMm1VVVNuUkJyaU1ONVlxRll5d2R2c1pJZ2RvRWZLenZSYy1BSC1MSzIxdl9jZ0Z3ZHY4Nm95amJkWDZudXByNllwNVRlVjVHaU1xLU5rRlVWckxHaFJOSUZGcno2Nm9icXdnWWRVUFVUdWxKbmZ6SWZ6WlRIRk5obEFqYlk2QWRJdw?oc=5",
+  "published": "2026-12-11T05:08:46.000Z"
+ },
+ {
+  "title": "Are Investors Starting to Pull Their Money Out of Bitcoin and XRP ETFs?",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPZlRGWmhkaUY4RzVzVUZGODlNQ2dkT2RzVFJhaVdCUjVkUnhaTldSV2doeVpYdHdaQlBWM2lRQkRkaUpTejlHcnhOSGotR2FNSU1NNEVteUItMXZyNTZyUGxqRzlRbnF5YTFyX2VRWFdHZkxEX1pmTHVrY18ya1Axd24tbHJqWUt3Q1hhaTVQWVRPMXhWNHJ3YUJkeEJzTjVyTGM5Tw?oc=5",
+  "published": "2026-12-11T17:43:33.000Z"
+ },
+ {
+  "title": "GameStop Sold All Its Bitcoin at a Loss. How Much Worse Could It Have Been?",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQVHVyYnM1aDJjeDVVRGx6UWMzU0ppZUhTUFg0X2U1ZjR3S3dsWFk1NDc5ZnlpaVlRbG5kbUVPVGRrakY0QlM2UHZnN3VXZHdtaWVkcmxVZ1FNMnB5WWlkR1VJYUZFYjcycy1lSW1Fa1VIODdfOGRyVVE1TTBSN2RYLU0xU3ROeGVmaG8tU29SSjZOQVBjbUZrZHpYbHM?oc=5",
+  "published": "2026-12-11T15:13:40.000Z"
+ },
+ {
+  "title": "Bitcoin drops 7% as Ether holds up better in Thursday’s selloff",
+  "outlet": "Kitco",
+  "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQQjhJbVJKLWZjRi1NbkwxdzBhSUh2OFB4a0RRVGh3N2pUbGxaeUQ2dlVXbmdsbEk1UUJuU1l3aXpoOExUWVpmbGY2YzhwS01qUGFwMWhFOFJkWGdwdzBQNVJSd1pMeWNhZXppRC1RYzdGRXBCS0k1R0hCSjFYYzVINS1xTDNpVTdDOUt1bGxNbUhWcEdwZVlTUw?oc=5",
+  "published": "2026-12-11T14:49:23.000Z"
+ },
+ {
+  "title": "Bitcoin is close to setting a record 10th straight weekly loss",
+  "outlet": "CoinDesk",
+  "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQZG9NRkl5ZXQyY0R4OWItckFzQUo0d2hyOXpXckNEWW9MMm13ZU1MZnJTWFlBdDlVZ1ZJem9qZEVUZTB4MGNGTGdWUF9hMFhzeFp0RUdzZFF4R0VlV0F3WUxXVjdaV3RCQnhvbngwclBMZ21FNEk4eThWQV9heVFFSUc3SjFoMDNpT3RiQkMyYmFVaDF1NWFlc0dnV3VydFlKd012RXR5Qy1jQTlmV0Q2anU1WkVFczExcDg5YUxhZVBteU52?oc=5",
+  "published": "2026-12-11T11:02:33.000Z"
+ },
+ {
+  "title": "Bitcoin flashes historic bottom signals",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQNDBCRUJDb2tTWl96VXJfMDZYZmRBZWI2cWJ3Wm9rVVB4eElrWDljT0Y3MUJ6d2NWSVlBamNDaWdQZjZ2eklfQ01DYUJabVlHWHcwcEVVSHQyZjNZdGYxTnhpb1ZsUm1BeWdpVURhUHAwWVd1ZzY4aU9MWXJuRF9WRU93WmE4OEROWS1NeUJDcw?oc=5",
+  "published": "2026-12-11T16:58:58.000Z"
+ },
+ {
+  "title": "Ledger confirms flaw in older Bitcoin app versions, urges affected Taproot users to move funds today",
+  "outlet": "The Block",
+  "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNOWpua280TXFINTY3Y1ljYUQ2dXlaTXJDblg0aXF1R0UyZkJLRklfYjYtVWRIU3FsU21xUEt6dlNlT1ZZaXdnQnZnS2lDVkpSM2VkbENMRjl0ZXFsZE9OWXVQUjFoNWhMRkpNNUJib21WZFNGbmZTUHVrbG9TZUtPUXYtb0FndWZsYnhsR2FiOGpNMzM4SnpfS3dzWDN6Y1ZNc2pWcTYwSUZ0czVVRkFvYTdWWFE0Q1lTazZrYjlOTEpMenozRmxHTjBVdkZEd05BUlNaSlREcmNrOWJteEpnclFQUm9ZejZtT0hR?oc=5",
+  "published": "2026-12-11T13:14:00.000Z"
+ },
+ {
+  "title": "Bitcoin is flashing historic stress signals: What to know",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQYU5Na1NUZFoxdzh5MVM5NXdRMHZjX2w4N3Y2TnBfSUNweEhlMkZYclJLVXNXZTdGY2VuemRvSjltT0RYbDMyMmg3OFExLU1WbHoycFRRNF9tOVRHbHBqSVZEQlBFcUlpRUZNTFNfUWR3eVRwRjhSbV9UUlpZbGZYdF9CakhINkR0RTVQWFJXa2hKOUNoZlBIRzRhazdzRnBsekpVYUN3?oc=5",
+  "published": "2026-12-11T17:10:20.000Z"
+ },
+ {
+  "title": "Texas’ $10 Million Bitcoin Reserve Has Lost About Half Its Value. What Now?",
+  "outlet": "24/7 Wall St.",
+  "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQa01nblhjR1RZa3JTVThKNHl5Rzl6WldsTF8zYVB1QkttTHBtU0t0ejRHQUVjMEItOU0wVE9yaGZua0Q3cFlOclAtMnpSQVc2Tlk1bG9ZQTM2QnhEQzQ1TnprMFRjYTJlSmZ0Y28ya1dtOWM4UU5kX0JET25lMUcwTW1CQWExSS1MTXZKUGlaWG1mRTA5d05jeDJkaUF0bnRCc2p0bm1GR3F3N1hoWlNWN0M0UFNYSzYtRzZpLXM2N3YyU3pZbGRmUDF3?oc=5",
+  "published": "2026-12-11T17:49:00.000Z"
+ },
+ {
+  "title": "Do You Need a Whole Bitcoin to Start Investing?",
+  "outlet": "Racine County Eye",
+  "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1jbVR0VG40bkFTa2UxbkV2WjZ4WmFnMVREbGEzVmR1SlczNUpZSkFQbFpLc0Q4S1pBMHYzeWlxMmVUaDJTVW1pbVl5V0RvYWpYYmZqeldIUXY4azdZWUhoYnhOM0dob0w0dlV4S1lDbVJjZFAyRWFibWdFdw?oc=5",
+  "published": "2026-12-11T16:28:24.000Z"
+ },
+ {
+  "title": "TD Cowen cuts year-end 2027 bitcoin forecast to $104,000, lowers crypto treasury stock targets after quantum selloff",
+  "outlet": "The Block",
+  "url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxPdkNmZThEZjRiTVNZZFpvNUJPRDRieUxmNkE0WWdBZ2lCX3VIU1RGNFZoVmdOVm9ZcFBWUXlZdTJOenVkcWt2Tll5VmNNRXBMbFM0Q2VHeWhITFE0cWpaMEtQOVFON1Z5TkN6V0hQLXR1NXVGQXR5VktrOU9iX1kyOGh4S2V6T3ZvNjB3ekk5VlF1Y01DSGhWVGlyMmxTdWR3Rlh0eVc4dXItZi1OLW1yWEhZdFcyVkpGcFB6akJXNjBnMTRIWDlfQlQ3ZnFuR3psZ3psSEVYOFpicEJVb0tBblREUVRzNjZHa2xKSU04V2lXNWxPQllRUWMzUnM?oc=5",
+  "published": "2026-12-11T15:39:00.000Z"
+ },
+ {
+  "title": "Bitcoin miners face revenue squeeze as hashprice falls 63% below 2022 bear market lows",
+  "outlet": "The Block",
+  "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNY3NsMHlOcnZJVFBENE5IbUxpRWhieVJZY0dBXzdaSWtKdjFwaVJ5ZllnTFJxQjU3Y3Itc3h3ZTFzVEFWSktBcEFEZzR6bTFBZlo3eE5id3lBVmRXV29IZ0FRb0JVS1NQX19ZTTB1ZFhBVnc4U1FONmxBdGhVZW5MTnJnOW11cUYtNjlQN2tpSEllTWV6cGtySll4aUMtZzhUTzhlNnVvTW5CTTBuMTJfQjlrX0pYdGxkbmpyV3ZaLWIwNllsSUM2aUxsdUJnbndUYm5ka1gxaw?oc=5",
+  "published": "2026-12-11T17:00:00.000Z"
+ },
+ {
+  "title": "Bitcoin Fell Below $50,000 for the First Time Since 2024. Here's What History Says Happens Next.",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPTWdIMFFZRHVzWUNqYWtxajJxb18weTlGanM1cmMweW1SYTI1UlItOEFCRFZNNUkxbFJDdVpSNk1uSXNvWHN4RUctX0t0SlhuNktHRGlBamZ5bUxMZ3dMcG5GVC1IdmVRbEdBN1N2bXRZX2tpLWQ2OEdFT2lGUUd2MEsybDlibGRka2p6dVU0Q1BPS19n?oc=5",
+  "published": "2026-12-11T10:06:01.000Z"
+ },
+ {
+  "title": "Could Hedera and Sui Become Quantum-Resistant Before Bitcoin and Ethereum?",
+  "outlet": "24/7 Wall St.",
+  "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPcl9fZTBWX19wYldya2xtNTZYV0txd0NCQ2pZM2Z1Xzl4a0lXUzhXMGllY2pCdDRhZGx1X1FiX2c2cm81S1VnNVJIMmE3ZEhSbFQ1UUdkcUFjWG5xVXF2Mm5KQmpwaTlZaTE5a05xWW1LM0dfUll3S3ZXc1duU0xVSnNucWxPVjdmTVlwek9kbTJWQzhtZUp5UVNya0tRSklGLVJsMjk1a2ZNc24waUdHZWlnT3B5REdLdl9ubzBscGZBRjBkcU16anZNd0Y?oc=5",
+  "published": "2026-12-11T15:34:00.000Z"
+ },
+ {
+  "title": "Are Investors Starting to Pull Their Money Out of Bitcoin and XRP ETFs?",
+  "outlet": "24/7 Wall St.",
+  "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOV3c5Z2M4QldzWFFTb0NBYXdPa19jTy1GcEtfb1RWZ1dVZ2laaGVSTTRTNXlkcGs3UWtPZkR6dEo4V1V4dktzdWd5OGZwal8zaks0Z3Y5aHpuaXVRTWhHUm15bnlHc0l5bzBfanFUTmliWFJ1MmRmd0xmdkRFQ21qTkxvS2IzaDBzS21GLXJkTlJudEpLYmlUb2pHRnJWZEV2aF9RYzhQVERCQ2Q4aFhFWk1DUkhzN3dBRVY0UWxBbGZYRWF0Q2JVTQ?oc=5",
+  "published": "2026-12-11T17:43:00.000Z"
+ },
+ {
+  "title": "Joshua Lim: Bitcoin Back Above $50K, Short Squeeze Next?",
+  "outlet": "Bitcoin Magazine",
+  "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOQmczaGVjQ2F3dEpOOGdRejkyZHc5NHhOMWRaZXZKVnQtaGE1dk1NY2VITmVZbkhfOUp5aGpfcTZWWWVXTDhrVGZ2UG1JOGZYOG1pSmdmQ05LanhldVBMZExhS1c0MERrWGdBZWJkbkZNX3V0SWZtLS13TlZBVE9XXzBFVE1EbGZwRjhyMXU0TEg?oc=5",
+  "published": "2026-12-11T12:16:04.000Z"
+ },
+ {
+  "title": "Bitcoin's 4-Year Cycle Faces Crucial Test: $40,000 Bottom or 2027 Recovery?",
+  "outlet": "Benzinga",
+  "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOT1ZJcVNTUkN5N3Y3R2kyUHBJQlJCZW5tMU53N2RBQlNaZjROWG9kaDZkQ3lQTk11U3NscXNHMFczN1kzb2V2SHZjdXEtaEExdkY1aEVETENEOVBmN0RBQmdHWmU3VnlUSzdYZXNfSFVDbld0RTlQam5uNGRpaWVhZjZ1a0EteXdQS2k3SEEwdFJyT2o4MW1Tcm5nSVp3UGNZZlhtQVlsa1pYNUs4cEF6LVBqdkFZLXJ1VFllMlNfTE95RUVvNkc5S3dXdzA?oc=5",
+  "published": "2026-12-11T14:15:05.000Z"
+ },
+ {
+  "title": "AI is solving the math that once seemed impossible. What does that mean for Bitcoin in 2027?",
+  "outlet": "CoinDesk",
+  "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNVGZFTUVJbXdkVGJETllCVjVPU3pJNkM2RmNFOXNweHd3U3hEYm1laTRBUTBMczRHOGpscTBqVlRrNU1yUFZzVXdnaGJ1Y2FYUngwN2pyakcwTU5UclhMNVI4RFN1blN6cFppelY2RFZJRVZWOFA1cUFBeV9oOWxQZ1lSWlE4a1RTU3ZyYXFOSHdoaDlNbmZfdkJmT1NXTkRCOFZydTRCU2lBajJOcVBvZ1JJVTZzbkJKWENUYTdGRVJnQW9iSzlLY1VYSQ?oc=5",
+  "published": "2026-12-11T15:54:34.000Z"
+ },
+ {
+  "title": "JUST INu: Bitcoin lost $45 BILLION in market value over the last 24 hours as $Bitcoin (BTC.CC)$ fell below $46,000.",
+  "outlet": "Moomoo",
+  "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNMUtKTWo3eUtkUmt0Y3VXSFZwbTBhWGZudEpzaTJFdTFFd2VMU0tQYzljMkhTeDhPblY3TGJmLUxlYWFyX0VmRkRaRmlsNEVPa2JoSlNMUHlFOHFtZEYydVY5YWhkek5xWWRCZ0Q5TE9GTGlwLTFicEZIcDN1Skd3UU55a2lUVmZ4VHFPcFRVNHYxUE9MWE5hY0lkYnhFaHFpUXNhdVJ0NU5ndHM?oc=5",
+  "published": "2026-12-11T15:27:13.000Z"
+ },
+ {
+  "title": "Bitcoin Will Rely on a Small Community to Make It More Secure",
+  "outlet": "Bloomberg.com",
+  "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQWTJsbHN1Vnh2NFUwNWdIMDNzUVF2b184YktsaEFiZ2R2OEI5Z3lBVnNJV0RKWWNpOUhyMlh5dTgxQnZLX3I4MkV4UDM1aWN0R1l5cEs1SHVnOGRUZTVFQkJNVC11ZlNSUjZ2bmd0dzdxRVRTOENIWDdlcURWNFQxOW0tTDQ3NW1qM3lSY1dGQ0lLdFkxd2d3SDRyYW9jdFBzelJ6U0JfbnZoaWhUdHNCYzRZU09hX0tkYjZoTm9PTy1FR0RvbU50OVFn?oc=5",
+  "published": "2026-12-11T18:13:12.000Z"
+ },
+ {
+  "title": "Large cryptocurrencies drop on Solana, Bitcoin declines",
+  "outlet": "MarketWatch",
+  "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOSzlBMDZXTVlGZlNqcXFLb0F4cVlqVm1xV08yOUZKTmVGQUQwUGNIYlJPN3dPMHpkeWk3Tm1RWjRCLTNVazhYVWtxMXpwSWM0TU9wWHRxUTZqc2pnLVgybGJ3RTU2VE1kYkNqd3RkOHhaUnNQR1NfLVpyeUp0VFd4SkV6ZHgwVXZ4XzlxaE9RaWdoaXVUX01mVnRGWFduRWNfNUEzRFBCN1hpTWtwZjRBZTY5Vks?oc=5",
+  "published": "2026-12-11T15:00:00.000Z"
+ },
+ {
+  "title": "Goldman Sachs drops plans for Bitcoin Premium Income ETF after NEOS acquisition",
+  "outlet": "The Block",
+  "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNZXFOOFBkLTh0RG8tMUY5dWJ6UFdNcjd1R0gyazEzRk9FdU9tMURWSElGUk1oT3dhUGlYVENVWEs5VG1tR0ZpT2JON2NROXpMVkl1RkQyVTBVRjRPZ2txQkNqUGhCa01mTGRjRVM1VjZ5dk9PaG1ORTh2bmtYMTZQXzJVV205Z3dpNDl2UFpZaE9qNnhGV2RVa0QzRE1FMjR2VTNLWnNxcWNlN21pdDE4VlBsUjM5UzlsTkxKb0lydjlRZlE0T1BoZHNn?oc=5",
+  "published": "2026-12-11T17:51:00.000Z"
+ },
+ {
+  "title": "Coinbase Gives Itself 40 Days to Quantum-Proof Every Bitcoin It Holds Amid New Warning",
+  "outlet": "BeInCrypto",
+  "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1CUUs2WDFrSWVUaC1zZ0h2bkhHc1VxWC1oZzNvazAzUEJXX3U1NnJrRkZ2d0g5a2E1WHUtVFBpMm16TW1oeWR5YlZoQk9xNVZ6WnJhcWs4TmdNZUpTOHFZQmVwOXI1WUtBWi1SNkF5WQ?oc=5",
+  "published": "2026-12-11T15:00:00.000Z"
+ },
+ {
+  "title": "Ledger hardware wallet flaw could expose 1,211 bitcoin: Galaxy",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOYWpIME15LVlaM1FYU3NJdjJNUTBBekstMFpvajUtanRNS3FNUVhhZUdqcjRJeG1odHJYVW40TjYtYlBBNHoySnFONlJmZzdiRDdHWTVFNXZBb0JRQ2tPNmF2ZUMtd2JVOUpuZDM2QUx1Ym05WDN3cjdqQmtvT1RLd0pDeE5QbWc4dGd6aUJOSEpZeThCc1ZIU2RoT1R1SC0zeXhQVUJtS3U4TmM?oc=5",
+  "published": "2026-12-11T16:22:04.000Z"
+ },
+ {
+  "title": "Bitcoin ETFs Turn Buyers After 95,000 BTC Exodus: What Is Going On?",
+  "outlet": "Benzinga",
+  "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPUzRQOFA5SFBCX0ZRR3l0bUFpeXFWVUpWaGlFczhrVHN0bzd3TC1zZU41aW1lNWlnOTBVOG5TczVoSFJQVEFKTUhhRENBTFpzTXhyWTB4d0drSHBOM21CMnpIV3FTZnJrZWFMU2MyQ1dteXRuTUNpRl8tLTZWN0VLN0NhQ01GS0pwWXplUnZ2QU5XSjh6TlhPblNsVEtpYkZTVnA2bmFPUGVTNnRHRXFybGhZTTZvSENnX3dZX1U2Wlg2dXA1?oc=5",
+  "published": "2026-12-11T16:29:20.000Z"
+ },
+ {
+  "title": "A Bitcoin Recovery? 'Massive Quantitative Easing' Needed First, Expert Says",
+  "outlet": "Benzinga",
+  "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNLVk1LWxmM1VxYlYtdGhjcmxodC1oLTgzQzlQd2hDZlp0cW9aSUxhYloyMl9vcWZYWHhQWDhVdFo3RXZsT0Q4UGFyeGNJWmprZXFHMGtmSHFyd1VlM0pCSFRlQTNsQmRGRDVRMFRKNGkxNkt5NmxzMF9xR2Z1RnQxczExbmdIZlg0RU5EY3FKTGpIUUZyby05Zmg4NFc2dDJYR3lpWFpUMlFkM29OejJkOWE3ZTFZNUtEem9kbC1fSWQ2MGtXc1NrdkJNTXRJZw?oc=5",
+  "published": "2026-12-11T13:20:07.000Z"
+ },
+ {
+  "title": "Bitcoin developer sets March deadline for 2011 coins if quantum fix stalls",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxORHdFTlFUSzhjYWtFQ2Z2bW1rcWNhRnNSRUFXY25HTWNaY1RpblZNT1BYZ3kxekEtZlg5QmdSeWdTZ3F1SWdkRWFTZ1pXRmpuYmtCRDMxOWlqUGNhbnFOVjU1Rnl1TW9YQ3Rhcl9FZnJLLWtXSXlZM05nbWdPMUE0UllrV0hoQ3lETFNVbg?oc=5",
+  "published": "2026-12-11T16:35:00.000Z"
+ },
+ {
+  "title": "Bitcoin “Would Go to Zero,” Says Jeffrey Gundlach. Strategy Has the Most to Lose",
+  "outlet": "TIKR.com",
+  "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQZnRoV2RjZF9aaEVwZE9hbUlqQ0NOQm9HcGY0VlBibTlzOTBHbXhwMUVTcWFETDlPS1FFc0t2NjBkemJSUG02Mkw3aEJNYmNzU1dWOEpRbGgxVllscTVlbFBnMHU4eVNXanFteGhqejZ2ZllmaU5kTWRRTWpXeFpTajNrLU5BWUVuOFAzR2Q4Zk1RcnI5bFlBN3FRaS03T0RFTmlOTQ?oc=5",
+  "published": "2026-12-11T14:35:21.000Z"
+ },
+ {
+  "title": "Bitcoin retail buying hits four-year high as 28,000 BTC leave exchanges",
+  "outlet": "Crypto News",
+  "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9WWW83ZGVRdEIzMUpTci12cXU0QTdteHpmNkdHTDFRYXRTSVhsTWFTZjFDWWJlM2NJa0laSEVHZDB2Z3ZnZU1wMUQteU9JQnRZWXJrYVU3NUlYY0tvTjhxR3d0YWNLdlBqanUzWjhabFhSTzZSSHZkR29Sbm1rX2c?oc=5",
+  "published": "2026-12-11T16:30:23.000Z"
+ },
+ {
+  "title": "Ledger Urges At-Risk Taproot Users to Move Bitcoin",
+  "outlet": "The Defiant",
+  "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNQnZqX040NDVnUmM2b0o4X0RfNmU0UVdqQ1NOSTkwTnFjYThRaHpWdVB0VHJKTGRVUUpHODZTVkNha2Rnazd5UkpnMXdFRWlHaG1GdWo5aC0tbGxhZDBkLUhpNXg2RjZabVhtdkt3RHgxd1JBWDNNdmlPN0RRQmt2Y2hhRkRVUHF6bzZGTE5lRQ?oc=5",
+  "published": "2026-12-11T13:01:36.000Z"
+ },
+ {
+  "title": "Baltimore Sues Two Bitcoin ATM Firms as Crypto Kiosk Crackdown Spreads",
+  "outlet": "Decrypt",
+  "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNcXBUZXhfWG42bUxrcjBQQkNOeDdybXNGQ2J4MkxJRTlLakJVTmxIekRiOWZ4ZDllYmVIMmZ6NXVuRHRMSzNxQ1dhSnFIRXA1aW4yS2FLX2lvSmZzWnNPbzZZcnAyR2RaTHBCMnE0a2JVZEt3WWJ4TElkR2NmWnBEQjU5OE8zZWtoZkRKQXpXMElMX0NTblNXTzlDdmc?oc=5",
+  "published": "2026-12-11T11:35:15.000Z"
+ },
+ {
+  "title": "Bitcoin buyers had their shot above $50,000 this week but failed. Sellers are back in control.",
+  "outlet": "investingLive",
+  "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOWk5xSmJfUHBuekE1a3BIWEhnSVRhMVAyNW1SZnVaVGNsOE1VY2tyX1BVd3NkeXBmTjVUNnlqNVJ1SU9STHBWbHIwdHhXYnl1YV9mT251dHJGMDFxY2JkbUE1SVB3NXJXVEpZb1QzN2ZvOTRuLXk0VEVhdXVHSDkzSXhTM0ZucnR6SkoweGQ5bVI3NWlRWkNYUV81OWtLZmN2RlczUWRPamNlUzdvS0lkRWZ1dHZqanBMMGRISHBpS3Mza1N4bUpsa29Dc1J0Zw?oc=5",
+  "published": "2026-12-11T15:50:50.000Z"
+ },
+ {
+  "title": "Bitcoin tumbles below $50K as Fed crushes crypto rally",
+  "outlet": "Fox Business",
+  "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBzOHR3a1pwM21KY09MWTRzc3JQZC1YakdoZ0dsY0lJbW5IdkZxTmNyRG1YUG9BYXhwR0pQTGRoMnozQmJQdmtvUUIzUTZzYzI4dVAwZWhlNEVhczg?oc=5",
+  "published": "2026-12-11T15:16:39.000Z"
+ },
+ {
+  "title": "User claims first quantum-resistant multisig Bitcoin transaction",
+  "outlet": "Crypto Briefing",
+  "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQN1k5ZmwxU1ZRVmlTdGZQeUNyRWxXV1F3bzlnZmJiRzl2MV9IcXQ5UElTdzRMZUF6Y2tQbkNkNXIwYWJTQVhlaDRRdTJBdmszaEZySVQxZ21LUm5NMVItY3UyNlZTWkJFUXl6SzIta29XZ0t0WWxLVFkzRDhKWUlPU3FNWWd5ZHM?oc=5",
+  "published": "2026-12-11T15:23:53.000Z"
+ },
+ {
+  "title": "Bitcoin Faces A Tough Rebound In 2027 After A $40K Crash (Cryptocurrency:BTC-USD)",
+  "outlet": "Seeking Alpha",
+  "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxORmJyVi1mRUdOUEkwb3FmbVd3Wm12Z1RxMExsTGUydmYzd0JoUzVaVkJjYUNpVHZqcTdqMGJZcV8zTmlpeS1vRGtINEloQnZkbWhqQlRGRENOb0lxcWJybVE1d3lXMEhmR3RmZlZCd2FoaDdEUjdkRXVVUUNuLVFoS1JUNzNLaWRLUlctWWJibzRGODB2NW5vTmV3?oc=5",
+  "published": "2026-12-11T18:07:27.000Z"
+ },
+ {
+  "title": "What Coinbase’s Quantum Upgrade Means for Bitcoin, Ethereum and XRP Holders",
+  "outlet": "24/7 Wall St.",
+  "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPd3dDVW9hb3dCSXItUURNZzdmMW92MjdOMEU5Q240c3BpdWVtT0dBUEZxOWhjVlN3a095VXlvYVhvSU9US0hsM3BTOHRac3NOQjU1bWJHdGotS1dYbGNXRjV6RlRSbEgyNDlDNWYzRjlZTWVrR19IMER3eUNKaUNhM29pVVg0VkhmdEItRGdjeHROWDZxelE1YXhBd0ltUEs3SzlGd1Q2RzhLaWZtTGx0LXAxWnAwU3dpX0NJaTliX0ZDMXJLdXZPclR0Q2g?oc=5",
+  "published": "2026-12-11T16:06:00.000Z"
+ },
+ {
+  "title": "Bitcoin Fell Below $50,000 for the First Time Since 2024. Here's What History Says Happens Next.",
+  "outlet": "The Motley Fool",
+  "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOcDBnb1dCajRRUzExaDhJMW9UaUJISXRiblhXbV9zQmhlX2oyeHNkckEzY2g5UTJycjBfQUwzM1BmMVVnVTdicTV0WkVqUjNyNXVZYUR5WVc4OWlfWk9aNHhqNkZYcG9oWlpzQ3F3T04takhuaFd4T1lTQnVGWnMteXJxQmczd0VqNkltWFBVOXBtM3NKdF93VE90QnNmWTFCZ01HQlhvaWRVOEZacU1jVU5JMk81U0xkVTB2YWtIQzU3SFpWZnUzaXVQY0tPNkoxaThMZEtB?oc=5",
+  "published": "2026-12-11T09:46:01.000Z"
+ },
+ {
+  "title": "Bitcoin Fell in January After 2 of 3 Similar Q4 Sell-Offs: Will 2027 Follow?",
+  "outlet": "Benzinga",
+  "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOWkJwNEg4ZnlHUWdhWWtsak9BRVdlaW5BQUxYUDdGRXZ5Nlg4VUtfMDl1NWJNeFRnczZodHhCYnh2LTdFaXlYSEV4RHpVM0JWbVRNU05VQnFXRzlGYXBnTEdjQU54MFNzTUY4UVdUSUwzSWxDSHpHbkxwcU1sNlRndEs4MWx1cTlCUWtScE1DZXRTNlZTRU5xY2dVV1dCQkk4elNEbjA0LUNFRzdFQnBtTzZQdXNSWGZqVF83MG5tQkNISnBfVUV6SHlsRDJTWjYtanc?oc=5",
+  "published": "2026-12-11T12:27:31.000Z"
+ },
+ {
+  "title": "Bitcoin Drops 4% as Fed Warning Sends Crypto Stocks Tumbling",
+  "outlet": "TradingView",
+  "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNN2hyY1M0ZTJ6S3FLVjdlYVFwV3VxdTFUajNpUG9PSmRvUmRDLW83anZNQklSMzJnaFpPb1JseV9mT2pwSlQ3aEgyMm9EWl9YLWJ5ekp1eDRUR2JaNE00R2t0UWVZdVpfc2ZzTkFncDBldUVMbHZiQUVuMGlVckFNWDJXMDFhSmFTbi1WYjJjRDM2VnlBNGJISE84cjdyMFVfOGdQQk1rVjFyTlRfbWJXbDFrVmdFdDIxUUl3?oc=5",
+  "published": "2026-12-11T11:11:11.000Z"
+ },
+ {
+  "title": "Bitcoin eyes $45K as oil tumbles, tech stocks rebound",
+  "outlet": "TradingView",
+  "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPRWR2ZGRPNEk0QW5saG5CbVhYdVo4Z1ZZbHEtNTFJazhzWlpyQW53azJqc1E3MEdubHJaXzR1TUJIYWZ1YTdlNWdCWGpZdXNxc2J6RHhKZl9GSXVSalV3N3BqSVFNalRyM2xEVHhsVlBoVFlhMzMxdGFJZ2JLcVRPNm5tVnlVUGxxdEt0akNDMVo1bGFLakdoazJVQi1mQlhfbTZxV1h0NDNKYnJVTlRrdkRtLXlXQQ?oc=5",
+  "published": "2026-12-11T17:43:44.000Z"
+ },
+ {
+  "title": "Goldman Sachs Withdraws Planned Bitcoin Premium Income ETF Before Launch",
+  "outlet": "Bitcoin Magazine",
+  "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPRnI4TUx5ZlVwTXFsbE5xOWxCX2ZoWGwxMi1KUzJYVVJFdV9sUnFjUV9RVUFqWHBFeU0tS21SZ2NTS1VVT0d0U045UW9IakN1WXprM3BaRlpqSDEtMGlBMklmblZSNDA3ZFozSk40YVR2TlBmUkdTUHF4eHhILXllVw?oc=5",
+  "published": "2026-12-11T17:20:08.000Z"
+ },
+ {
+  "title": "What Coinbase’s Quantum Upgrade Means for Bitcoin, Ethereum and XRP Holders",
+  "outlet": "The Globe and Mail",
+  "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxPOThYTEZRai02Mk05RkIzcURWQ29feWozVnVpLWVMT1FKdkhKdjRHci11cU1wSmFNNEJIbmpQU3F3NVBFdW1YMWlnU3lEUHF3aUhRUUp5bVVHN1FQdzlmRHY2MFBDRExWUkZPNmg4MWdKRHBTRmFGcnM2OHZSeUVFQUFnTHloT1B5T2tzMVhtckJtODVhdW56OGp1dkgyNk4xd2tvZFJVQnAwQTExb3JPOGw3eGE4TTEwVHNhb2dnaFZpYXhLdWJYenFaQlQ5WFBncm03SHFfY05yWXJ0OFV4Sm1IYXdXRTVyeXlZYW1mVQ?oc=5",
+  "published": "2026-12-11T16:23:18.000Z"
+ },
+ {
+  "title": "Bitcoin, Silver Outlook: Have They Finally Reached a Bottom?",
+  "outlet": "FOREX.com",
+  "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQVEgzejdMSjg1YmJjMVp2WlgxQl9EWVVOLXdlWXphVG1UeXFEWlJVUUZReVNNVmhUTl8xdVl5YjZoUm45Tkx0MzNVekxacU1VX2ZXcnFGWnpZRWZiVlRveXFFQTJ4Uk5oMWhvTGNrU0ZBb0NVYWRwem9MWjFvcmZZNXVfcWJVZ1lKbzZCbkNQWnRPRlJzdUNocmw3RjJjeGJaMkVsU1NoM0tINmhMQzQ2QTk2SdIBswFBVV95cUxQVEgzejdMSjg1YmJjMVp2WlgxQl9EWVVOLXdlWXphVG1UeXFEWlJVUUZReVNNVmhUTl8xdVl5YjZoUm45Tkx0MzNVekxacU1VX2ZXcnFGWnpZRWZiVlRveXFFQTJ4Uk5oMWhvTGNrU0ZBb0NVYWRwem9MWjFvcmZZNXVfcWJVZ1lKbzZCbkNQWnRPRlJzdUNocmw3RjJjeGJaMkVsU1NoM0tINmhMQzQ2QTk2SQ?oc=5",
+  "published": "2026-12-11T11:44:28.000Z"
+ },
+ {
+  "title": "Bitcoin Slides Under $46K as Dollar Strength and Fed Rate Hikes Weigh on Crypto",
+  "outlet": "Decrypt",
+  "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQdHk0am10LUU1dE5sWVZXbkJmR0FOYXdPWHFSeUh1SWdyNHVKeGZuWUw0dHJCSVR5M2ViYVlKVG8zSm5yblZhb2RwYUlRR3FlZnhNRVl4TENHSXREUmdsTG1Yczk3SFNONGNQeUhhVi15dVVNUXZkaEhoWFFLaDUycjNFeGdiNXNodlo5RFdmd0VpaDZ5aFRPdnRrZHBhcmJXREpaaDR5TQ?oc=5",
+  "published": "2026-12-11T15:03:37.000Z"
+ },
+ {
+  "title": "Ledger Confirms Taproot Flaw, Tells Users To Move Funds",
+  "outlet": "Bitcoin Magazine",
+  "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1WcFNqczhQNmdZbGdYbnhpM3RVcXI4YmJ4T0I1RFRIVTFJWW9RTDNxQzkyUkhMby1mQXVkYWlPUEFWWmExUnhXeDc0d1JuZ0ZFZmdBa0hMUDE0NFdVVnN5a0ttNEp6N3RkNEZBaE1xMFJVNy1aMVdIbER3?oc=5",
+  "published": "2026-12-11T14:26:59.000Z"
+ },
+ {
+  "title": "Bitcoin’s cryptography is NOT broken - ft. BitGo’s Mike Belshe",
+  "outlet": "The Block",
+  "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQOHhkd3JISUpxMFRlemRpbnpTMS1ieWdKOFpCaGxncXpWNnN5NlkxNlRDWjk2bXdLVnBiMlplbE5hR0NrcnlMSXJ5SlFRUm0yT283SUwxX0Z0dHR1T1RnVnptUE9qNk9sY1hkRW9PSWE2czlQQ0tickd4SWMzY0Y0SnNiZWdRdU9jR1pRaG9RdEU?oc=5",
+  "published": "2026-12-11T15:52:16.000Z"
+ },
+ {
+  "title": "Why Bitcoin’s Developers Are Rethinking Its Cryptography",
+  "outlet": "Bitfinex",
+  "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNUTBWSjR3UmRIU0hoUDBsOXRYMTZiUERYU3Z2UnZ3dkVIVVBrRE9NRTVtZlJ4WGFPQVBLeGxlbTN0ek0tOEpjRjJIOWRjV012NXpNUFNmb051UWtITkg1Vkt0TFprSUZBUWM2cllyR0tLN1F6ZlFtcVBoRnlJVkVzbm54VVRadEFCT2tYOW1vQm9lVkZzWC1OVldBelg?oc=5",
+  "published": "2026-12-11T15:11:54.000Z"
+ },
+ {
+  "title": "Bitcoin’s Quantum Fix Could Be Coded In Weeks. Consensus Will Take Longer",
+  "outlet": "Bitcoin Magazine",
+  "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPYy1yUVlGcnc2QUJaT0tKNEJWM2lqekpGcmw1RGJkaTE4WUowano5anJsdUktV2ZiSXhyWWxrcGRyTkJVX2Y1LTdfMmVhVHFVNy1XcGRZYWxCNHZhTHFtRjRiQlZET0JqWDdpMkVXOFJNaEpSLXNZUFN3dkppUDNMMFRlREdEWU5FRmpzekY2ZXJWel9RRFN3V3FJQXNRaldQdG5KUHptNmt0Zw?oc=5",
+  "published": "2026-12-11T17:30:21.000Z"
+ },
+ {
+  "title": "Strategy bought 11x more STRC than bitcoin last week",
+  "outlet": "Protos | Informed crypto news",
+  "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFB4SW1EaWZCOW9iWkl0WENZenpMNm5oNHRSSkRNZ2tkdFFLajVHaHg3Vm9JZk5qMzh6S0RLZENSSnF4ZWtlMEY2OVJJbDRVNU8tSTd4UzdqNHR1T2JKQWpkQ1VWQnpNcFZKQ2NMYUVKc3ZmQlpSTnk1V0VIR0c?oc=5",
+  "published": "2026-12-11T18:07:55.000Z"
+ },
+ {
+  "title": "GameStop Sold All Its Bitcoin at a Loss. How Much Worse Could It Have Been?",
+  "outlet": "24/7 Wall St.",
+  "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxNYl90Vm1nb2U4cjM0bmNpZ1ZWX3RjcTN2emhHalBWU1MwMGQ2OHkyS09pZGh3U0VBNENTWkc3d2FKWElQbENVbVpiYlJXX3lBejk5U3pyZnJSN3hFZVhKdWFJRXRia3hoNmw4OENtZ2FicVhrNkxQVVdQSzcxcjVpN002UVl1VVdISF9ucVZJQXA5VlBkSF9rZlF4dFJvaloxRDhYYkc4Q1dqbjlhOWdsNjdxQ0Y1TW9kS2Q2U1l5emdZTUlMUlBHSEpHM1N4NzBIUWNRcVVDeVFGd2p4WTRhWG4wYzhPOG5ydDBfcTRLUTZacklncnp1V0pJSQ?oc=5",
+  "published": "2026-12-11T15:13:00.000Z"
+ },
+ {
+  "title": "GameStop Sells All Bitcoin Holdings",
+  "outlet": "Briefs Finance",
+  "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQWDR6QnVQZi1aN1hhcEp2bmIyb3pVLTZuUjRZdnRXVVl0aWV0bEhVbUFERXNRM2haM0xXWFB2Z2dLR1VDaUlmUFNNcGsycVZoM0JMTkZlRHhqY2c1RVk5SHVSQnFYY3l1T3JYVmVwamc0ZFBfQVFhYmJlMDhOUnVlazc2WUZhTzJIbnpXSXhjU3Y?oc=5",
+  "published": "2026-12-11T16:15:00.000Z"
+ },
+ {
+  "title": "You May Regret Not Buying Bitcoin Under $50,000 In 2026 When Looking Back In The Future",
+  "outlet": "Seeking Alpha",
+  "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNRnZQRGZPWnd0MmZfV1E5aHZVb0xlQnFHS2N4cHhQc1Q3NjBjamVGU2dKbEtTOE1qeHRyVk02eWdqaVVHMW1aaDFGekJ1TDFrUm0yYlIwTlEtT2Y0VGszMUV6aGItY2o1b1A1TEhIbVNSS2hHY3dNTFR4NlNUTUF0MVJuYzdiN3pxak8wRko0RWxCRTczbnlCSFdCOGx0NnJOOFdfeUxBUVBOdTE1Vk8tb3lnSV9MYXZGbUMwdUI0TFhWNl8t?oc=5",
+  "published": "2026-12-11T18:06:25.000Z"
+ },
+ {
+  "title": "Adrian Grenier reunites with Entourage producer for Bitcoin thriller series",
+  "outlet": "The National",
+  "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQeU03VFZTRjNGVldFcTlNMjRZenhOVkowTVhkRmFISzVXaG9vYm5hdHpLVmZHRTdoalFRWjlFcThURU42SF9GNDZCbHhuVEVCLTFhYlQ2anJnTlJPVm1BZE5BR0M5QmtIREszTHR2R2VXMGZPa254LV9vbF9KX0s2amoxZ0d4LTF2a1dyMTlCeTVzZWxMMjFhcDY2STYzVlhqYnRGS1J6TmZHeUJwMmpFd3lJem9sLXQtdld6Nlk2T0JUc05sdndQeTJueHdubFZPWUdfQWtFdw?oc=5",
+  "published": "2026-12-11T13:18:45.000Z"
+ },
+ {
+  "title": "TD Cowen Slashes Bitcoin Forecast by 35%, Revises ETH, MSTR Targets",
+  "outlet": "Benzinga",
+  "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOOU1hSjZyUDg3bjhhc0dsc0FEMDhjMFhFcFN1OVZnZGhMM0RQcHdubDNaSGZqZUdwNGdOVjRudHd5d3d0V1pjT0ZwWTJPTXVZZmVsa2d1RzNBdXJxeW12UU5XYlRIa0lwV3hLclJzc0xJRUoxc0pRX3NqWW1xcVh6M2daSF9qZzlQMDVSX29DRGpjVG5HdVV4X0VxaWkzZGQzV2VNOTRoWUVpTHdEcXl3Yk1xcUFUNy13cHJIUkN1cXFkNVhl?oc=5",
+  "published": "2026-12-11T18:10:06.000Z"
+ },
+ {
+  "title": "Bitcoin's 'Buy the Dip' Crowd Has Gone Quiet—That May Be Bullish",
+  "outlet": "Benzinga",
+  "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNVVNGMng5VkhybEtQSzgwVHN6LWY1cGxhdFNKeUtodGd4Y0JyblRBeHBrWGxrNk1QM3NZbWRGaVgxMlUyaXZUZThSV0J4UHljdDNZWkNaZ29qWlhxc01hcnROdXRxZ2Z3WnVMbE5HQ2R0MUV2S3k3NER3NUZ0TzhHY0dhOTVrQlZPXzhIZ0NtcVdKX0tFbFhvWHZVZThNb0tXeXJka1F1RldrNS1xOVBJWDZVaG40OHRlNTItTWYwaFI?oc=5",
+  "published": "2026-12-11T16:00:23.000Z"
+ },
+ {
+  "title": "How CZ Handled Bitcoin's 37% Crash as Willy Woo and Kiyosaki Ran for the Exits",
+  "outlet": "BeInCrypto",
+  "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9UNUczdWljSHRqa1dWTFVlcGFIUmtwYUdfNlQ1VC1XWl9IVlhoSnBOTU9WenhHaC1UQjZDUGJDNldjdjlMd3BjN0tidEJleENpRUVjSWg5VHNUbi1xRWR2Vm9Dcy1XaWJWbmJqbG9mdk5SUQ?oc=5",
+  "published": "2026-12-11T15:19:42.000Z"
+ },
+ {
+  "title": "Perps outlook: Bitcoin, gold, Anthropic and Caterpillar fall",
+  "outlet": "Kalshi News",
+  "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPVUdoaXhiWFh5UHpjMmFpZzBQZ043N1ZPMWM4akl6cU9RR2pIREVNVTVFSmlfSWlSNjVlUnJsZ0FmRm4xdy1TQ1lIMmxnQ1VoUFZjTUNzNlB4VzYwMGUwNHM2RFlsdXVpZ1NpWFp0SjJ3UTNVUDYzTHNvenduMXVwRkZtYmtVUQ?oc=5",
+  "published": "2026-12-11T14:32:25.000Z"
+ },
+ {
+  "title": "MARA Sinks 7% as Bitcoin Extends Slide After Hawkish Fed",
+  "outlet": "TIKR.com",
+  "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOVUVzV0x3TDA2YmZpdnN4U0l4YTI1U0VNcG9ZZ1ZHT0MzcDQxaEpsX2FiS3c1ZUZhX0MydEMybEVNSkRFOFh5a0hUMTBSZElnclhocDFScjAyNXdWT0ltRm9PWGh3YmFsYWNwQXRvNmpPSWRfeVFzU3duTEVCRkJFYTlpcUk4QW95?oc=5",
+  "published": "2026-12-11T17:03:45.000Z"
+ },
+ {
+  "title": "GameStop Sold All Its Bitcoin at a Loss. How Much Worse Could It Have Been?",
+  "outlet": "The Globe and Mail",
+  "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOclpZRDVsWWpUZkx6NzZSLWFXNGZLZm5ISnQzZ3VHd0xwUHU4c1FJVGhvam95aWlBXy1nRERnY0JtSjZFNENqVVFpWWtwX0tUeHdVSzFIUXI5cmx3X1ZZVEEzQmhaNkhMUVh5aFBKWVBxZE9haGgwYlBZTmNubHdtejdnbTVhdFdVenZiVG5vNzR4Nm5KZUJZY1pEdEtDazBsc2hka0NlcWl3OXRSeno3OEZPY3NvcTJLclY1MVphOXUxeUxIMExnR2w1Y3JFck1fSWZVbXhpOElRS3daMnNKd3o0M3JLZ1lQNzBUTmln?oc=5",
+  "published": "2026-12-11T15:19:02.000Z"
+ },
+ {
+  "title": "Bitcoin Slips Below $47,000 as Fear Index Drops to 4",
+  "outlet": "www.trendingtopics.eu",
+  "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE4wRXYycW94R0wyQ2hhaEJmdVpOekNjTmFWbVZ4Zm1zT0hLRE5TWldLa1hVOFd6Mm9CX094TlNSQlVvUlNfTlRiS2F2RDh6QXFfWXloTlRnWF9YUlkxUm1wZkZVaVdkQWRncVVPOXVn?oc=5",
+  "published": "2026-12-11T12:03:31.000Z"
+ },
+ {
+  "title": "Bitcoin slips toward $45K as oil falls to lowest level since early August",
+  "outlet": "TradingView",
+  "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPbFRXUE5yUVg1YnN5bXlXaUc5eEpDam14NjdRU1NidDVxS212ZkFQWVY3WG9hU3VxMEx2NG1ISWg4TTRkRUhUYXZmVlROUU0tTGgzcnAyMENWcEl6bkhpUHdaNDhsR0lmVWl0UER2Rm5yM1RxNnBGUUVQQURTWFVBb01PcWhNc0VhT3I1QkZJMUtRQ0VvX244cnlhajItRF9GMk5wa25XLVpNb3dsYTBJMkwzUzBsSnhhR2xDNDZqbmZFdzk4bGVHVU8zbENlX2ZyWVpn?oc=5",
+  "published": "2026-12-11T17:51:44.000Z"
+ },
+ {
+  "title": "Bitcoin ETFs Turn Buyers After 95,000 BTC Exodus: What Is Going On?",
+  "outlet": "TradingView",
+  "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNRWFIc0RFVkhFS0lhSUU3dFctTS1mMzRWaVJFbHMyQzJ6aEU5a3FkQ2oxbUxtVDVZdHBWVEVQdXpiNWsxamFfLTI2cUtyQmV1MXhmbG1STXlTOTRfQVFIdngyS3FaU0R4ZldaZGJ6ZmFuTmMyVzE2RG0wV0VwSmxNNUJnUnpkV1Y4bDlNZk0tM3Q2M0x0Nk1jN2N3bmJtWlpsM0ZIcjQ1QjdlVmJ1MUtiR0x6WVFZLUNDSnpMSUtHVzlqUQ?oc=5",
+  "published": "2026-12-11T16:29:20.000Z"
+ },
+ {
+  "title": "Bitcoin Cash transactions expose public keys tied to nearly 130,000 BTC",
+  "outlet": "PrimeXBT",
+  "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNeEplSUp0S2oyM0tVaG9tZmM4TkVYWlNSc2o3dTM3aGw3eEh0RzNObUVhMGVBdGozaFV2ZS1rTHhIUE1IWXVQWk9iTDFBLW54U25vUGw0eDF6cFhoM3ltZFhuUWxwTGVpQmFSNnVtM1FsTDE2ZE5MX05WVngzSXdXcHJTcXhocFpoRDM5b3llMmZxdUthSXVvOGdzWWswUQ?oc=5",
+  "published": "2026-12-11T16:02:09.000Z"
+ },
+ {
+  "title": "Bitcoin retail buying hits its fastest pace since FTX as 28,000 BTC leave exchanges",
+  "outlet": "PrimeXBT",
+  "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQbm5FU0Eyc0VzR2pwZ2RHVG1SdUlvRTEwd3UxNXh1al9uM3FvQWhEUjk0TmdMQTdhYXZfTXZ0NG9oUVlsU2hCWDh2OWZNMFJabnFOd3c1YkpvMk5acWV3RS0wN3p4M3JvN0F6UW5NYjlETEdzVkVZQkg2b19fQ2J1YTM2RE5CUVdVVmJOVEc3bFozMjQwUldCa2xTWGozQkVkUjVMZkwxWFQ0NkE?oc=5",
+  "published": "2026-12-11T17:02:58.000Z"
+ },
+ {
+  "title": "Goldman Sachs scraps Bitcoin income ETF as acquisitions change the playbook",
+  "outlet": "TradingView",
+  "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOdjZnSHNMWENZVTZuSlNWN2NENG56dlNXa2RHR3R6QVVDNFVaUUhfeGtjbGRyNlZxMWZWRkdsOXp6ZHdMRk05NkZLNklqcXdVSkMwSUNiMDJoalpCVTNWOTJHOGpCRktaaEhlRE1FOTM1NmUtUExMLXVpN3dMamh4QjA1MnBGWEZZTDBoZGMzRU0tUXhIM1hfNWRjZm4yN0NyLXFoVExSUi11MXdCbkVpczctVXV2T2hhU3lpeVZ0NmxJN3ZRS2hGZG5WY05CS2VtWjFBNF9R?oc=5",
+  "published": "2026-12-11T17:05:44.000Z"
+ },
+ {
+  "title": "How Bitcoin traders can get liquidated even when their bets break even",
+  "outlet": "CryptoSlate",
+  "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxObzVnN1R0UFhlczhXcGVzNDZBSkJ5WGVOTXBLd0VhaTZTVHNYU2Z5WEdzc2hhclJpeUJFcVdURXQ5d0p3N29nZjR6YllWSnpSR0dFQUJGdlhSdFc5anh0eFBvWWFTcEVnbGdQajVaWVljb2tIM0ZSNkF2QjVrMENkZEw4QnlXOWY4OXlURDVQRmhsaUJTZlc5Q3hLYw?oc=5",
+  "published": "2026-12-11T14:50:02.000Z"
+ },
+ {
+  "title": "Bitcoin options traders target $45K and $35K puts as downside fears persist: QCP",
+  "outlet": "Crypto News",
+  "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBRSURsZWJXV1F3Y1hxLXJlaWhQX1F3bThzSXpEMi14VFdSX1pfRkxiUzV2NkxKV2xHNUV3OXR4S1ZvQm4zazNHYkUxWkl3d0NhZ2VwVXBTa1hEMXNKRG5qSXdZSWRvV3ZyTkNhVm4xWm1hT3JzRU93OC10VV9DaU0?oc=5",
+  "published": "2026-12-11T11:35:54.000Z"
+ },
+ {
+  "title": "Cramer's Margin Warning Extends to Bitcoin as Leverage Meets a Hiking Fed",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOM1BWZ2swWHNZeGY2Qmx0UG5fYUxBNER3U1BjMXBQNk0yMHBYNWR4UW52S0JQNDRCNWNjdGxPU3Npa3JZNXdvT3RSSHZ5YU44dU13a0pISWY2dW1nRkxNdHFxQ0xOUDlwRnQ1aUZpb0syd0p6TjZXekZOcVE5Q0pNSDJpRmpyb0FnclRpYm9tLTE4STM3U1Bxc0lJNXl2eTBSVWN1WUpR?oc=5",
+  "published": "2026-12-11T06:00:00.000Z"
+ },
+ {
+  "title": "Your Investments: Dreidel, Bitcoin, and the art of turning financial losses into opportunities",
+  "outlet": "The Jerusalem Post",
+  "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPX293LWVrRW05QzBmX1ZLUTNYSGNZWXFNdmR1ZWpsLW9RQzNLaUZ4alpoLVhMLVdQQUxCMDFIdm9uc2VMUUtPTjZfdzhnbWZzajM5N0lBVVY5cU5wOWVteU9xV2libGdaU0JZTGtDUjFLdTNXMC0tTHJOaS11eVBYVmZyVDAtU3M?oc=5",
+  "published": "2026-12-11T15:28:34.000Z"
+ },
+ {
+  "title": "Nestlé Says It Was Breached Amid $80 Million Bitcoin Demand",
+  "outlet": "Yahoo Finance",
+  "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNeFdjbjFUNkwyd0JER09heXRXcFFLSzlrTDJuR1VvZFNiLVNseWxFSXVkYnRjY2RwMGhPamhDRW1JbHBxY1hkbW1LTTB4dk1XUkg0b193U0U4V1p2VzZYZWE0dFh2OEhMcW55dnRzZmd6ZU1GUDlOcUJFOGdnNEh5VmRjVVRPa1hDR091YmJXamN0cThVLU1Z?oc=5",
+  "published": "2026-12-11T10:00:07.000Z"
+ },
+ {
+  "title": "Bitcoin miners earn 63% less per unit of computing power than at 2022 low",
+  "outlet": "TradingView",
+  "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOLUlVQ09DVjhiTTNpalpGMXNnREtpd3B3OWNCS3J1LTBvQXVfbG9haFNGaEVUWEJPWWpMV0l4T3FyazQ4TzR6ZzBuMW1uS1hiQmRidU1TWm9jYTVNN3QyZVQybmN1bzl0MXN0QUZZTlliU2dnS3pxeXA5UFBsWGtnaVNwaXdJaTNFRlR2Rk8tLWhiQnlveWJzOU4tdzBybDVaTFotbzFwVGo3dzVMeXBERWstZmV6WUtOaTRadG91T3BuZGdaWVVBdFlENWJ6MURnLWxF?oc=5",
+  "published": "2026-12-11T15:13:54.000Z"
+ },
+ {
+  "title": "Upbeat US Inflation Lifts the Dollar as Stocks Sell Off, While Bitcoin Slips to $46K",
+  "outlet": "FXEmpire",
+  "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPRUh4N1R3RHhxdnhDcjExRlR6cWcwczdBRjIyeU9nbDVSenFQVmFudFpBSVVkblpvZXpOa0hUTTlUem1YX3pQN2hkbmdNTzFfSmJSaDNYOG9TUnpnNnV0TnJzLXNKOS1xMWNIaGRhcnF2OUlOUnNRb0NQLU5DdUtON2k3Qi1obzVPdkdZblRwNDRGaXBPaVpab0RVTjY2ZHRwWGN5eUZyUGJEUnJMdFBSVERycDNqR043dkFKeFg4Sl9tVTNtdWcxUGR4ZXhZUQ?oc=5",
+  "published": "2026-12-11T15:32:25.000Z"
+ },
+ {
+  "title": "More Fed Hikes in 2027: Can Stocks, Gold and Bitcoin Hold Up?",
+  "outlet": "Investing.com",
+  "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQMXU2cVJnOWFTaGFUVnVuY1l6b05MSEJQYmNkR0tVNUd5dkNiVnVIbU5DYjkzQnlsdjBnSVQzeURMUjJpX0hvcWtwRmZKZUFmaGJIN3BCcUhKY0pRNkxvSnN4dXNvYVZFU2xGSzMwWDlZenJZbHNVU0FnVkNxNDdrLWM4STE4b2psbkx2bGdWT0JjUmV5T2YzQ0k5NTY4QmMzV2kzWm1R?oc=5",
+  "published": "2026-12-11T16:37:49.000Z"
+ },
+ {
+  "title": "Whale's Insight: More Fed Hikes In 2027 - Can Stocks, Gold And Bitcoin Hold Up?",
+  "outlet": "Seeking Alpha",
+  "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPNmQwQndNeFRXWTU2X2RIbDNfZUVyeThhVHFoNHlxcWFFbnlJekNvSUdqVmtlek9RbVN5VkowWUNoUU9Wekd1UncwOEFuVzNPZ3BfT0RvMUswRGx0V0o1UW9sWXVnT29HWEU4U0dHZkVPcGd1V3dzRWEtR0tTSEp4SG9fQzBleXVPbWF4TWhobEs0aWhRa0lnaS1pRQ?oc=5",
+  "published": "2026-12-11T14:25:00.000Z"
+ },
+ {
+  "title": "Bitcoin ETFs were built to track its price but could end up shaping its future",
+  "outlet": "CryptoSlate",
+  "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNbmFLTG1sQVlndkRWQVVxZndWWm04d0diX3hHNFVMeGVjc3hObzFYa1FyY3poQ3FfZXBicjJ3OUx5eGFsdi1GZFBoX1B2OTU3cXR5SUNGamlvTFpHc3JaLVJESGJCOUxtWUZfeHB1MVJDcm04TFk4b1dhdXp0Wll0N0ZQdFNkcERXOFBXdkdhdUJVZTFULXBiYXZjZEgydS1oRTRWY29B?oc=5",
+  "published": "2026-12-11T17:00:01.000Z"
+ },
+ {
+  "title": "Strategy Is Down 58% in 2026 and Trades Below Its Bitcoin: Dead Money, or Due for a Bounce?",
+  "outlet": "TIKR.com",
+  "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNa1VhRU14UXZjSktsTEZmVjVOMV9hbzJJbXlTbEtReV8xdm1WbERwUHZ6Q19Sa3BOaHp4V1hXb0p1OVJXbnpNUmRuR0lDRlJ5OVYtVlFKdE92d2RNMlZDcmw1N3dfa3ZRdWlZUExwcFhFNUF3Y196MGJwU2w2MmM3LXk3bVZ5VV94bFlsNDBUY1U3VUlWTDNrVHpLUjgtMGNxNUpvQ09qdFRGRG9nc1VZSU1QbVI0ekFESXRxRnJCSTZyU1pj?oc=5",
+  "published": "2026-12-11T11:37:30.000Z"
+ },
+ {
+  "title": "Ledger Confirms Taproot Flaw in Older Bitcoin App, Urges Users to Move Funds Today",
+  "outlet": "Decrypt",
+  "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPOU45UkQxTDI3OFhya3RMZDdHenUzNl9Cc1ZUMjFyUzJzeUt0YVdSOGNyejE3RUZZWHZBWHBPT1MtU3pneTVSUjBUSXVFa2FsYWdPbEk4RzZlRXo2bm1HazB0R3dMWjJqM1RPYTVyYWxwWWdycHBJR1o2ZDhOZ05makg4dDgwZzB1Wk1RRjJMSUtlVEoyVi1xelVHZkpvQTg3TWZvZVF4V0Fraktod1E?oc=5",
+  "published": "2026-12-11T10:01:56.000Z"
+ },
+ {
+  "title": "Bitcoin Risks Breaking Its 2022 Losing Streak Record This Weekend",
+  "outlet": "Coinpaper",
+  "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOUjFkckpiSHoyWmZsY3Z0UGNpRnVFY2ZvSXBhRGRRT1pmOUpnRmhzTUxZV2VWal9RRElVUUtnQ0l6OTA0djBGMWZEdFlsMVpwRGN5bHNjMEUwRnJQd2NZb05pZUZ3NnpnTExDUkEzZlllNEFhVzFyRndWcGhNdTdPbFpMZnUzNl9LUUFsNURXQnJldXp5OXprTg?oc=5",
+  "published": "2026-12-11T16:48:00.000Z"
+ },
+ {
+  "title": "Bitcoin Briefly Falls Back Below $47,000",
+  "outlet": "bloomingbit",
+  "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5SN3dULWdDaVpBaWgySUV6b2pYZWdqVlZwalJsRVdGUUdJLUhpRW04TnJVOGo4MEw4emR4Rk82OGNSMzBlNVF5RDBaNHA0b1VpRUpTNQ?oc=5",
+  "published": "2026-12-11T17:27:37.000Z"
+ },
+ {
+  "title": "TD Cowen cuts Bitcoin target to $104K, citing quantum pressure on treasury stocks",
+  "outlet": "Crypto Briefing",
+  "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1kU3Q1QTh3VkNyYndYSDRHWURrejhnWUhqZnV4WTFVN0U4SmdDRHVXdExUM0E4blNrakdObWs5ampiNWpnclFEMzZSNUxhR2wwVTVGdEtKa25zYm52WXc5N0U3ZVBmMkFNWWs4c2RhcEdwRk1kYktISFZoNFk1Zw?oc=5",
+  "published": "2026-12-11T15:01:55.000Z"
+ },
+ {
+  "title": "Bitcoin ETFs add about 17,400 BTC after a month of net selling",
+  "outlet": "PrimeXBT",
+  "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOblE5ZVpQaWVyM2hrRlU4TXRPMC03XzE2TkhaNzV5Q2dVb2hNdVVsVkhLbVZWYTU5SGdKS3NYN2w1bjBfd0xOYTBaeEJNSEN2YTZTSnh4ZHV3S3NXeExuV25wNl9FT0RyZG9oSVZMdWR3Mjh6M1M2eDZqZVozaFhqUHFzQms1QmFJYl9tZUlDOTV1dw?oc=5",
+  "published": "2026-12-11T15:02:02.000Z"
+ },
+ {
+  "title": "Bitcoin ETFs Reveal Investor Pain After 50% Drop",
+  "outlet": "Briefs Finance",
+  "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNYkxaY0lDcUlNVk4tcTFXaHNoSlBFU3Y5YW5UamNoYndOMk02cFJDNHY5Y3A5QVJ5RFV0aHVjM0diUGp6UnRHSVF0ZzdtYndNbG93ajByd0MwYUFIRWZ2M2ZlTEp3LTZzX2cxaE9YZldPOTF4R2hpYnJoRGI1cXBPUGRMcUowTFpUT2RCWGRGb0ZlUQ?oc=5",
+  "published": "2026-12-11T12:10:00.000Z"
+ }
+]

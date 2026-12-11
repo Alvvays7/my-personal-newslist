@@ -1,0 +1,11 @@
+# Each user's own run-time data (made fresh on their machine)
+data/raw/
+data/runs/
+data/state/
+data/digest/
+data/feed.html
+
+# Local settings and OS files
+.claude/settings.local.json
+.DS_Store
+node_modules/

@@ -1,0 +1,215 @@
+{
+  "mode": "receipts",
+  "version": 1,
+  "id": "oil-doubled",
+  "created_at": "2026-12-11T18:49:49Z",
+  "claim": {
+    "text": "Brent crude has approximately doubled since the war began on February 28, 2026.",
+    "as_seen": [
+      {
+        "name": "Discovery Alert market article",
+        "date": "2026-05-04",
+        "url": "https://discoveryalert.com/oil-prices-iran-threat-hormuz-strait-us-forces-2026/"
+      }
+    ],
+    "number": "approximately doubled (+100%)",
+    "cause": "the Iran war"
+  },
+  "verdict": {
+    "label": "MOSTLY FALSE",
+    "sentence": "When the claim was made, Brent had moved +65.8% since the war began ($71.32 to $118.26), well short of double. It came close only at the Apr 7, 2026 peak (+93.8%). Latest data (Dec 8, 2026): +42.1%."
+  },
+  "notes": [
+    "WTI, the U.S. benchmark, rose +63.9% over the same window. These are spot prices; futures prices quoted in the news can differ. Prices alone don't prove what caused the rise."
+  ],
+  "facts": {
+    "claim": {
+      "id": "claim",
+      "kind": "change",
+      "label": "Brent: day before the war to the article date",
+      "series": "fred:DCOILBRENTEU",
+      "from": {
+        "date": "2026-02-27",
+        "value": 71.32
+      },
+      "to": {
+        "date": "2026-05-01",
+        "value": 118.26
+      },
+      "change": 65.816
+    },
+    "peak": {
+      "id": "peak",
+      "kind": "change",
+      "label": "Brent: day before the war to the wartime peak",
+      "series": "fred:DCOILBRENTEU",
+      "from": {
+        "date": "2026-02-27",
+        "value": 71.32
+      },
+      "to": {
+        "date": "2026-04-07",
+        "value": 138.21
+      },
+      "change": 93.7886
+    },
+    "now": {
+      "id": "now",
+      "kind": "change",
+      "label": "Brent: day before the war to latest",
+      "series": "fred:DCOILBRENTEU",
+      "from": {
+        "date": "2026-02-27",
+        "value": 71.32
+      },
+      "to": {
+        "date": "2026-12-08",
+        "value": 101.36
+      },
+      "change": 42.12
+    },
+    "wti": {
+      "id": "wti",
+      "kind": "change",
+      "label": "WTI: day before the war to the article date",
+      "series": "fred:DCOILWTICO",
+      "from": {
+        "date": "2026-02-27",
+        "value": 66.96
+      },
+      "to": {
+        "date": "2026-05-04",
+        "value": 109.76
+      },
+      "change": 63.9188
+    }
+  },
+  "chart": {
+    "series": "fred:DCOILBRENTEU",
+    "from": "2022-01-01",
+    "highlight": {
+      "from": "2026-02-27",
+      "to": "2026-05-01"
+    },
+    "marks": [
+      {
+        "date": "2026-02-28",
+        "label": "War begins"
+      },
+      {
+        "date": "2026-05-04",
+        "label": "Claim made"
+      }
+    ]
+  },
+  "series": {
+    "fred:DCOILBRENTEU": {
+      "name": "Brent crude oil spot price (DCOILBRENTEU)",
+      "source": "FRED",
+      "id": "DCOILBRENTEU",
+      "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
+      "retrieved": "2026-12-11T18:49:49Z",
+      "raw": "fred_DCOILBRENTEU.csv",
+      "unit": "USD per barrel",
+      "measures": "Daily spot price of Brent crude, the main global oil benchmark, in dollars of each year.",
+      "does_not_measure": "Brent futures prices (often quoted in news, and they can differ from spot), WTI, fuel prices, or prices in other currencies."
+    },
+    "fred:DCOILWTICO": {
+      "name": "WTI crude oil spot price (DCOILWTICO)",
+      "source": "FRED",
+      "id": "DCOILWTICO",
+      "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
+      "retrieved": "2026-12-11T18:49:49Z",
+      "raw": "fred_DCOILWTICO.csv",
+      "unit": "USD per barrel",
+      "measures": "Daily spot price of WTI crude, the main U.S. oil benchmark, in dollars of each year (not inflation-adjusted).",
+      "does_not_measure": "Brent (the global benchmark), fuel prices, or prices in other currencies."
+    }
+  },
+  "spec": {
+    "id": "oil-doubled",
+    "claim": {
+      "text": "Brent crude has approximately doubled since the war began on February 28, 2026.",
+      "as_seen": [
+        {
+          "name": "Discovery Alert market article",
+          "date": "2026-05-04",
+          "url": "https://discoveryalert.com/oil-prices-iran-threat-hormuz-strait-us-forces-2026/"
+        }
+      ],
+      "number": "approximately doubled (+100%)",
+      "cause": "the Iran war"
+    },
+    "series": [
+      {
+        "source": "fred",
+        "id": "DCOILBRENTEU",
+        "measures": "Daily spot price of Brent crude, the main global oil benchmark, in dollars of each year.",
+        "does_not_measure": "Brent futures prices (often quoted in news, and they can differ from spot), WTI, fuel prices, or prices in other currencies."
+      },
+      {
+        "source": "fred",
+        "id": "DCOILWTICO"
+      }
+    ],
+    "facts": [
+      {
+        "id": "claim",
+        "kind": "change",
+        "label": "Brent: day before the war to the article date",
+        "series": "fred:DCOILBRENTEU",
+        "from": "2026-02-27",
+        "to": "2026-05-04"
+      },
+      {
+        "id": "peak",
+        "kind": "change",
+        "label": "Brent: day before the war to the wartime peak",
+        "series": "fred:DCOILBRENTEU",
+        "from": "2026-02-27",
+        "to": "peak:2026-02-28..latest"
+      },
+      {
+        "id": "now",
+        "kind": "change",
+        "label": "Brent: day before the war to latest",
+        "series": "fred:DCOILBRENTEU",
+        "from": "2026-02-27",
+        "to": "latest"
+      },
+      {
+        "id": "wti",
+        "kind": "change",
+        "label": "WTI: day before the war to the article date",
+        "series": "fred:DCOILWTICO",
+        "from": "2026-02-27",
+        "to": "2026-05-04"
+      }
+    ],
+    "chart": {
+      "series": "fred:DCOILBRENTEU",
+      "from": "2022-01-01",
+      "highlight": {
+        "from": "2026-02-27",
+        "to": "2026-05-04"
+      },
+      "marks": [
+        {
+          "date": "2026-02-28",
+          "label": "War begins"
+        },
+        {
+          "date": "2026-05-04",
+          "label": "Claim made"
+        }
+      ]
+    },
+    "verdict": {
+      "label": "MOSTLY FALSE",
+      "sentence": "When the claim was made, Brent had moved {claim.change} since the war began ({claim.from} to {claim.to}), well short of double. It came close only at the {peak.to_date} peak ({peak.change}). Latest data ({now.to_date}): {now.change}."
+    },
+    "notes": [
+      "WTI, the U.S. benchmark, rose {wti.change} over the same window. These are spot prices; futures prices quoted in the news can differ. Prices alone don't prove what caused the rise."
+    ]
+  }
+}

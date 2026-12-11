@@ -1,0 +1,106 @@
+# PLAN (approved)
+
+See CLAUDE.md for rules. Status: [ ] todo, [x] done.
+
+- [x] 0. Project files. Done when: CLAUDE.md and PLAN.md exist and owner has read them.
+- [x] 1. Test data sources (results below, retrieved 2026-12-09 UTC, raw files in data/raw/): prices (FRED for oil/macro, CoinGecko for crypto, Stooq or similar for stocks) and GDELT for news article counts. Keep only what works with no key.
+  Done when: real price for 1 stock, 1 crypto, oil, plus a GDELT news-count series, each with source and retrieval date.
+  Also: re-download FRED CUUR0000SEHA and check the old demo's +28.2% (Sep 2021 -> Sep 2026).
+- [x] 2. (done: watchlist.json, FORMAT.md, scripts/build_example.mjs, scripts/render.mjs, examples/briefing-example.*) Watchlist (`watchlist.json`) and briefing/alert (`briefing.json`) formats, with a `mode` field. Done when: a hand-made briefing renders as markdown and simple HTML.
+- [x] 3. (FACTCHECK.md, approved) Fact-check label rules written as a table. Done when: owner approves it.
+- [x] 4. (built: scripts/news_counts.mjs + scripts/spike.mjs; tested on "bitcoin quantum", 60 days: flags Dec 3-4 2026. Rule APPROVED: 28-day median, 3x, min 10, no WATCH level. Oil test: "oil price" hits the 100 cap every day -> all CAN'T TELL; history can't be measured for broad searches. Live "when:1h" search for oil returned 18 items (under cap), so live hourly counts work. Owner chose BOTH fixes (done): (1) `themes[]` in watchlist, narrow searches under the cap per day, history downloaded, live run asks "last 24h" so they work from the first run; tested "OPEC": 53 measurable days, no spike (max 2.95x on Nov 30). (2) scripts/live_count.mjs: broad searches ask "last 1h" each run, articles saved in data/state/, baseline from own full days (90%+ covered), LEARNING until 7 days, NO_DATA if runs missed >10% of last 24h. First real runs 2026-12-09: no 1-hour search hit the cap (max 60, "bitcoin"); OPEC normal (48 vs 20.5); bitcoin quantum CAN'T TELL (spike days in its own baseline hit the cap). Unknown: whether live counts and downloaded-history counts are on the same scale; check after a week of runs. Google News returns 429 after ~9 fast requests: backfill must go slow, ~8s per request.) Spike detector: count articles, build baseline, flag spikes. Threshold proposed by Claude, approved by owner. Done when: tested on real history.
+- [x] 5. (done 2026-12-09: .claude/skills/receipts/SKILL.md + scripts collect, lookup, apply_checks, render, history, sources. First full run data/runs/20261209T2152Z: 12 headlines checked: 3 PARTLY VERIFIED, 6 UNVERIFIED, 3 OPINION. Render refuses unchecked news; apply_checks refuses bad labels/advice/missing sources. Known: briefing.md is ~1,100 words, too long for a phone push; needs a short version in step 6. Many checks end UNVERIFIED because paywalls/403s block reading.) SKILL.md: watchlist -> data + news -> fact-check -> spikes -> history block -> briefing/alert. Done when: one manual run gives a full briefing.
+- [ ] 6. (mostly built 2026-12-11: owner chose Claude app push + 30-min check + 2 briefings/day. Scheduled tasks "receipts-spike-check" (7,37 * * * *) and "receipts-briefing" (3 8,18 * * *, local time), Auto mode. scripts/watch.mjs (code-only check, alerts a search at most once per 24h), scripts/push_text.mjs (push.txt max 200 chars + short.md ~270 words), collect --items. NOT DONE: phone push needs Remote Control; owner's "Connect new sessions to Remote Control" is off and owner will decide later. Until then pushes only show on the computer. Test run 2026-12-11 18:13 UTC (run 20261211T1813Z) succeeded in ~3.5 min: 12 headlines (1 VERIFIED, 4 PARTLY, 5 UNVERIFIED, 2 OPINION); quoted numbers match saved data; real source links incl. SEC Form 4. Found + fixed: stale FRED oil price (Dec 8) looked like today's while news said oil fell Dec 11 -> phone texts now show "(as of <date>)". For step 7: a check can cite the article itself as its source; consider refusing that. Scheduled runs only run while the app is open and the computer awake.) Schedule and phone push. Done when: a scheduled run reaches the phone.
+- [x] 7. (done 2026-12-11: scripts/verify.mjs recomputes prices, moves, 24h change, news levels and spike history from each run's raw downloads + news snapshot; checks numbers in fact-check "why" and in briefing.md/short.md/push.txt; blocks checks that cite only the article's own outlet. render/push_text refuse on failure. tests/run.mjs: 32 tests, ALL PASSED, incl. 10 deliberate corruptions that must fail and a REAL bad run (double-counted articles from outlet names with "|", found by verify and fixed). Known limit: a number in "why" is accepted if it equals any of the last ~400 values of a run series, or if the check cites an outside source; numbers from outside sources are not re-checked.) Tests that recompute every number and fail on mismatch. Done when: pass on good, fail on corrupted.
+
+## Step 1 results: data sources (tested 2026-12-09 UTC)
+| Need | Source | Works? | Notes |
+|---|---|---|---|
+| Oil | FRED DCOILWTICO, DCOILBRENTEU | Yes, no key | Daily, since 1986/1987. ~1 day lag. |
+| Macro (rent etc.) | FRED CSV `fredgraph.csv?id=...` | Yes, no key | |
+| Crypto now | CoinGecko `simple/price` | Yes, no key | Live price + 24h change. |
+| Crypto history | CoinGecko `market_chart` | Only 365 days | Longer history needs a paid plan. |
+| Crypto long history | FRED CBBTCUSD (Coinbase BTC) | Yes, no key | Daily since Dec 2014. Use for "what happened last time". |
+| Stocks | Stooq | NO | Behind a browser bot-check. Not usable (we don't bypass bot checks). |
+| Stocks | Yahoo Finance chart endpoint | Yes, no key | Unofficial and undocumented: could break or be blocked any time. Latest point is live price while market is open, not a close. |
+| News counts | GDELT DOC API | NO (from here) | HTTP 429 on every try, even 20s apart. Unknown if it's our IP or a wider block. |
+| News headlines | Google News RSS search | Yes, no key | Max 100 items per query, so it is a sample, not a true volume count. Has dates + outlet names. |
+
+Rent check: fresh FRED data matches all 93 months in the old demo exactly. Sep 2021 -> Sep 2026 = +28.23% (demo said +28.2%: correct). Oct 2025 is still blank in FRED. FRED now has Oct 2026 (451.486); latest 5-year change Oct 2021 -> Oct 2026 = +27.94%.
+
+## Step 8 (proposed 2026-12-11): three real Receipts claim cards
+- [x] 8a. Owner approved RECEIPTS_RULES.md and the 3 claims (2026-12-12): BTC quantum crash, Iran war doubled oil (swap if no real source found), treasury companies dumping BTC (CAN'T TELL).
+- [x] 8b. (done 2026-12-12: scripts/make_card.mjs (spec -> card.json, numbers only via {fact.field} placeholders, digits in sentences refused), scripts/render_card.mjs (16:9, cqw-scaled), cards/specs/btc-quantum.json -> cards/btc-quantum/. Chart starts 2023 (owner to confirm vs full 2014 history). Footer text too small to read in-feed at phone width; readable when tapped.) Card format (mode "receipts" JSON) + single-file 16:9 HTML card, data-driven. Done when: one JSON renders one card.
+- [x] 8c. (done 2026-12-12: verifyCard recomputes every fact from raw, re-fills sentence/notes from the spec, checks chart highlight/marks, and requires card.html to equal a fresh render. make_card refuses to output a card that fails. tests: 45 ALL PASSED incl. 9 card corruptions.) verify.mjs + tests cover cards. Done when: corrupted card fails.
+- [x] 8d. (done 2026-12-12: cards/btc-quantum (MISLEADING), cards/oil-doubled (MOSTLY FALSE; source found: Discovery Alert, May 4 2026, "approximately doubled"; Brent spot +65.8% by then, peak +93.8% on Apr 7), cards/treasury-selling (CAN'T TELL; claim changed to the Bloomberg News headline "Crypto-hoarding firms pose fresh threat to market after rout", because no source found saying selling CAUSED the crash; owner to confirm). No-chart cards allowed only for CAN'T TELL and must say what data was looked for.) 8d. Three cards. Done when: three cards, all verified, owner reviewed.
+
+## Open questions
+- Check interval: owner said "30 minutes" (unconfirmed whether this means polling every 30 min). Scheduled runs likely need the computer on. Test in step 6.
+- Owner's example "Bitcoin around 30" (likely $30,000?) not confirmed. Could be a real test case in step 4; verify against data, not memory.
+- Stocks/crypto: daily close assumed unless owner wants intraday.
+- Phone channel: Claude mobile app assumed.
+- Owner's own watchlist: not given yet.
+
+## Known weaknesses of the old demo (index.html, from Downloads)
+Hard-coded data and date, interpolated Oct 2025 gap, simple two-number verdict rule, no MISLEADING/CAN'T TELL, not 16:9.
+
+## Priority change (owner, 2026-12-12)
+News tracker first. Fact-checking stays as it is (it still runs) but no improvements until later. Step 8 (claim cards) is done and parked.
+Proposed next (waiting for owner's pick): 9 phone alerts that actually arrive, 10 auto-discover new themes inside broad news, 11 real watchlist, 12 one-page dashboard.
+
+## Step 10: auto-discover new topics (PARKED 2026-12-12 by owner: not now)
+Context: Receipts is open source. Anyone installs it from GitHub (or as a skill/plugin) and runs it on their own Claude
+with their own watchlist. So discovery must work for ANY search, not just bitcoin, and needs no server.
+Today: a topic is watched only if the user typed it in by hand ("bitcoin quantum"). Goal: find it without being told.
+- 10a. PROOF FIRST, build nothing yet. Download real past headlines (up to 100 a day) for "bitcoin" and "oil price",
+  Nov 1 - Dec 11. Count which words suddenly appear far more than usual, day by day. Pass = "quantum" stands out
+  for bitcoin around Dec 3. Show the owner every word it would have flagged, true and false. If it fails, say so and stop.
+- 10b. Only if 10a passes: build it in (save headlines in each check, the rule as code, tests, verify).
+- 10c. Alerts: "New topic in bitcoin news: quantum", with example headlines and links. Auto-watch it after.
+
+## Step 11: consequences of the news on watchlist items (PROPOSED 2026-12-12, waiting for approval)
+Owner: the product is "news tracker + consequence of that news on things I follow". Consequence = what happened to each
+watchlist item after similar news in the past. History only, never a forecast; always the range and the exceptions.
+Checked 2026-12-12: Google News date search works back to at least 2010 (real dated articles). Big event days hit the
+100-item cap (Iran: Jul 14 2015, Jan 3 2020, Apr 13 2024) vs 25-50 on quiet days. Scanning every day of 10 years is too slow
+(about 50 min per year per topic at a safe pace), so past events are suggested, then confirmed:
+- 11a. For a big story, Claude suggests past similar events with dates. Code confirms each one in Google News for that day
+  (must find headlines on that topic; one headline + link shown as proof). Unconfirmed dates are dropped, never shown.
+- 11b. Code computes each watchlist item's move 1 day, 1 week, 1 month after each confirmed event (FRED / Yahoo).
+  Shows every case, the range, the middle value, and how many went the other way. Too few cases -> says so.
+- 11c. Put it in the briefing and phone text; verify.mjs recomputes every number; tests.
+
+## Scope now (owner, 2026-12-12): news tracker only. Consequences (step 11) later. Tweets needed, free.
+Tweets, tested 2026-12-12:
+- WORKS, free, official: tweets embedded in news articles (cointelegraph, decrypt, theblock: 12 of 24 recent articles had
+  embedded tweets, 28 tweets; oilprice: 0 of 8). Read each via X's official embed service publish.x.com/oembed (no key):
+  author, date, exact text, link. Limit: only tweets the news picked up, a few hours late; weak for non-crypto items.
+- BLOCKED / not free: X API (paid per read), X timelines (syndication 429, fxtwitter feed 500), Bluesky search (403),
+  Reddit RSS (429/404). Nitter clones: legal takedowns + against X rules, not used. Logged-in X scraping: ban risk, not used.
+- Free but not X: Bluesky profile RSS and Mastodon hashtag RSS work.
+Proposed step 12 (waiting for approval): "Posts on X in the news" section per item, from embedded tweets + official embed.
+
+## Owner, 2026-12-12: slow. Tracker first, one thing at a time. Tweets (step 12) and everything else wait.
+Looked at Uxento Vision (crypto/memecoin "alpha hub"): mainly a feed of 1000+ X accounts incl. a "News" category of
+"certified news outlets", with include/exclude source filters, keyword + $TICKER alerts with sounds, pinning, translation.
+Needs an account; runs on their servers; no fact-checking described. Ideas we can copy within our rules (free, no server):
+a live feed page, keyword alerts, source include/exclude. Not copyable: real-time X scraping, sounds, their speed.
+- [x] T1 news feed page (done 2026-12-12): scripts/feed.mjs -> data/feed.html. Each 30-min check now saves readable stories
+  (data/state/feed.json, 7 days); feed rebuilt by watch.mjs and apply_checks.mjs. Filters: item, label, text search.
+  First build: 248 stories. Tests 55 ALL PASSED. Known problem: loose Google search puts unrelated stories under items
+  (e.g. ESPN/Goldman under "Apple stock"). Candidate next step T2: relevance filter.
+
+## 2026-12-12: both scheduled tasks DELETED by owner (receipts-spike-check, receipts-briefing).
+Nothing runs automatically now. Their prompts are still in ~/.claude/scheduled-tasks/<id>/SKILL.md if needed again.
+
+## Audience + priority (owner, 2026-12-12)
+Not for traders. For people who wake up and, instead of many news apps, open Claude Code / Codex and see only what they follow.
+Most important now: news that is dead easy to understand. Later, slowly: consequences, sentiment. Fact-checking not a priority.
+- [x] S1 plain-English morning briefing (done 2026-12-12): scripts/digest.mjs prep -> Claude writes lines.json -> build
+  (checks: real story ids of the same item, <=5 lines, <=16 words, every number in its headlines within 2%, dates only as dates,
+  no advice) -> digest.md (chat) + digest.html (page, sources behind "N sources"). Skill: "Morning news" is now the default.
+  First real one: data/digest/2026-12-12 (17 lines from 267 stories). Tests 68 ALL PASSED.
+- Per item: at most 5 one-line stories in simple English (about 12 words), written by the user's own Claude.
+- Same story from many sites = one line. Stories not about the item are dropped.
+- Source and original headline only behind a link. Guard in code: no number that isn't in the original headlines.
+Next after S1: S2 wake-up delivery (schedule + notification).

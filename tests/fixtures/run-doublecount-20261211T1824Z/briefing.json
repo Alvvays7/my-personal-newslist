@@ -1,0 +1,320 @@
+{
+  "mode": "briefing",
+  "version": 2,
+  "run": "20261211T1824Z",
+  "generated_at": "2026-12-11T18:24:11Z",
+  "watchlist": [
+    "btc",
+    "wti"
+  ],
+  "errors": [],
+  "series": {
+    "coingecko:bitcoin": {
+      "name": "Bitcoin price, USD",
+      "source": "CoinGecko",
+      "id": "bitcoin",
+      "url": "https://www.coingecko.com/en/coins/bitcoin",
+      "retrieved": "2026-12-11T18:24:46Z",
+      "raw": "coingecko_price.json",
+      "unit": "USD",
+      "frequency": "live",
+      "measures": "Average Bitcoin price across many exchanges.",
+      "does_not_measure": "The exact price on any single exchange."
+    },
+    "coingecko:bitcoin:365d": {
+      "name": "Bitcoin price, USD, daily, last 365 days",
+      "source": "CoinGecko",
+      "id": "bitcoin",
+      "url": "https://www.coingecko.com/en/coins/bitcoin",
+      "retrieved": "2026-12-11T18:24:46Z",
+      "raw": "coingecko_bitcoin_365d.json",
+      "unit": "USD",
+      "frequency": "daily",
+      "measures": "Daily Bitcoin price across exchanges.",
+      "does_not_measure": "Anything older than 365 days (free plan limit)."
+    },
+    "fred:CBBTCUSD": {
+      "name": "Coinbase Bitcoin (CBBTCUSD)",
+      "source": "FRED",
+      "id": "CBBTCUSD",
+      "url": "https://fred.stlouisfed.org/series/CBBTCUSD",
+      "retrieved": "2026-12-11T18:24:51Z",
+      "raw": "fred_CBBTCUSD.csv",
+      "unit": "USD",
+      "frequency": "daily",
+      "measures": "Daily Bitcoin price on the Coinbase exchange, since Dec 2014.",
+      "does_not_measure": "Prices on other exchanges; history before Dec 2014."
+    },
+    "fred:DCOILWTICO": {
+      "name": "WTI crude oil spot price (DCOILWTICO)",
+      "source": "FRED",
+      "id": "DCOILWTICO",
+      "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
+      "retrieved": "2026-12-11T18:25:00Z",
+      "raw": "fred_DCOILWTICO.csv",
+      "unit": "USD per barrel",
+      "frequency": "see source",
+      "measures": "Daily spot price of WTI crude, the main U.S. oil benchmark, in dollars of each year (not inflation-adjusted).",
+      "does_not_measure": "Brent (the global benchmark), fuel prices, or prices in other currencies."
+    }
+  },
+  "items": [
+    {
+      "id": "btc",
+      "name": "Bitcoin",
+      "kind": "crypto",
+      "latest": {
+        "value": 46784,
+        "date": "2026-12-11T18:23:51Z",
+        "series": "coingecko:bitcoin"
+      },
+      "moves": [
+        {
+          "label": "24 hours",
+          "series": "coingecko:bitcoin",
+          "from": null,
+          "to": {
+            "date": "2026-12-11T18:23:51Z",
+            "value": 46784
+          },
+          "change_pct": -1.84,
+          "computed": false
+        },
+        {
+          "label": "7 days",
+          "series": "coingecko:bitcoin:365d",
+          "from": {
+            "date": "2026-12-04",
+            "value": 52885.58
+          },
+          "to": {
+            "date": "2026-12-11",
+            "value": 46794.44
+          },
+          "change_pct": -11.52,
+          "computed": true
+        },
+        {
+          "label": "About 1 year (whole free download)",
+          "series": "coingecko:bitcoin:365d",
+          "from": {
+            "date": "2025-12-12",
+            "value": 92525.87
+          },
+          "to": {
+            "date": "2026-12-11",
+            "value": 46794.44
+          },
+          "change_pct": -49.43,
+          "computed": true
+        },
+        {
+          "label": "Since 2014 (full series)",
+          "series": "fred:CBBTCUSD",
+          "from": {
+            "date": "2014-12-01",
+            "value": 370
+          },
+          "to": {
+            "date": "2026-12-10",
+            "value": 47324.78
+          },
+          "change_pct": 12690.48,
+          "computed": true
+        }
+      ],
+      "news": [
+        {
+          "title": "Bitcoin trades at 33% below its long-term trend, other assets are faring worse",
+          "outlet": "CoinDesk",
+          "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxON215M2FXSVY3bVcydHNPVHV6YlNMNVJUT3NuSG5MTHF3NTZFeGduYlRQX0RSNzJQMnVCYmhGNlFNYnc0OU5HT3hxTks1UURFbU9Xa2R4ZWE4cUg3d2tpWlFhY0JadmI0NXE5QTcyTXFsMjBHd2tuMjlVU1RRSjh4cU1RYnBodmZhSE5BcHgxNDRMSkVOZWE1YWRRVy1DTHpjeDZ0YUF4TFhkQThQWC1GUWVhN1RPTXg0LWJmaDJOb3c?oc=5",
+          "published": "2026-12-11T12:15:38Z",
+          "query": "bitcoin",
+          "check": {
+            "label": "NOT CHECKED",
+            "why": "",
+            "checked_against": []
+          }
+        },
+        {
+          "title": "Bitcoin forecast: quantum computing fears drag BTC to $50,000",
+          "outlet": "www.stonex.com",
+          "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOWl9LWjFNdXRoNmxjSEJlS2Y5a0d0Ui1lZ2JsOHNSQWxxVlVTOXl6RWVIaWFKV1dwZGZxeE10SXJveDJobWdtdHdidGpyV29UODR6akRJQlVFaXhKYmU3dVRtVEVpaGN0S21Sa0RpTzBKdW1qWFU1OG4zMTMyMzl4UUJiNFJWd1pXS3dJeVVjdTY1NVpBcGlyTU9mWDlLX3JHa09lcWVFRzd3YVU?oc=5",
+          "published": "2026-12-11T10:28:49Z",
+          "query": "bitcoin",
+          "check": {
+            "label": "NOT CHECKED",
+            "why": "",
+            "checked_against": []
+          }
+        },
+        {
+          "title": "Satoshi’s $52 Billion Fortune Looms Over Bitcoin’s Quantum Fight",
+          "outlet": "Bloomberg.com",
+          "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQMFRGVHhKWHhkYUlTNWR4ajFEeUxFWGhnbXhKLWVuNGFmcUgyTS1KWjNLWnEtRGNXODlYUkNhd1Ywc0dmWTVRODVrOXhGcVctMlpKYlpfd0pMT3BmUnVib0tVZXdnSXg2dDYzUlE4RUZNSTBKcUpCbEQ1TEZZNlB3NmFXRHE0dnV4VlhpLWhDV0hIamRjdm9PeS1MZW9RRVNkOFpkMTZNMjAyc3l1V3d6Q0ZIX2g?oc=5",
+          "published": "2026-12-11T13:00:00Z",
+          "query": "bitcoin",
+          "check": {
+            "label": "NOT CHECKED",
+            "why": "",
+            "checked_against": []
+          }
+        }
+      ],
+      "news_level": [
+        {
+          "kind": "broad",
+          "query": "bitcoin",
+          "at": "2026-12-11T18:24:19Z",
+          "last24h": 106,
+          "coverage_24h": 0.05,
+          "baseline": null,
+          "baseline_days": 0,
+          "baseline_from": "own runs only",
+          "status": "NO_DATA",
+          "why": "Our runs covered less than 90% of the last 24 hours.",
+          "fetch_error": null
+        },
+        {
+          "kind": "theme",
+          "query": "bitcoin quantum",
+          "at": "2026-12-11T18:24:28Z",
+          "last24h": 106,
+          "coverage_24h": 1,
+          "baseline": 36,
+          "baseline_days": 27,
+          "baseline_from": "downloaded history + own runs",
+          "status": "CANT_TELL",
+          "ratio": 2.94,
+          "fetch_error": null
+        }
+      ],
+      "spike": null,
+      "notes": [
+        "The long-range move uses Coinbase Bitcoin (CBBTCUSD), which ends on 2026-12-10."
+      ]
+    },
+    {
+      "id": "wti",
+      "name": "Oil (WTI)",
+      "kind": "commodity",
+      "latest": {
+        "value": 84.21,
+        "date": "2026-12-08",
+        "series": "fred:DCOILWTICO"
+      },
+      "moves": [
+        {
+          "label": "1 day",
+          "series": "fred:DCOILWTICO",
+          "from": {
+            "date": "2026-12-07",
+            "value": 83.58
+          },
+          "to": {
+            "date": "2026-12-08",
+            "value": 84.21
+          },
+          "change_pct": 0.75,
+          "computed": true
+        },
+        {
+          "label": "1 year",
+          "series": "fred:DCOILWTICO",
+          "from": {
+            "date": "2025-12-08",
+            "value": 59.04
+          },
+          "to": {
+            "date": "2026-12-08",
+            "value": 84.21
+          },
+          "change_pct": 42.63,
+          "computed": true
+        },
+        {
+          "label": "Since 1986 (full series)",
+          "series": "fred:DCOILWTICO",
+          "from": {
+            "date": "1986-01-02",
+            "value": 25.56
+          },
+          "to": {
+            "date": "2026-12-08",
+            "value": 84.21
+          },
+          "change_pct": 229.46,
+          "computed": true
+        }
+      ],
+      "news": [
+        {
+          "title": "Oil price falls to lowest since August on US-Iran war peace hopes",
+          "outlet": "BBC",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFA3blBPY2JDejRtNEVjUUIzLW55NmNtLWw0TlRXTlB5OGVteWpsbVNHWHBPZjBYbndxQW96TzRpYmdYR0ZIUXZvZXFUWjdGNDZGcDNOMVVWMWppelU?oc=5",
+          "published": "2026-12-11T13:53:36Z",
+          "query": "oil price",
+          "check": {
+            "label": "NOT CHECKED",
+            "why": "",
+            "checked_against": []
+          }
+        },
+        {
+          "title": "Oil Prices Slide 7% as Peace Hopes Outrun Gulf Risks",
+          "outlet": "Crude Oil Prices Today | OilPrice.com",
+          "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQWEt2VFhjV2ZZYmdDYjExVGl3dkJNZURLNjBoMldPNmc1TjFBVmRONmJnVEV2VUtQcTZ3bUNQQld3WFpScmlKamRRSHNVazY1ZjZQWG5aeEpTOFppN0h5d2w4R1hLMEhabWxtT1FJN0tEbTBMbXFtT19JcEpfZHJnMVhncXFWaUkxWlBfZFJLdHN2RGlwcVdmSmxpZDRxblNP0gGmAUFVX3lxTE5QUTBJY0preVVSWmIyOFozQmhVTzdWY1VKcWNBcWd0dmNzdWNiY00tR21LVzAtUTJuNHJUWVdLLUZrU285VDRWdjdiZ0xwLW9SS0pqWHBNQkI4ZGdqRlpfNEEyVHhIb3ZDOF9Qbjk5OFZVSTBKd3NpdWNiZXFuVHNnRjZMcUNPcFVCZ3FHLTlqRXVyZm9xcUxBVWluSUtHbWxGVVN0ZVE?oc=5",
+          "published": "2026-12-11T15:36:00Z",
+          "query": "oil price",
+          "check": {
+            "label": "NOT CHECKED",
+            "why": "",
+            "checked_against": []
+          }
+        },
+        {
+          "title": "Oil falls after US House vote to curb Iran war, Netanyahu ouster",
+          "outlet": "Reuters",
+          "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPYzdESk9pZUNLZ0JCMVBVLTNXQ2VyOTBCdFFyUEdZRkZseV95S2U2UFhtTjhKelp5aDF1ejVjeXFEXzlhMTB2VEVnbkZweGQ5bDcxbWZYdm53UWQ1eGZPT1F4YjJQSmJiNHlnOWYtUm5yZDBaejRRSWlsT3ZqSWNiMDhPTGlQMTRKSGxwTHBTZDUzNXJpX2ZiUFRDY3M1UWI1eGYtdDRKS3l2S0Vsc1hiZ0xvaHA?oc=5",
+          "published": "2026-12-11T17:28:47Z",
+          "query": "oil price",
+          "check": {
+            "label": "NOT CHECKED",
+            "why": "",
+            "checked_against": []
+          }
+        }
+      ],
+      "news_level": [
+        {
+          "kind": "broad",
+          "query": "oil price",
+          "at": "2026-12-11T18:24:37Z",
+          "last24h": 27,
+          "coverage_24h": 0.05,
+          "baseline": null,
+          "baseline_days": 0,
+          "baseline_from": "own runs only",
+          "status": "NO_DATA",
+          "why": "Our runs covered less than 90% of the last 24 hours.",
+          "fetch_error": null
+        },
+        {
+          "kind": "theme",
+          "query": "OPEC",
+          "at": "2026-12-11T18:24:45Z",
+          "last24h": 36,
+          "coverage_24h": 1,
+          "baseline": 20,
+          "baseline_days": 27,
+          "baseline_from": "downloaded history + own runs",
+          "status": "normal",
+          "ratio": 1.8,
+          "fetch_error": null
+        }
+      ],
+      "spike": null,
+      "notes": []
+    }
+  ]
+}

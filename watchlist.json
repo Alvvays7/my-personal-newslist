@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "owner_note": "Placeholder watchlist. Replace with your own items.",
+  "check_every_minutes": 30,
+  "items": [
+    {
+      "id": "btc",
+      "name": "Bitcoin",
+      "kind": "crypto",
+      "price": {
+        "source": "coingecko",
+        "id": "bitcoin"
+      },
+      "history": {
+        "source": "fred",
+        "id": "CBBTCUSD"
+      },
+      "news_queries": [
+        "bitcoin"
+      ],
+      "themes": [
+        "bitcoin quantum"
+      ]
+    },
+    {
+      "id": "eth",
+      "name": "Ethereum",
+      "kind": "crypto",
+      "price": {
+        "source": "coingecko",
+        "id": "ethereum"
+      },
+      "news_queries": [
+        "ethereum"
+      ],
+      "themes": []
+    },
+    {
+      "id": "aapl",
+      "name": "Apple",
+      "kind": "stock",
+      "price": {
+        "source": "yahoo",
+        "id": "AAPL"
+      },
+      "news_queries": [
+        "Apple stock"
+      ],
+      "themes": []
+    },
+    {
+      "id": "wti",
+      "name": "Oil (WTI)",
+      "kind": "commodity",
+      "price": {
+        "source": "fred",
+        "id": "DCOILWTICO"
+      },
+      "news_queries": [
+        "oil price"
+      ],
+      "themes": [
+        "OPEC"
+      ]
+    }
+  ]
+}

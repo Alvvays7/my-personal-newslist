@@ -1,0 +1,83 @@
+{
+  "btc#0": {
+    "label": "PARTLY VERIFIED",
+    "why": "The rebound is real: CoinGecko shows Bitcoin up 5.29% in 24 hours. The article is paywalled, and we found reports of companies selling Bitcoin this year but couldn't confirm which sales it means.",
+    "checked_against": [
+      { "name": "CoinGecko Bitcoin price (this run)", "url": "https://www.coingecko.com/en/coins/bitcoin" },
+      { "name": "Cointelegraph: treasury firms split (Dec 7)", "url": "https://cointelegraph.com/news/bitcoin-treasury-firms-split-strategy-market-downturn" }
+    ]
+  },
+  "btc#1": {
+    "label": "UNVERIFIED",
+    "why": "We couldn't find or open this article, and the headline alone makes no claim that can be checked.",
+    "checked_against": []
+  },
+  "btc#2": {
+    "label": "PARTLY VERIFIED",
+    "why": "Bitcoin did rise 5.29% in 24 hours, but our data shows $49,952 at 21:52 UTC, and we can't check intraday highs. We found no Google quantum report from Dec 9, and the cause can't be proven.",
+    "checked_against": [
+      { "name": "CoinGecko Bitcoin price (this run)", "url": "https://www.coingecko.com/en/coins/bitcoin" },
+      { "name": "The Block: Google quantum paper (Mar 2026)", "url": "https://www.theblock.co/news/regulation/2026-03-31-google-quantum-computing-earlier-395814" }
+    ]
+  },
+  "eth#0": {
+    "label": "UNVERIFIED",
+    "why": "We found no Ethereum Foundation post backing 2027. Its last official target we found is 2029, with a review set for January 2027; a 2027 date was proposed by a separate group (Ethlabs).",
+    "checked_against": [
+      { "name": "Ethereum Foundation blog: protocol priorities (Sep 2026)", "url": "https://blog.ethereum.org/2026/09/07/protocol-priorities" },
+      { "name": "Crypto Briefing: Ethlabs pqai27 proposal", "url": "https://cryptobriefing.com/ethereum-post-quantum-pqai27-2027-target/" }
+    ]
+  },
+  "eth#1": {
+    "label": "UNVERIFIED",
+    "why": "A daily price explainer we couldn't open, so we can't compare its figures. For reference, CoinGecko showed $1,503.09 at 21:52 UTC.",
+    "checked_against": [
+      { "name": "CoinGecko Ethereum price (this run)", "url": "https://www.coingecko.com/en/coins/ethereum" }
+    ]
+  },
+  "eth#2": {
+    "label": "UNVERIFIED",
+    "why": "Same story as the Reuters item above, so not an independent source. We found no Ethereum Foundation post backing a Q1 2027 upgrade; its last official target we found is 2029.",
+    "checked_against": [
+      { "name": "Ethereum Foundation blog: protocol priorities (Sep 2026)", "url": "https://blog.ethereum.org/2026/09/07/protocol-priorities" }
+    ]
+  },
+  "aapl#0": {
+    "label": "OPINION",
+    "why": "A price prediction by one writer, not news.",
+    "checked_against": []
+  },
+  "aapl#1": {
+    "label": "OPINION",
+    "why": "An estimate of future upside, not news.",
+    "checked_against": []
+  },
+  "aapl#2": {
+    "label": "UNVERIFIED",
+    "why": "UBS research isn't public. We found one other report of a UBS $296 target, which is below today's $352.27, but couldn't confirm its date, and another site lists a different UBS target.",
+    "checked_against": [
+      { "name": "Yahoo Finance AAPL (this run)", "url": "https://finance.yahoo.com/quote/AAPL/history" },
+      { "name": "Stocktwits: UBS target implies downside", "url": "https://stocktwits.com/news-articles/markets/equity/apple-s-i-phone-18-demand-improves-at-the-margin-china-remains-weak-spot-says-ubs-latest-target-implies-13-downside-potential/cZMEtpuRBJQ" }
+    ]
+  },
+  "wti#0": {
+    "label": "UNVERIFIED",
+    "why": "Our WTI series (FRED) only runs to Dec 8 ($84.21), so we can't check Dec 9 prices yet.",
+    "checked_against": [
+      { "name": "FRED DCOILWTICO", "url": "https://fred.stlouisfed.org/series/DCOILWTICO" }
+    ]
+  },
+  "wti#1": {
+    "label": "OPINION",
+    "why": "A named columnist's analysis, republished. It is an argument about oil markets, not a news report.",
+    "checked_against": []
+  },
+  "wti#2": {
+    "label": "PARTLY VERIFIED",
+    "why": "Reuters also reports a larger-than-expected U.S. crude build today, and the previous EIA report was the fourth weekly build. The EIA report itself blocked access, so we couldn't confirm the size.",
+    "checked_against": [
+      { "name": "Reuters: Oil falls on larger-than-expected build (Dec 9)", "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNZndrLXIzbmtIUEwzMjNsdzZmbUtfeFAxYjZZNDE5WUcyRHF0TU82QU9fVHpnZWctM0dORjhGemVWSW1jOFh0UkdHbHlxUWxuSVRjTWgtay04WWxFUFowVnZsa0NaN1pWUzcxbzhIZlY2ekw4X0xfZGdweFBZTmNsQ1dLbTFYVXdsQjZvNmFVYlNsNmpuVHdMRWlNZFoyWjA?oc=5" },
+      { "name": "Dow Jones via Morningstar: 4th weekly build (Dec 2)", "url": "https://www.morningstar.com/news/dow-jones/202612025270/us-crude-oil-stockpiles-extend-build-to-four-weeks" }
+    ]
+  }
+}

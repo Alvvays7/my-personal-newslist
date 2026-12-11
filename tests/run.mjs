@@ -1,0 +1,208 @@
+// All tests. No dependencies. Usage: node tests/run.mjs   (exit code 1 if anything fails)
+// Fixtures in tests/fixtures are REAL downloads (copied from data/), never made-up market data.
+// The only made-up numbers are in the logic tests and the deliberate corruptions, and they say so.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { judge, detect, RULE } from "../scripts/spike.mjs";
+import { coveredShare, status, articleKey, normalizeArticles } from "../scripts/live_count.mjs";
+import { historyBlock, onOrBefore, onOrAfter } from "../scripts/history.mjs";
+import { verifyRun, verifyCard, isSameOutlet } from "../scripts/verify.mjs";
+import { parse } from "../scripts/sources.mjs";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const FX = path.join(ROOT, "tests/fixtures");
+let pass = 0, fail = 0;
+const t = (name, fn) => { try { fn(); pass++; console.log("  ok   " + name); } catch (e) { fail++; console.log("  FAIL " + name + "\n       " + e.message); } };
+const eq = (a, b, m = "") => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
+const ok = (c, m) => { if (!c) throw new Error(m); };
+const H = 36e5;
+
+console.log("\n1. Spike rule (made-up counts, logic only)");
+const base = { baseline: 20, days: 28, cappedShare: 0 };
+t("3x and >= 10 is a spike", () => eq(judge(60, false, base).status, "SPIKE"));
+t("just under 3x is normal", () => eq(judge(59, false, base).status, "normal"));
+t("under 10 articles is never a spike", () => eq(judge(9, false, { baseline: 1, days: 28, cappedShare: 0 }).status, "normal"));
+t("capped and not a spike is CAN'T TELL", () => eq(judge(50, true, base).status, "CANT_TELL"));
+t("too many capped baseline days is CAN'T TELL", () => eq(judge(100, false, { ...base, cappedShare: 0.3 }).status, "CANT_TELL"));
+t("no baseline is LEARNING", () => eq(judge(100, false, null).status, "LEARNING"));
+t("rule numbers are the approved ones", () => eq([RULE.BASELINE_DAYS, RULE.MIN_BASELINE_DAYS, RULE.FACTOR, RULE.MIN_COUNT], [28, 7, 3, 10]));
+
+console.log("\n2. Real history: 'bitcoin quantum' news, downloaded 2026-12-09");
+const bq = JSON.parse(fs.readFileSync(path.join(FX, "counts-bitcoin-quantum-20261209.json"), "utf8"));
+t("spike days are exactly Dec 3 and Dec 4 2026", () => eq(detect(bq).filter(r => r.status === "SPIKE").map(r => r.date), ["2026-12-03", "2026-12-04"]));
+
+console.log("\n3. Live counting (made-up runs, logic only)");
+const now = Date.parse("2026-12-20T12:00:00Z");
+t("runs every 30 min cover 100%", () => eq(coveredShare(Array.from({ length: 49 }, (_, i) => ({ at: new Date(now - i * H / 2).toISOString() })), now - 24 * H, now), 1));
+t("a 6-hour hole is reported, not filled", () => {
+  const runs = Array.from({ length: 49 }, (_, i) => ({ at: new Date(now - i * H / 2).toISOString() })).filter(r => { const a = Date.parse(r.at); return !(a > now - 12 * H && a <= now - 6 * H); });
+  ok(coveredShare(runs, now - 24 * H, now) < 0.9, "coverage should be under 90%");
+  eq(status({ query: "x", articles: {}, runs }, null, now).status, "NO_DATA");
+});
+t("same article in 3 title formats is counted once", () => {
+  const s = { articles: { "Oil Up - Crude Oil Prices Today | OilPrice.com|Crude Oil Prices Today | OilPrice.com": "2026-12-11T10:00:00Z",
+    [articleKey("Oil Up", "Crude Oil Prices Today | OilPrice.com")]: "2026-12-11T10:00:00Z", "oil up|crude oil prices today | oilprice.com": "2026-12-11T10:00:00Z" } };
+  eq(Object.keys(normalizeArticles(s).articles).length, 1);
+});
+t("normalizing twice changes nothing", () => {
+  const s = { articles: { "A|B | C": "2026-12-01T00:00:00Z", "D - E|E": "2026-12-01T00:00:00Z" } };
+  const once = JSON.stringify(normalizeArticles(s).articles); eq(JSON.stringify(normalizeArticles(s).articles), once);
+});
+
+console.log("\n4. Spike history (real news counts + real CoinGecko BTC prices)");
+const btc = parse.coingeckoHistory(fs.readFileSync(path.join(FX, "run-good-20261209T2152Z/raw/coingecko_bitcoin_365d.json"), "utf8"));
+t("Dec 3 spike: 1-day and 7-day changes recompute by hand, 30-day is n/a", () => {
+  const h = historyBlock({ query: "bitcoin quantum", countsFile: bq, priceKey: "k", price: btc, today: "2026-12-20" });
+  eq(h.cases.map(c => c.spike_date), ["2026-12-03"]);
+  const s = onOrBefore(btc, "2026-12-03"), a1 = onOrAfter(btc, "2026-12-04");
+  eq(h.cases[0].start.value, s.value, "start");
+  eq(h.cases[0].after[1].change_pct, +((a1.value / s.value - 1) * 100).toFixed(2), "1d");
+  eq(h.cases[0].after[30], null, "30d");
+  ok(/too few/.test(h.note), "must say too few cases");
+});
+t("the current spike is not counted as history", () => eq(historyBlock({ query: "q", countsFile: bq, priceKey: "k", price: btc, today: "2026-12-09" }).cases.length, 0));
+
+console.log("\n5. Self-citation");
+t("StoneX article cited as its own source is caught", () => ok(isSameOutlet("www.stonex.com", { name: "FOREX.com / StoneX article (same piece)", url: "https://www.forex.com/x" }), "should match"));
+t("Reuters is not The Block", () => ok(!isSameOutlet("The Block", { name: "Reuters", url: "https://www.reuters.com/x" }), "should not match"));
+t("24/7 Wall St. matches its own site", () => ok(isSameOutlet("24/7 Wall St.", { name: "x", url: "https://247wallst.com/a" }), "should match"));
+
+console.log("\n6. Real runs must PASS verification");
+const runs = fs.existsSync(path.join(ROOT, "data/runs")) ? fs.readdirSync(path.join(ROOT, "data/runs")).map(r => path.join(ROOT, "data/runs", r)) : [];
+for (const d of [path.join(FX, "run-good-20261209T2152Z"), ...runs])
+  t(`${path.basename(d)} passes`, () => { const r = verifyRun(d); eq(r.problems, []); });
+t("the real double-count run (2026-12-11 18:24) FAILS", () => {
+  const r = verifyRun(path.join(FX, "run-doublecount-20261211T1824Z"));
+  ok(r.problems.some(p => /"bitcoin": last24h is 106 but recomputes to 105/.test(p)), "must catch the bitcoin double count: " + r.problems.join("; "));
+});
+
+console.log("\n7. Corrupted copies must FAIL (each corruption is deliberate)");
+const good = path.join(FX, "run-good-20261209T2152Z");
+function corrupt(name, fn, expect) {
+  t(name, () => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-test-"));
+    fs.cpSync(good, d, { recursive: true });
+    const bf = path.join(d, "briefing.json"), b = JSON.parse(fs.readFileSync(bf, "utf8"));
+    fn(b, d); fs.writeFileSync(bf, JSON.stringify(b));
+    const r = verifyRun(d);
+    fs.rmSync(d, { recursive: true });
+    ok(r.problems.some(p => expect.test(p)), `expected a problem matching ${expect}, got: ${r.problems.join("; ") || "none"}`);
+  });
+}
+corrupt("latest price +1", b => { b.items[2].latest.value += 1; }, /aapl: latest/);
+corrupt("% change off by 0.01", b => { b.items[3].moves[1].change_pct += 0.01; }, /wti: move "1 year": change/);
+corrupt("start value changed", b => { b.items[0].moves[1].from.value = 60000; }, /btc: move "7 days": from/);
+corrupt("24h change changed", b => { b.items[1].moves[0].change_pct = 9.99; }, /eth: move "24 hours"/);
+corrupt("raw download edited", (b, d) => { const f = path.join(d, "raw/fred_DCOILWTICO.csv"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("2026-12-08,84.21", "2026-12-08,90.00")); }, /wti: latest/);
+corrupt("raw download missing", (b, d) => fs.rmSync(path.join(d, "raw/yahoo_AAPL.json")), /raw file missing/);
+corrupt("number in phone text changed", (b, d) => { const f = path.join(d, "short.md"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("+5.29%", "+7.29%")); }, /short\.md: number "\+7\.29%"/);
+corrupt("number in briefing.md changed", (b, d) => { const f = path.join(d, "briefing.md"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("84.21", "88.21")); }, /briefing\.md: number "88\.21"/);
+corrupt("invented number in a check, no outside source", b => { b.items[3].news[0].check.why = "Oil hit $123.45 today."; }, /wti#0: number "\$123\.45"/);
+corrupt("VERIFIED resting only on the article itself", b => { const n = b.items[0].news[2]; n.check = { label: "VERIFIED", why: "x", checked_against: [{ name: "CNBC article", url: "https://www.cnbc.com/a" }] }; }, /btc#2: VERIFIED but the only sources/);
+
+console.log("\n8. Scripts refuse bad output end to end");
+t("render refuses a corrupted run", () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-test-"));
+  fs.cpSync(good, d, { recursive: true });
+  const bf = path.join(d, "briefing.json"), b = JSON.parse(fs.readFileSync(bf, "utf8"));
+  b.items[0].latest.value = 1; fs.writeFileSync(bf, JSON.stringify(b));
+  let refused = false; try { execFileSync("node", [path.join(ROOT, "scripts/render.mjs"), d], { stdio: "pipe" }); } catch { refused = true; }
+  fs.rmSync(d, { recursive: true });
+  ok(refused, "render.mjs should exit with an error");
+});
+
+console.log("\n9. Claim cards: real card passes, corrupted copies fail");
+const ta = async (name, fn) => { try { await fn(); pass++; console.log("  ok   " + name); } catch (e) { fail++; console.log("  FAIL " + name + "\n       " + e.message); } };
+const cardFx = path.join(FX, "card-btc-quantum");
+const cardDirs = fs.existsSync(path.join(ROOT, "cards")) ? fs.readdirSync(path.join(ROOT, "cards")).map(c => path.join(ROOT, "cards", c)).filter(c => fs.existsSync(path.join(c, "card.json"))) : [];
+for (const d of [cardFx, ...cardDirs]) await ta(`card ${path.basename(d)} passes`, async () => eq((await verifyCard(d)).problems, []));
+async function corruptCard(name, fn, expect) {
+  await ta(name, async () => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-card-"));
+    fs.cpSync(cardFx, d, { recursive: true });
+    const cf = path.join(d, "card.json"), c = JSON.parse(fs.readFileSync(cf, "utf8"));
+    fn(c, d); fs.writeFileSync(cf, JSON.stringify(c, null, 2) + "\n");
+    const r = await verifyCard(d);
+    fs.rmSync(d, { recursive: true });
+    ok(r.problems.some(p => expect.test(p)), `expected a problem matching ${expect}, got: ${r.problems.join("; ") || "none"}`);
+  });
+}
+await corruptCard("fact value changed", c => { c.facts.share.value = 90; }, /fact share: stored/);
+await corruptCard("peak price changed", c => { c.facts.before.from.value = 130000; }, /fact before: stored/);
+await corruptCard("spike date changed", c => { c.facts.spike.date = "2026-11-20"; }, /fact spike: stored/);
+await corruptCard("number typed into the sentence", c => { c.verdict.sentence = c.verdict.sentence.replace("84.6%", "94.6%"); }, /sentence on the card is/);
+await corruptCard("digits typed into the spec sentence", c => { c.spec.verdict.sentence = "Bitcoin fell 60% before the spike."; }, /spec sentence has typed digits/);
+await corruptCard("verdict not allowed", c => { c.verdict.label = "PANTS ON FIRE"; c.spec.verdict.label = "PANTS ON FIRE"; }, /not an allowed verdict/);
+await corruptCard("verdict differs from spec", c => { c.verdict.label = "TRUE"; }, /differs from the spec/);
+await corruptCard("chart highlight moved", c => { c.chart.highlight.from = "2026-01-01"; }, /chart highlight/);
+await corruptCard("raw price edited", (c, d) => { const f = path.join(d, "raw/fred_CBBTCUSD.csv"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("2026-12-02,59279.06", "2026-12-02,69279.06")); }, /fact before: stored/);
+await corruptCard("raw download missing", (c, d) => fs.rmSync(path.join(d, "raw/fred_CBBTCUSD.csv")), /raw file missing/);
+await ta("card treasury-selling (no chart) passes", async () => eq((await verifyCard(path.join(FX, "card-treasury-selling"))).problems, []));
+await ta("no-chart card with a verdict other than CAN'T TELL fails", async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-card-"));
+  fs.cpSync(path.join(FX, "card-treasury-selling"), d, { recursive: true });
+  const cf = path.join(d, "card.json"), c = JSON.parse(fs.readFileSync(cf, "utf8"));
+  c.verdict.label = "FALSE"; c.spec.verdict.label = "FALSE"; fs.writeFileSync(cf, JSON.stringify(c, null, 2) + "\n");
+  const r = await verifyCard(d); fs.rmSync(d, { recursive: true });
+  ok(r.problems.some(p => /only a CAN'T TELL card/.test(p)), "got: " + r.problems.join("; "));
+});
+await corruptCard("card.html edited by hand", (c, d) => { const f = path.join(d, "card.html"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("$124,720", "$134,720")); }, /card\.html does not match/);
+
+console.log("\n10. News feed page");
+{
+  const { collectStories, renderFeed } = await import("../scripts/feed.mjs");
+  const { addToFeed } = await import("../scripts/live_count.mjs");
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "receipts-feed-")), "feed.json");
+  const now = Date.parse("2026-12-12T00:00:00Z");
+  const s1 = { title: "Bitcoin falls on quantum fears", outlet: "Reuters", url: "https://example.com/a", published: "2026-12-11T10:00:00.000Z" };
+  const old = { title: "Old story", outlet: "AP", url: "https://example.com/old", published: "2026-12-01T10:00:00Z" };
+  addToFeed([s1, old], { item: "btc", query: "bitcoin" }, "2026-12-11T11:00:00Z", tmp, now);
+  addToFeed([{ ...s1, title: s1.title + " - Reuters" }], { item: "btc", query: "bitcoin quantum" }, "2026-12-11T12:00:00Z", tmp, now);
+  const fj = JSON.parse(fs.readFileSync(tmp, "utf8"));
+  t("feed keeps one copy of a story found by two searches", () => { eq(Object.keys(fj.stories).length, 1); eq(Object.values(fj.stories)[0].matches.length, 2); });
+  t("feed drops stories older than 7 days", () => ok(!Object.values(fj.stories).some(s => s.title === "Old story")));
+  const b1 = { run: "r1", generated_at: "2026-12-11T12:00:00Z", items: [{ id: "btc", news: [{ ...s1, query: "bitcoin", check: { label: "UNVERIFIED", why: "first" } }] }] };
+  const b2 = { run: "r2", generated_at: "2026-12-11T13:00:00Z", items: [{ id: "btc", news: [{ ...s1, query: "bitcoin", check: { label: "VERIFIED", why: "second" } }, { title: "Only in briefing", outlet: "FT", url: "https://example.com/b", published: "2026-12-11T09:00:00Z", query: "bitcoin", check: { label: "NOT CHECKED", why: "" } }] }] };
+  const st = collectStories(fj, [b1, b2]);
+  t("feed shows the newest fact-check label", () => eq(st.find(s => s.title.startsWith("Bitcoin falls")).check.label, "VERIFIED"));
+  t("feed adds briefing-only stories, NOT CHECKED stays unlabeled", () => { const o = st.find(s => s.title === "Only in briefing"); ok(o && o.check === null); });
+  t("feed is newest first", () => eq(st.map(s => s.published), ["2026-12-11T10:00:00Z", "2026-12-11T09:00:00Z"]));
+  t("feed page can't be broken by a headline with </script>", () => {
+    const html = renderFeed({ stories: [{ title: "x</script><script>alert(1)</script>", outlet: "o", url: "u", published: "2026-12-11T10:00:00Z", matches: [{ item: "btc", query: "q" }], check: null }],
+      watchlist: { items: [{ id: "btc", name: "Bitcoin" }] }, status: null, builtAt: "2026-12-12T00:00:00Z" });
+    eq((html.match(/<\/script>/g) || []).length, 2);
+  });
+}
+
+console.log("\n11. Plain-English briefing (digest): lines are checked against their headlines");
+{
+  const { prepStories, checkLines, numbers } = await import("../scripts/digest.mjs");
+  const now = Date.parse("2026-12-12T00:00:00Z");
+  const S = (title, published) => ({ title, outlet: "X", url: "https://example.com/" + title.length, published, matches: [{ item: "btc", query: "bitcoin" }] });
+  const feed = { stories: {
+    a: S("Bitcoin Slides Under $46K as Fed Rate Hikes Weigh", "2026-12-11T15:00:00Z"),
+    b: S("Bitcoin briefly tops $50,000 amid AI encryption panic", "2026-12-11T19:00:00Z"),
+    c: S("Bitcoin is close to a record 10th straight weekly loss", "2026-12-11T11:00:00Z"),
+    old: S("Old Bitcoin story from last week", "2026-12-05T10:00:00Z") } };
+  const wl = { items: [{ id: "btc", name: "Bitcoin" }, { id: "wti", name: "Oil" }] };
+  const prep = prepStories(feed, wl, now);
+  const L = items => checkLines(prep, { items });
+  t("digest takes only the last 24 hours, newest first", () => eq(prep.items[0].stories.map(s => s.id + ":" + s.title.slice(0, 14)), ["btc-1:Bitcoin briefl", "btc-2:Bitcoin Slides", "btc-3:Bitcoin is clo"]));
+  t("numbers: $50K = 50,000, ordinals, millions", () => eq(numbers("$50K, 10th, 1.3 million, 2.45%"), [50000, 10, 1300000, 2.45]));
+  t("good lines pass ($50K stands for $50,000)", () => eq(L({ btc: [{ text: "Bitcoin fell under $46K after briefly topping $50K.", stories: ["btc-2", "btc-1"] }], wti: [] }), []));
+  t("a made-up number is refused", () => ok(L({ btc: [{ text: "Bitcoin fell under $42K.", stories: ["btc-2"] }], wti: [] }).some(p => /42000 is not in its headlines/.test(p))));
+  t("a made-up ordinal is refused", () => ok(L({ btc: [{ text: "Bitcoin nears a record 12th weekly loss.", stories: ["btc-3"] }], wti: [] }).some(p => /number 12 /.test(p))));
+  t("a number from a different story is refused", () => ok(L({ btc: [{ text: "Bitcoin topped $50K.", stories: ["btc-2"] }], wti: [] }).some(p => /50000/.test(p))));
+  t("a story id from another item is refused", () => ok(L({ btc: [], wti: [{ text: "Oil fell.", stories: ["btc-1"] }] }).some(p => /not one of wti's stories/.test(p))));
+  t("more than 5 lines is refused", () => ok(L({ btc: Array(6).fill({ text: "Bitcoin fell.", stories: ["btc-2"] }), wti: [] }).some(p => /max 5/.test(p))));
+  t("a long line is refused", () => ok(L({ btc: [{ text: "Bitcoin fell a lot today because of many different reasons that people are talking about online now.", stories: ["btc-2"] }], wti: [] }).some(p => /words, max/.test(p))));
+  t("a date written as a date passes (Dec 11)", () => eq(L({ btc: [{ text: "Bitcoin slid on Dec 11.", stories: ["btc-2"] }], wti: [] }), []));
+  t("a wrong date is refused (Dec 9)", () => ok(L({ btc: [{ text: "Bitcoin slid on Dec 9.", stories: ["btc-2"] }], wti: [] }).some(p => /date day 9/.test(p))));
+  t("advice is refused", () => ok(L({ btc: [{ text: "Bitcoin fell; good time to buy.", stories: ["btc-2"] }], wti: [] }).some(p => /advice/.test(p))));
+  t("every item must be answered (even with [])", () => ok(L({ btc: [] }).some(p => /item "wti" missing/.test(p))));
+}
+
+console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

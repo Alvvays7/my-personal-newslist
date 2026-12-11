@@ -1,0 +1,84 @@
+// Daily news counts for a search query, from Google News RSS (free, no key).
+// Usage: node scripts/news_counts.mjs "bitcoin quantum" 60
+// Saves each raw day file in data/raw/news/<slug>/ and the counts in data/news_counts/<slug>.json
+//
+// What this measures: how many articles Google News returns for the query, per UTC day.
+// What it does NOT measure: all articles in the world. Google returns at most 100 per search,
+// so a day whose search hit 100 is marked "capped" (true count is at least that).
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const CAP = 100;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+export const slug = q => q.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
+
+export function parseItems(xml) {
+  const unx = s => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const tag = (s, t) => (s.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)) || [])[1] || "";
+  const clean = (title, outlet) => outlet && title.endsWith(" - " + outlet) ? title.slice(0, -(outlet.length + 3)) : title;
+  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, it]) => ({
+    title: clean(unx(tag(it, "title")), unx(tag(it, "source"))), outlet: unx(tag(it, "source")), url: unx(tag(it, "link")),
+    published: new Date(tag(it, "pubDate")).toISOString()
+  }));
+}
+
+async function fetchWindow(query, day, dir) {
+  const file = path.join(dir, `${day}.xml`);
+  const today = new Date().toISOString().slice(0, 10);
+  // reuse saved files for days that are fully over (2+ days ago); refetch recent ones
+  if (fs.existsSync(file) && day < addDays(today, -1)) return fs.readFileSync(file, "utf8");
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}+after:${day}+before:${addDays(day, 1)}&hl=en-US&gl=US&ceid=US:en`;
+  // Google limits fast requests (HTTP 429). Go slow, and on 429 wait longer and retry a few times.
+  let res;
+  for (const wait of [60, 180, 600, null]) {
+    res = await fetch(url);
+    if (res.status !== 429 || wait === null) break;
+    console.error(`429 on ${day}, waiting ${wait}s`);
+    await sleep(wait * 1000);
+  }
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${day}`);
+  const xml = await res.text();
+  fs.writeFileSync(file, xml);
+  console.error(`saved ${query} ${day} (${parseItems(xml).length} items)`);
+  await sleep(8000); // be polite
+  return xml;
+}
+
+export async function dailyCounts(query, days) {
+  const dir = path.join(ROOT, "data/raw/news", slug(query));
+  fs.mkdirSync(dir, { recursive: true });
+  const today = new Date().toISOString().slice(0, 10);
+  const first = addDays(today, -days);
+  const seen = new Map();          // unique articles (title + outlet)
+  const cappedDays = new Set();
+  // fetch one extra window on each side: the search windows don't line up exactly with UTC days
+  for (let d = addDays(first, -1); d <= today; d = addDays(d, 1)) {
+    const items = parseItems(await fetchWindow(query, d, dir));
+    if (items.length >= CAP) { cappedDays.add(d); cappedDays.add(addDays(d, 1)); }
+    for (const it of items) seen.set(it.title + "|" + it.outlet, it);
+  }
+  const counts = {};
+  for (let d = first; d <= today; d = addDays(d, 1)) counts[d] = 0;
+  for (const it of seen.values()) { const d = it.published.slice(0, 10); if (d in counts) counts[d]++; }
+  return {
+    query, source: "Google News RSS search", unit: "articles per UTC day", retrieved: nowIso(),
+    measures: "Articles Google News returns for this search, per UTC day.",
+    does_not_measure: "Every article published. Max 100 per search, so 'capped' days are at least the number shown.",
+    partial_day: today,
+    days: Object.entries(counts).map(([date, n]) => ({ date, count: n, capped: cappedDays.has(date) }))
+  };
+}
+
+if (process.argv[1] && process.argv[1].endsWith("news_counts.mjs")) {
+  const [query, n = "60"] = process.argv.slice(2);
+  if (!query) { console.error('usage: node scripts/news_counts.mjs "<query>" [days]'); process.exit(1); }
+  const out = await dailyCounts(query, +n);
+  const dir = path.join(ROOT, "data/news_counts"); fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, `${slug(query)}.json`);
+  fs.writeFileSync(file, JSON.stringify(out, null, 2) + "\n");
+  console.log("wrote", path.relative(ROOT, file), "days:", out.days.length);
+}

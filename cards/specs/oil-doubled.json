@@ -1,0 +1,39 @@
+{
+  "id": "oil-doubled",
+  "claim": {
+    "text": "Brent crude has approximately doubled since the war began on February 28, 2026.",
+    "as_seen": [
+      { "name": "Discovery Alert market article", "date": "2026-05-04", "url": "https://discoveryalert.com/oil-prices-iran-threat-hormuz-strait-us-forces-2026/" }
+    ],
+    "number": "approximately doubled (+100%)",
+    "cause": "the Iran war"
+  },
+  "series": [
+    { "source": "fred", "id": "DCOILBRENTEU",
+      "measures": "Daily spot price of Brent crude, the main global oil benchmark, in dollars of each year.",
+      "does_not_measure": "Brent futures prices (often quoted in news, and they can differ from spot), WTI, fuel prices, or prices in other currencies." },
+    { "source": "fred", "id": "DCOILWTICO" }
+  ],
+  "facts": [
+    { "id": "claim", "kind": "change", "label": "Brent: day before the war to the article date", "series": "fred:DCOILBRENTEU", "from": "2026-02-27", "to": "2026-05-04" },
+    { "id": "peak", "kind": "change", "label": "Brent: day before the war to the wartime peak", "series": "fred:DCOILBRENTEU", "from": "2026-02-27", "to": "peak:2026-02-28..latest" },
+    { "id": "now", "kind": "change", "label": "Brent: day before the war to latest", "series": "fred:DCOILBRENTEU", "from": "2026-02-27", "to": "latest" },
+    { "id": "wti", "kind": "change", "label": "WTI: day before the war to the article date", "series": "fred:DCOILWTICO", "from": "2026-02-27", "to": "2026-05-04" }
+  ],
+  "chart": {
+    "series": "fred:DCOILBRENTEU",
+    "from": "2022-01-01",
+    "highlight": { "from": "2026-02-27", "to": "2026-05-04" },
+    "marks": [
+      { "date": "2026-02-28", "label": "War begins" },
+      { "date": "2026-05-04", "label": "Claim made" }
+    ]
+  },
+  "verdict": {
+    "label": "MOSTLY FALSE",
+    "sentence": "When the claim was made, Brent had moved {claim.change} since the war began ({claim.from} to {claim.to}), well short of double. It came close only at the {peak.to_date} peak ({peak.change}). Latest data ({now.to_date}): {now.change}."
+  },
+  "notes": [
+    "WTI, the U.S. benchmark, rose {wti.change} over the same window. These are spot prices; futures prices quoted in the news can differ. Prices alone don't prove what caused the rise."
+  ]
+}

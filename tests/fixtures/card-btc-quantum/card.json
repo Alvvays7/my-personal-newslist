@@ -1,0 +1,208 @@
+{
+  "mode": "receipts",
+  "version": 1,
+  "id": "btc-quantum",
+  "created_at": "2026-12-11T18:39:19Z",
+  "claim": {
+    "text": "Bitcoin is tanking amid rising quantum computing risks.",
+    "as_seen": [
+      {
+        "name": "CBS News headline",
+        "date": "2026-12-03",
+        "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9lV1pWcEd2azdzaHBweXh4WjBHY1lCd0ttYk1RLVRwNXZSbkcyV1VOV3V2VkxCT3NEOGduU1Fac0s0TklreFFnUFZnT0hpckthVk1nRlFmRURjSjJ0Yzl4SjhMZEJ4WjNwSElqTmRTdFRyamM?oc=5"
+      }
+    ],
+    "number": null,
+    "cause": "quantum computing risks"
+  },
+  "verdict": {
+    "label": "MISLEADING",
+    "sentence": "Bitcoin did crash, but 84.6% of its fall from the Oct 5, 2025 peak happened before the quantum news spike on Dec 3, 2026. The timing does not back quantum fears as the main cause."
+  },
+  "notes": [
+    "Spike: 144 Google News articles on bitcoin quantum that day, 4.65x the normal level. Prices alone can't prove or rule out a cause."
+  ],
+  "facts": {
+    "spike": {
+      "id": "spike",
+      "kind": "first_spike",
+      "label": "First quantum news spike",
+      "counts": "bq",
+      "from": "2026-11-01",
+      "date": "2026-12-03",
+      "ratio": 4.65,
+      "count": 144,
+      "baseline": 31
+    },
+    "before": {
+      "id": "before",
+      "kind": "change",
+      "label": "Peak to the day before the spike",
+      "series": "fred:CBBTCUSD",
+      "from": {
+        "date": "2025-10-05",
+        "value": 124720.09
+      },
+      "to": {
+        "date": "2026-12-02",
+        "value": 59279.06
+      },
+      "change": -52.4703
+    },
+    "after": {
+      "id": "after",
+      "kind": "change",
+      "label": "Day before the spike to latest",
+      "series": "fred:CBBTCUSD",
+      "from": {
+        "date": "2026-12-02",
+        "value": 59279.06
+      },
+      "to": {
+        "date": "2026-12-10",
+        "value": 47324.78
+      },
+      "change": -20.1661
+    },
+    "share": {
+      "id": "share",
+      "kind": "share_of_move",
+      "label": "Share of the fall that came before the spike",
+      "series": "fred:CBBTCUSD",
+      "start": {
+        "date": "2025-10-05",
+        "value": 124720.09
+      },
+      "mid": {
+        "date": "2026-12-02",
+        "value": 59279.06
+      },
+      "end": {
+        "date": "2026-12-10",
+        "value": 47324.78
+      },
+      "value": 84.5543
+    }
+  },
+  "chart": {
+    "series": "fred:CBBTCUSD",
+    "from": "2023-01-01",
+    "highlight": {
+      "from": "2025-10-05",
+      "to": "2026-12-10"
+    },
+    "marks": [
+      {
+        "fact": "spike",
+        "label": "Quantum news spike",
+        "date": "2026-12-03"
+      }
+    ]
+  },
+  "series": {
+    "fred:CBBTCUSD": {
+      "name": "Coinbase Bitcoin (CBBTCUSD)",
+      "source": "FRED",
+      "id": "CBBTCUSD",
+      "url": "https://fred.stlouisfed.org/series/CBBTCUSD",
+      "retrieved": "2026-12-11T18:39:19Z",
+      "raw": "fred_CBBTCUSD.csv",
+      "unit": "USD",
+      "measures": "Daily Bitcoin price on the Coinbase exchange, since Dec 2014.",
+      "does_not_measure": "Prices on other exchanges; history before Dec 2014."
+    },
+    "news:bq": {
+      "name": "Google News articles per day for \"bitcoin quantum\"",
+      "source": "Google News RSS search",
+      "id": "bitcoin quantum",
+      "url": "https://news.google.com/",
+      "retrieved": "2026-12-09T21:10:13Z",
+      "raw": "counts_bitcoin-quantum.json",
+      "unit": "articles per day",
+      "measures": "Articles Google News returns for this search, per UTC day.",
+      "does_not_measure": "Every article published. Max 100 per search, so 'capped' days are at least the number shown."
+    }
+  },
+  "spec": {
+    "id": "btc-quantum",
+    "claim": {
+      "text": "Bitcoin is tanking amid rising quantum computing risks.",
+      "as_seen": [
+        {
+          "name": "CBS News headline",
+          "date": "2026-12-03",
+          "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9lV1pWcEd2azdzaHBweXh4WjBHY1lCd0ttYk1RLVRwNXZSbkcyV1VOV3V2VkxCT3NEOGduU1Fac0s0TklreFFnUFZnT0hpckthVk1nRlFmRURjSjJ0Yzl4SjhMZEJ4WjNwSElqTmRTdFRyamM?oc=5"
+        }
+      ],
+      "number": null,
+      "cause": "quantum computing risks"
+    },
+    "series": [
+      {
+        "source": "fred",
+        "id": "CBBTCUSD"
+      }
+    ],
+    "news_counts": [
+      {
+        "id": "bq",
+        "file": "data/news_counts/bitcoin-quantum.json"
+      }
+    ],
+    "facts": [
+      {
+        "id": "spike",
+        "kind": "first_spike",
+        "label": "First quantum news spike",
+        "counts": "bq",
+        "from": "2026-11-01"
+      },
+      {
+        "id": "before",
+        "kind": "change",
+        "label": "Peak to the day before the spike",
+        "series": "fred:CBBTCUSD",
+        "from": "peak:2024-01-01..2026-12-02",
+        "to": "2026-12-02"
+      },
+      {
+        "id": "after",
+        "kind": "change",
+        "label": "Day before the spike to latest",
+        "series": "fred:CBBTCUSD",
+        "from": "2026-12-02",
+        "to": "latest"
+      },
+      {
+        "id": "share",
+        "kind": "share_of_move",
+        "label": "Share of the fall that came before the spike",
+        "series": "fred:CBBTCUSD",
+        "start": "peak:2024-01-01..2026-12-02",
+        "mid": "2026-12-02",
+        "end": "latest"
+      }
+    ],
+    "chart": {
+      "series": "fred:CBBTCUSD",
+      "from": "2023-01-01",
+      "highlight": {
+        "from": "peak:2024-01-01..2026-12-02",
+        "to": "latest"
+      },
+      "marks": [
+        {
+          "fact": "spike",
+          "label": "Quantum news spike"
+        }
+      ]
+    },
+    "verdict": {
+      "label": "MISLEADING",
+      "sentence": "Bitcoin did crash, but {share.value} of its fall from the {before.from_date} peak happened before the quantum news spike on {spike.date}. The timing does not back quantum fears as the main cause."
+    },
+    "notes": [
+      "Spike: {spike.count} Google News articles on bitcoin quantum that day, {spike.ratio} the normal level. Prices alone can't prove or rule out a cause."
+    ]
+  }
+}
