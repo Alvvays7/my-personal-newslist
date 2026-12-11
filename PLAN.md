@@ -104,3 +104,6 @@ Most important now: news that is dead easy to understand. Later, slowly: consequ
 - Same story from many sites = one line. Stories not about the item are dropped.
 - Source and original headline only behind a link. Guard in code: no number that isn't in the original headlines.
 Next after S1: S2 wake-up delivery (schedule + notification).
+
+## 2026-12-12: GitHub repo created (PRIVATE): https://github.com/Alvvays7/receipts, MIT license, branch main.
+Not in the repo (.gitignore): data/raw, data/runs, data/state, data/digest, data/feed.html (each user's own run data).
