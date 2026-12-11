@@ -135,6 +135,8 @@ Not in the repo (.gitignore): data/raw, data/runs, data/state, data/digest, data
   ~4 min/item then 1 day per morning; baseline stops 2 days back), topics in digest prep (max 2 per item),
   "⚡ New today" first time, "Still big" while it stays (new again after 7 quiet days), shown in chat, page and
   notification; build recomputes from saved downloads and refuses on mismatch. 12 tests.
-- V4. Simplify the skill: morning news + setup first; old fact-check/cards flow moved to a separate, optional section.
+- [x] V4 simpler skill (done 2026-12-12): SKILL.md 160 -> 75 lines, 3 parts only: 1 Setup, 2 Morning news, 3 Every
+  morning. Fact-checked briefing, 30-min spike watch, feed page, themes moved to EXTRAS.md (read only when asked).
+  Every command in it run once. Gold has no FRED series: setup now uses Yahoo futures (GC=F) and says so.
 - V5. Install in one step: Claude Code plugin from the GitHub repo + AGENTS.md so Codex can run it too.
 Then: one full real test (scheduled run -> notification). Later: consequences, sentiment, tweets.

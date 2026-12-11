@@ -1,7 +1,7 @@
 // Step A of the skill: collect everything with CODE (no number is typed by Claude).
 // Usage: node scripts/collect.mjs [--headlines 3]
 // Writes data/runs/<UTC time>/briefing.json (+ raw/ with every download). News checks are left as NOT CHECKED:
-// Claude fills them in afterwards (see SKILL.md), then apply_checks.mjs validates and render.mjs renders.
+// Claude fills them in afterwards (see .claude/skills/receipts/EXTRAS.md), then apply_checks.mjs validates and render.mjs renders.
 import fs from "node:fs";
 import path from "node:path";
 import * as src from "./sources.mjs";

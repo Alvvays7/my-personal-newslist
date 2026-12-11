@@ -91,7 +91,7 @@ async function find(q) {
 
 async function news(q) {
   const items = await fetchWindow(q, 24);
-  console.log(`"${q}": ${items.length}${items.length >= 100 ? "+ (Google's cap: a busy search; the tracker counts it hourly)" : ""} stories in the last 24 hours`);
+  console.log(`"${q}": ${items.length}${items.length >= 100 ? "+ (Google's cap: a busy search; fine, the morning news reads a 100-story sample)" : ""} stories in the last 24 hours`);
   for (const it of items.slice(0, 5)) console.log(`  - ${it.title} (${it.outlet})`);
   if (!items.length) console.log("  None: try a broader search.");
   console.log("If most examples are not about the item, use a more specific search (e.g. \"Apple iPhone OR AAPL\").");
