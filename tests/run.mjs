@@ -204,5 +204,18 @@ console.log("\n11. Plain-English briefing (digest): lines are checked against th
   t("every item must be answered (even with [])", () => ok(L({ btc: [] }).some(p => /item "wti" missing/.test(p))));
 }
 
+console.log("\n12. Morning notification");
+{
+  const { notifyText, checkDelivery } = await import("../scripts/notify.mjs");
+  const md = "# Your news: Saturday, Dec 12\n_Last 24 hours._\n\n**Bitcoin**\n- Bitcoin slid under $46K. [read](https://x) (+2 more)\n- Second line. [read](https://y)\n\n**Apple**\n- Nothing new worth your time.\n\n**Oil**\n- Oil fell sharply. [read](https://z)\n";
+  const n = notifyText(md);
+  t("notification uses only each item's first checked line", () => { eq(n.title, "Receipts · Saturday, Dec 12"); eq(n.short, "Bitcoin slid under $46K. · Oil fell sharply."); });
+  t("phone text lists items, skips 'nothing new'", () => eq(n.long, "Bitcoin: Bitcoin slid under $46K.\nOil: Oil fell sharply.\nOpen Claude Code for the rest."));
+  t("delivery: the user's choice is required", () => ok(checkDelivery(undefined)[0].includes("ask the user")));
+  t("delivery: bad time refused", () => ok(checkDelivery({ notify: "computer", time: "7am" }).length === 1));
+  t("delivery: ntfy needs a long private channel name", () => ok(checkDelivery({ notify: "phone-ntfy", time: "07:00", ntfy_topic: "bitcoin" }).length === 1));
+  t("delivery: valid choices pass", () => { eq(checkDelivery({ notify: "computer", time: "07:00" }), []); eq(checkDelivery({ notify: "none" }), []); });
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

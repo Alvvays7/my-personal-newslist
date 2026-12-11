@@ -29,6 +29,31 @@ Short, plain-English lines about what the user follows. Code gathers stories and
 3. `node scripts/digest.mjs build <folder>`. If it says REFUSED, fix the lines it names (never change a story) and build again.
 4. Reply with `<folder>/digest.md` exactly as written. Mention the page `<folder>/digest.html` for the sources.
 
+## Every morning, automatically (setup, once per person)
+Use when the user asks to get their news every morning / at a time / on their phone, or after their first "what's my news?"
+offer it once. The person decides everything; never pick for them.
+1. Ask two questions (AskUserQuestion if available):
+   - **Where:** `computer` (pop-up on this computer, nothing leaves it), `phone-ntfy` (free "ntfy" phone app, no account;
+     the short text passes through ntfy's public server), `phone-claude` (Claude phone app; needs Remote Control on in the
+     Claude desktop app), or `none` (just have it ready in Claude Code).
+   - **When:** a time like 07:00, in their local time.
+2. `node scripts/setup_delivery.mjs <where> <HH:MM>`. It saves `delivery.json` (private, not in git) and, for ntfy,
+   prints the channel name to subscribe to in the phone app. Pass those steps on word for word.
+3. Test it now on today's digest folder (if there is none, run "Morning news" first): `node scripts/notify.mjs <folder>`.
+   Ask the user if it arrived. If not, help fix it before scheduling (macOS may need notifications allowed for "Script Editor").
+4. Schedule it. In the Claude desktop app, create a scheduled task (tool `create_scheduled_task`) named `receipts-morning`,
+   cron `<MM> <HH> * * *` from their time, in this project folder, with this prompt:
+```
+Use the receipts skill. Run its "Morning news" steps 1-3 (fetch, prep, write lines.json, build).
+Then run: node scripts/notify.mjs <folder>
+If it prints "USE_PUSH_TOOL <file>", send that file's text with the PushNotification tool.
+Finish by replying with <folder>/digest.md word for word.
+If any step fails, say plainly what failed; never invent lines.
+```
+   Tell the user: it runs only while the Claude desktop app is open and the computer is awake; a missed time is skipped.
+   Without the desktop app (Claude Code in a terminal, Codex): no scheduler is set up yet; they can ask for their news by hand.
+5. To change it later: rerun step 2 (and update the task's time). To stop: delete the `receipts-morning` task.
+
 ## Full fact-checked briefing (only when asked)
 ## Steps (run from the project root)
 

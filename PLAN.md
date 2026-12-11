@@ -103,7 +103,10 @@ Most important now: news that is dead easy to understand. Later, slowly: consequ
 - Per item: at most 5 one-line stories in simple English (about 12 words), written by the user's own Claude.
 - Same story from many sites = one line. Stories not about the item are dropped.
 - Source and original headline only behind a link. Guard in code: no number that isn't in the original headlines.
-Next after S1: S2 wake-up delivery (schedule + notification).
+- [x] S2 wake-up delivery (built 2026-12-12): each person chooses where (computer / phone-ntfy / phone-claude / none) and when.
+  scripts/setup_delivery.mjs saves delivery.json (gitignored; holds private ntfy channel). scripts/notify.mjs sends only lines
+  the digest already checked. Skill "Every morning" section: ask, save, test, create scheduled task receipts-morning.
+  Tested: Mac pop-up command ran OK (owner to confirm it showed). ntfy not sent live yet. Owner's own schedule not created yet.
 
 ## 2026-12-12: GitHub repo created (PRIVATE): https://github.com/Alvvays7/receipts, MIT license, branch main.
 Not in the repo (.gitignore): data/raw, data/runs, data/state, data/digest, data/feed.html (each user's own run data).

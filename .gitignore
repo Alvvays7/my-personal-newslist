@@ -5,6 +5,9 @@ data/state/
 data/digest/
 data/feed.html
 
+# Your private delivery choice (may hold a private ntfy channel name)
+delivery.json
+
 # Local settings and OS files
 .claude/settings.local.json
 .DS_Store

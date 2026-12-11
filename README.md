@@ -28,13 +28,17 @@ cd receipts
 2. Open the folder in Claude Code and ask: **"what's my news?"**
    The `receipts` skill (`.claude/skills/receipts/`) does the rest.
 
+3. Want it every morning? Ask Claude: **"send me my news every morning"**. It asks you where (a pop-up on your
+   computer, or your phone via the free ntfy app or the Claude app) and what time, sends a test, then schedules it.
+   Scheduling needs the Claude desktop app open and the computer awake at that time.
+
 Run the tests (must say ALL PASSED):
 ```bash
 node tests/run.mjs
 ```
 
 ## Planned, slowly
-Briefing that arrives on its own when you wake up, then "what happened last time" history for big news, then sentiment.
+"What happened last time" history for big news, then sentiment.
 
 ## License
 MIT
