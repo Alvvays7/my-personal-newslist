@@ -259,5 +259,40 @@ console.log("\n14. Prices in the morning news (recomputed from saved downloads)"
   t("an edited price fails the build check", () => { const bad = JSON.parse(JSON.stringify(prep)); bad.items[0].price.value = 56497.12; ok(checkPrices(bad, wl, raw).length === 1); });
 }
 
+console.log("\n15. Topic flag (a topic suddenly fills an item's headlines)");
+{
+  const { topicsOfDay, headlineTerms } = await import("../scripts/topics.mjs");
+  const { computeTopics, markNew, topicLine, checkTopics } = await import("../scripts/digest.mjs");
+  const { wantedDays } = await import("../scripts/headlines.mjs");
+  const { notifyText } = await import("../scripts/notify.mjs");
+  const outlets = ["Reuters", "CNBC", "CoinDesk", "Bloomberg", "Decrypt", "Forbes", "Yahoo"];
+  const filler = ["ETF flows steady", "miners report output", "price holds level", "exchange volumes", "wallet activity", "options expiry", "custody update", "payments adoption", "mining difficulty", "treasury buys"];
+  const day = (k, extra = []) => [...extra, ...Array.from({ length: 100 - extra.length }, (_, j) => ({ t: `Bitcoin ${filler[(j + k) % filler.length]} story ${j}`, o: outlets[j % outlets.length] }))];
+  const quiet = Array.from({ length: 28 }, (_, k) => day(k));
+  const loud = day(0, Array.from({ length: 24 }, (_, j) => ({ t: `Bitcoin quantum computing threat ${j}`, o: outlets[j % outlets.length] })));
+  t("the search word, filler and outlet name are not topics", () => { const x = headlineTerms("Bitcoin falls below record - Reuters", "Reuters", "bitcoin"); ok(!x.has("bitcoin") && !x.has("below") && !x.has("reuters"), [...x].join(",")); });
+  t("a quiet day flags nothing", () => eq(topicsOfDay(day(3), quiet, "bitcoin").topics, []));
+  t("a topic in 24% of headlines (usually 0%) is flagged, phrase kept", () => { const r = topicsOfDay(loud, quiet, "bitcoin"); eq(r.topics[0].term, "quantum computing"); eq(r.topics[0].headlines, 24); });
+  t("needs 5 different outlets", () => { const one = day(0, Array.from({ length: 24 }, (_, j) => ({ t: `Bitcoin quantum threat ${j}`, o: outlets[j % 4] }))); eq(topicsOfDay(one, quiet, "bitcoin").topics, []); });
+  t("already common topics are not flagged", () => eq(topicsOfDay(loud, quiet.map((d, k) => k % 2 ? loud : d), "bitcoin").topics, []));
+  t("under 7 past days: LEARNING, no flag", () => eq(topicsOfDay(loud, quiet.slice(0, 6), "bitcoin").status, "LEARNING"));
+  t("baseline days stop 2 days back (never overlap today)", () => { const w = wantedDays(Date.parse("2026-12-12T07:00:00Z")); eq(w.at(-1), "2026-12-10"); eq(w.length, 28); });
+  const now = Date.parse("2026-12-12T07:00:00Z"), hist = { days: Object.fromEntries(wantedDays(now).map((d, k) => [d, quiet[k]])) };
+  t("first day 'New today', next days 'Still big', new again after a quiet week", () => {
+    const seen = {};
+    eq(markNew(computeTopics(loud, hist, now, "bitcoin"), seen, "2026-12-12").topics[0].new, true);
+    eq(markNew(computeTopics(loud, hist, now, "bitcoin"), seen, "2026-12-13").topics[0].new, false);
+    eq(markNew(computeTopics(loud, hist, now, "bitcoin"), seen, "2026-12-25").topics[0].new, true);
+  });
+  t("flag line is plain", () => eq(topicLine({ term: "quantum", share: 0.24, base_share: 0.017, new: true }, "Bitcoin"), '⚡ New today: "quantum" is in 24% of Bitcoin headlines (usually 2%).'));
+  const raw = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-topics-"));
+  fs.writeFileSync(path.join(raw, "today_bitcoin.json"), JSON.stringify({ query: "bitcoin", items: loud }));
+  fs.writeFileSync(path.join(raw, "headlines_bitcoin.json"), JSON.stringify(hist));
+  const prep = { generated_at: "2026-12-12T07:00:00Z", items: [{ id: "btc", topics: markNew(computeTopics(loud, hist, now, "bitcoin"), {}, "2026-12-12") }] };
+  t("matching topics pass the build check", () => eq(checkTopics(prep, raw), []));
+  t("an edited topic share fails the build check", () => { const bad = JSON.parse(JSON.stringify(prep)); bad.items[0].topics.topics[0].share = 0.5; eq(checkTopics(bad, raw).length, 1); });
+  t("a new topic leads the notification", () => { const n = notifyText('# Your news: Saturday, Dec 12\n\n**Bitcoin**\n⚡ New today: "quantum" is in 24% of Bitcoin headlines (usually 2%).\n- Bitcoin fell 2% overnight. [link](https://x.com/a)\n'); ok(n.short.startsWith('⚡ "quantum"'), n.short); });
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

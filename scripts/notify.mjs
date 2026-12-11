@@ -17,16 +17,17 @@ export const METHODS = ["computer", "phone-ntfy", "phone-claude", "none"];
 // pure: build the short texts from digest.md
 export function notifyText(md) {
   const title = (md.match(/^# (.+)$/m) || [, "Your news"])[1];
-  const firsts = [];
+  const firsts = [], alerts = [];
   let item = null;
   for (const line of md.split("\n")) {
+    if (line.startsWith("⚡ New today:")) { alerts.push(line.replace("⚡ New today: ", "⚡ ")); continue; }
     const h = line.match(/^\*\*(.+)\*\*$/);
     if (h) { item = h[1]; continue; }
     const l = line.match(/^- (.+?)(?: \[read\]\(.*)?$/);
     if (item && l) { if (!l[1].startsWith("Nothing new")) firsts.push({ item, text: l[1] }); item = null; }
   }
-  const short = firsts.slice(0, 2).map(f => f.text).join(" · ") || "Nothing big today.";
-  const long = (firsts.length ? firsts.map(f => `${f.item}: ${f.text}`).join("\n") : "Nothing big today.") + "\nOpen Claude Code for the rest.";
+  const short = [...alerts, ...firsts.map(f => f.text)].slice(0, 2).join(" · ") || "Nothing big today.";
+  const long = [...alerts, ...(firsts.length ? firsts.map(f => `${f.item}: ${f.text}`) : ["Nothing big today."])].join("\n") + "\nOpen Claude Code for the rest.";
   return { title: `Receipts · ${title.replace(/^Your news: /, "")}`, short, long };
 }
 

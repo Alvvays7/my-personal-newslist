@@ -119,7 +119,22 @@ Not in the repo (.gitignore): data/raw, data/runs, data/state, data/digest, data
 - [x] V2 prices (done 2026-12-12): scripts/prices.mjs. One dated line per item under its name ("$46,497 · down 1.9% in 24h ·
   CoinGecko, as of Dec 12"). Downloads saved in <digest>/raw; build recomputes and refuses on mismatch (tested by tampering).
   Known: FRED oil lags days (showed Dec 8 on Dec 12); the date makes that visible. Option later: Yahoo futures for fresher oil.
-- V3. News spike in the morning news: "unusual amount of news today" flag from the existing spike detector.
+- V3. News spike flag (BLOCKED on a data problem, 2026-12-12, waiting for owner's pick). Tested:
+  GDELT daily counts: HTTP 429 every time (even 60s apart), not usable from here. Google News gives max 100 stories per
+  search per day, and they are a SAMPLE across the day (Dec 3 and Nov 20: 100 stories spread over 24h), not the newest,
+  so busy searches (bitcoin, Nvidia, oil price, AI chips: all at 100/day) can't show "more news than normal" from a
+  once-a-day run. Narrow topics (under 100/day, e.g. "bitcoin quantum") work: real Dec 3-4 spike caught.
+  Options: (a) flag narrow topics only; (b) flag "a word suddenly fills this item's headlines" (share of the day's
+  sample, = parked step 10, works for busy items); (c) hourly checks all day (needs computer awake 24/7).
+  Owner picked (b). Proof test 2026-12-12 (real Google News daily samples, Oct 15-Dec 11, replayed Nov 12-Dec 11, scripts/topics.mjs):
+  PASS: "quantum" flagged for bitcoin from Dec 2 (17% of headlines vs 1.1% normal), a day before the count method.
+  After ignoring filler words + needing 5 outlets: bitcoin flags = nvidia (Nov 22-23), trump, quantum, fed;
+  oil price = surplus, supply, hormuz, gasoline, opec, eia, wti. Caveat: filler list tuned on this same data;
+  check on other items (stocks, topics) once live.
+  BUILT 2026-12-12: scripts/headlines.mjs (28 days of daily samples per item's main search, data/state, filled once
+  ~4 min/item then 1 day per morning; baseline stops 2 days back), topics in digest prep (max 2 per item),
+  "⚡ New today" first time, "Still big" while it stays (new again after 7 quiet days), shown in chat, page and
+  notification; build recomputes from saved downloads and refuses on mismatch. 12 tests.
 - V4. Simplify the skill: morning news + setup first; old fact-check/cards flow moved to a separate, optional section.
 - V5. Install in one step: Claude Code plugin from the GitHub repo + AGENTS.md so Codex can run it too.
 Then: one full real test (scheduled run -> notification). Later: consequences, sentiment, tweets.

@@ -12,6 +12,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fetchPrices, computePrice, priceLine } from "./prices.mjs";
+import { topicsOfDay } from "./topics.mjs";
+import { baselineDays } from "./headlines.mjs";
+import { slug } from "./news_counts.mjs";
 import { loadWatchlist } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -53,6 +56,7 @@ export function prepStories(feed, watchlist, nowMs, hours = 24) {
 }
 export function storiesText(prep) {
   return prep.items.map(i => `## ${i.name} (item id: ${i.id}) — ${i.stories.length} stories\n` +
+    ((i.topics && i.topics.topics) || []).map(x => `TOPIC FLAG (shown by the page, don't repeat the numbers): ${topicLine(x, i.name)}\n`).join("") +
     (i.stories.length ? i.stories.map(s => `[${s.id}] ${s.published.slice(0, 16).replace("T", " ")} | ${s.title} | ${s.outlet}`).join("\n") : "(none)")).join("\n\n") + "\n";
 }
 
@@ -88,6 +92,41 @@ export function checkLines(prep, lines) {
   return problems;
 }
 
+// ---------- topic flag ----------
+export const MAX_TOPICS = 2, NEW_AFTER_DAYS = 7;
+// numbers only (pure): today's sample vs the stored daily samples
+export function computeTopics(today, history, nowMs, query) {
+  const r = topicsOfDay(today, baselineDays(history, nowMs), query);
+  return { query, status: r.status, base_days: r.base_days || 0, topics: r.topics.slice(0, MAX_TOPICS) };
+}
+// "new" = not flagged for this search in the last NEW_AFTER_DAYS days (pure; updates the seen map)
+export function markNew(t, seen, today) {
+  const s = seen[t.query] ||= {};
+  for (const x of t.topics) {
+    const last = s[x.term];
+    x.new = !last || (Date.parse(today) - Date.parse(last)) / 864e5 > NEW_AFTER_DAYS;
+    s[x.term] = today;
+  }
+  return t;
+}
+export function topicLine(x, name) {
+  const pct = v => v * 100 < 1 ? "under 1%" : Math.round(v * 100) + "%";
+  return x.new ? `⚡ New today: "${x.term}" is in ${pct(x.share)} of ${name} headlines (usually ${pct(x.base_share)}).`
+               : `Still big: "${x.term}" is in ${pct(x.share)} of ${name} headlines (usually ${pct(x.base_share)}).`;
+}
+export function checkTopics(prep, rawDir) {
+  const problems = [];
+  for (const i of prep.items) {
+    if (!i.topics) continue;
+    const q = i.topics.query, tf = path.join(rawDir, `today_${slug(q)}.json`), hf = path.join(rawDir, `headlines_${slug(q)}.json`);
+    if (!fs.existsSync(tf) || !fs.existsSync(hf)) { problems.push(`${i.id}: topic downloads missing`); continue; }
+    const re = computeTopics(readJson(tf).items, readJson(hf), Date.parse(prep.generated_at), q);
+    const strip = t => JSON.stringify({ ...t, topics: t.topics.map(({ new: _, ...x }) => x) });
+    if (strip(re) !== strip(i.topics)) problems.push(`${i.id}: topics ${strip(i.topics)} do not match the saved downloads (${strip(re)})`);
+  }
+  return problems;
+}
+
 // every price shown must equal a fresh recompute from the saved downloads
 export function checkPrices(prep, watchlist, rawDir) {
   const problems = [], byId = Object.fromEntries(watchlist.items.map(i => [i.id, i]));
@@ -111,6 +150,7 @@ export function renderMd(prep, lines) {
     const arr = lines.items[i.id] || [], byId = Object.fromEntries(i.stories.map(s => [s.id, s]));
     md += `\n**${i.name}**\n`;
     if (i.price) md += `_${priceLine(i.price)}_\n`;
+    for (const x of (i.topics && i.topics.topics) || []) md += `${topicLine(x, i.name)}\n`;
     if (!arr.length) { md += `- Nothing new worth your time.\n`; continue; }
     for (const l of arr) { const first = byId[l.stories[0]]; md += `- ${l.text} [read](${first.url})${l.stories.length > 1 ? ` (+${l.stories.length - 1} more)` : ""}\n`; }
   }
@@ -124,7 +164,7 @@ export function renderHtml(prep, lines) {
     const body = arr.length ? arr.map(l => `<li><div class="line">${esc(l.text)}</div><details><summary>${l.stories.length} source${l.stories.length > 1 ? "s" : ""}</summary><ul>${
       l.stories.map(id => byId[id]).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <span>${esc(s.outlet)}</span></li>`).join("")}</ul></details></li>`).join("")
       : `<li><div class="line quiet">Nothing new worth your time.</div></li>`;
-    return `<section><h2>${esc(i.name)}</h2>${i.price ? `<div class="price">${esc(priceLine(i.price))}</div>` : ""}<ul class="lines">${body}</ul><div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})</div></section>`;
+    return `<section><h2>${esc(i.name)}</h2>${i.price ? `<div class="price">${esc(priceLine(i.price))}</div>` : ""}${((i.topics && i.topics.topics) || []).map(x => `<div class="topic${x.new ? " new" : ""}">${esc(topicLine(x, i.name))}</div>`).join("")}<ul class="lines">${body}</ul><div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})</div></section>`;
   }).join("");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -135,7 +175,7 @@ main{max-width:640px;margin:0 auto;padding:22px 18px 40px}h1{font-size:24px;marg
 section{border-top:1px solid #2a313c;padding:14px 0 6px}h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#f2b84b;margin:0 0 6px}
 ul.lines{list-style:none;margin:0;padding:0}ul.lines>li{padding:7px 0}.line{font-weight:600}.line.quiet{font-weight:400;color:#9aa5b1}
 details{font-size:13px;color:#9aa5b1;margin-top:2px}summary{cursor:pointer}details ul{margin:6px 0 0;padding-left:18px}details a{color:#c9d1d9}details span{color:#6e7681}
-.price{color:#c9d1d9;font-size:14px;margin:-2px 0 6px}.skip{color:#6e7681;font-size:12.5px;margin:4px 0 6px}footer{color:#6e7681;font-size:12px;margin-top:18px}
+.price{color:#c9d1d9;font-size:14px;margin:-2px 0 6px}.topic{font-size:14px;color:#9aa5b1;margin:0 0 6px}.topic.new{color:#f2b84b;font-weight:600}.skip{color:#6e7681;font-size:12.5px;margin:4px 0 6px}footer{color:#6e7681;font-size:12px;margin-top:18px}
 </style></head><body><main>
 <h1><b>Receipts</b>: your news</h1>
 <div class="sub">${esc(dayName(prep.generated_at))} · last ${prep.hours} hours</div>
@@ -151,14 +191,16 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
   if (cmd === "prep") {
     const now = Date.now(), hours = +arg || 24;
     const feedFile = path.join(ROOT, "data/state/feed.json");
+    const todaySample = {};
     if (process.argv.includes("--fetch")) {
-      // the morning run: get the last 24 hours for every search (Google gives at most 100 per search, newest first),
-      // saved for the feed only; the spike counter's numbers are not touched
+      // the morning run: get the last 24 hours for every search (Google gives at most 100 per search, a sample of the day),
+      // saved for the feed; the main search's sample is also today's input for the topic flag
       const { fetchWindow, addToFeed } = await import("./live_count.mjs");
       const wl = loadWatchlist();
       for (const i of wl.items) for (const q of [...(i.news_queries || []), ...(i.themes || [])]) {
         try { const got = await fetchWindow(q, 24); addToFeed(got, { item: i.id, query: q }, new Date().toISOString().replace(/\.\d+Z$/, "Z"));
-          console.error(`fetched "${q}": ${got.length}${got.length >= 100 ? " (Google's cap: the 100 newest)" : ""}`); }
+          if (q === (i.news_queries || [])[0]) todaySample[i.id] = { query: q, fetched_at: new Date(now).toISOString(), items: got.map(g => ({ t: g.title, o: g.outlet })) };
+          console.error(`fetched "${q}": ${got.length}${got.length >= 100 ? " (Google's cap: a 100-story sample of the day)" : ""}`); }
         catch (e) { console.error(`fetch failed for "${q}": ${e.message}`); }
         await new Promise(r => setTimeout(r, 8000));
       }
@@ -169,14 +211,31 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     fs.mkdirSync(dir, { recursive: true });
     const prices = await fetchPrices(loadWatchlist(), dir);
     for (const i of prep.items) i.price = prices[i.id] || null;
+    // topic flag: today's sample vs the stored daily samples (downloaded the first time, ~4 min per item)
+    const { fillHistory } = await import("./headlines.mjs");
+    const seenFile = path.join(ROOT, "data/state/topics_seen.json"), seen = fs.existsSync(seenFile) ? readJson(seenFile) : {};
+    fs.mkdirSync(path.join(dir, "raw"), { recursive: true });
+    for (const i of prep.items) {
+      const t = todaySample[i.id]; i.topics = null;
+      if (!t) continue;
+      const h = await fillHistory(t.query, { nowMs: now });
+      fs.writeFileSync(path.join(dir, "raw", `today_${slug(t.query)}.json`), JSON.stringify(t));
+      fs.writeFileSync(path.join(dir, "raw", `headlines_${slug(t.query)}.json`), JSON.stringify(h));
+      i.topics = markNew(computeTopics(t.items, h, Date.parse(prep.generated_at), t.query), seen, localDate(now));
+    }
+    fs.writeFileSync(seenFile, JSON.stringify(seen, null, 2) + "\n");
     fs.writeFileSync(path.join(dir, "stories.json"), JSON.stringify(prep, null, 2) + "\n");
     fs.writeFileSync(path.join(dir, "stories.txt"), storiesText(prep));
     console.log(path.relative(ROOT, dir));
-    for (const i of prep.items) console.log(`  ${i.name}: ${i.stories.length} stories${i.price ? " · " + priceLine(i.price) : ""}`);
+    for (const i of prep.items) {
+      console.log(`  ${i.name}: ${i.stories.length} stories${i.price ? " · " + priceLine(i.price) : ""}`);
+      for (const x of (i.topics && i.topics.topics) || []) console.log(`    ${topicLine(x, i.name)}`);
+      if (i.topics && i.topics.status === "LEARNING") console.log(`    (topic flag: not enough past days yet)`);
+    }
   } else if (cmd === "build") {
     const dir = path.resolve(arg);
     const prep = readJson(path.join(dir, "stories.json")), lines = readJson(path.join(dir, "lines.json"));
-    const problems = [...checkLines(prep, lines), ...checkPrices(prep, loadWatchlist(), path.join(dir, "raw"))];
+    const problems = [...checkLines(prep, lines), ...checkPrices(prep, loadWatchlist(), path.join(dir, "raw")), ...checkTopics(prep, path.join(dir, "raw"))];
     if (problems.length) { console.error("REFUSED, nothing written:\n- " + problems.join("\n- ")); process.exit(1); }
     fs.writeFileSync(path.join(dir, "digest.md"), renderMd(prep, lines));
     fs.writeFileSync(path.join(dir, "digest.html"), renderHtml(prep, lines));

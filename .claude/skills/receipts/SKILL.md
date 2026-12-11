@@ -20,7 +20,9 @@ Rules: read CLAUDE.md and FACTCHECK.md in the project root. The short version:
    If the examples are mostly off-topic, make it more specific and check again.
 4. Write the plan to `data/setup_plan.json` (format at the top of scripts/setup_watchlist.mjs), then
    `node scripts/setup_watchlist.mjs save data/setup_plan.json`. It tests every price source live and refuses if any fails.
-5. Show the user the saved list in one short line per item. Then run "Morning news" once so they see it working,
+5. Run `node scripts/headlines.mjs` (in the background if you can): it downloads 28 days of past headlines per item
+   for the "new topic" flag, about 4 minutes per item, first time only. Say so; the morning news works meanwhile.
+6. Show the user the saved list in one short line per item. Then run "Morning news" once so they see it working,
    and offer "Every morning, automatically".
 
 ## Morning news (the default: use this when the user asks for their news / briefing)
@@ -28,7 +30,9 @@ Short, plain-English lines about what the user follows. Code gathers stories and
 1. `node scripts/digest.mjs prep --fetch` (downloads the last 24 hours of news, about 10 seconds per search).
    If it says there is no watchlist yet, do "First-time setup" below first.
    It prints a folder like `data/digest/2026-12-12`, plus each item's price line (fetched and saved by code; never write
-   prices yourself, the page shows them). Read `stories.txt` there: every story of the last 24 hours, per item, with ids.
+   prices yourself, the page shows them), and any topic flag ("⚡ New today: "quantum" is in 24% of Bitcoin headlines",
+   counted by code, also shown by the page; use it to pick which story leads). Read `stories.txt` there: every story of
+   the last 24 hours, per item, with ids.
 2. Write `<folder>/lines.json`:
 ```json
 { "items": { "btc": [ { "text": "Bitcoin slid under $46K after briefly topping $50K.", "stories": ["btc-2", "btc-1"] } ], "wti": [] } }
