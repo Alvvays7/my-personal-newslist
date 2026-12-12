@@ -171,3 +171,7 @@ flags never appear if the first headline download never runs (no slow catch-up);
 - Quieter flag (2026-12-12): a flag must also beat 80% of the item's own past days (each judged the same way), plus
   more filler words ignored. Replay on real history: Supreme Court 13 -> 5 of 14 days, Premier League 8 -> 2,
   oil 14 -> 8 of 44, bitcoin 16 -> 12 (quantum still flagged Dec 2). Under 7 judged past days: plain rule.
+- News language (2026-12-12): setup --language (en default; kept on change). Tested live: hi, zh (CN, TW), ja, ar, es,
+  fr, de, pt all return local news with our format. Full Hindi run: setup, prep, Hindi lines, a wrong number refused.
+  Topic flag: Chinese/Japanese split into 2-letter words. Still English: page labels ("Your news", "read", ...),
+  the advice check, and word counting for languages without spaces.

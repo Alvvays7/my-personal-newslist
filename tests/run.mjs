@@ -353,6 +353,13 @@ console.log("\n18. Any language, any name");
     ok(names.every(n => n.length > 0), names.join(",")); eq(new Set(names).size, names.length);
   });
   t("item ids keep any language's letters", () => { eq(itemId("Café culture", new Set()), "café-culture"); eq(itemId("मुंबई बारिश", new Set()), "मुंबई-बारिश"); });
+  const { newsEdition } = await import("../scripts/watchlist.mjs");
+  const { buildWatchlist } = await import("../scripts/setup_watchlist.mjs");
+  const lf = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "receipts-lang-")), "wl.json");
+  t("news language from the watchlist (Hindi, India)", () => { fs.writeFileSync(lf, JSON.stringify({ news_country: "IN", news_language: "hi" })); eq(newsEdition(lf), "hl=hi-IN&gl=IN&ceid=IN:hi"); });
+  t("a bad language code falls back to English", () => { fs.writeFileSync(lf, JSON.stringify({ news_language: "Hindi" })); eq(newsEdition(lf), "hl=en-US&gl=US&ceid=US:en"); });
+  t("changing what you follow keeps your news language", () => eq(buildWatchlist([{ name: "X", kind: "topic", news: "x" }], { news_language: "ja" }).news_language, "ja"));
+  t("Chinese headlines give real words for the topic flag", () => { const x = headlineTerms("量子计算威胁比特币安全", "财新", "比特币"); ok(x.has("量子") && x.has("安全") && !x.has("比特"), [...x].join(",")); });
   t("Hindi words stay whole for the topic flag", () => ok(headlineTerms("मुंबई में भारी बारिश से जलभराव", "आज तक", "मुंबई").has("जलभराव"), "जलभराव missing"));
 }
 

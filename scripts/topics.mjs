@@ -24,15 +24,18 @@ monday tuesday wednesday thursday friday saturday sunday morning tonight weekend
 whether against third title full among during within across ahead behind around near toward towards despite plus`.split(/\s+/));
 
 // \p{M} keeps vowel signs and accents attached (Hindi, Arabic, Thai...), so words stay whole
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 const words = s => s.normalize("NFC").toLowerCase().replace(/[’']/g, "").split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
 
 // the terms of one headline (each counted once per headline)
 export function headlineTerms(title, outlet, query) {
   const q = words(query); // the search words themselves, and their plural ("bitcoins")
   const skip = new Set([...q, ...q.map(x => x + "s"), ...words(outlet || "")]);
-  const w = words(title).filter(x => x.length >= 3 && !/^\d+$/.test(x) && !STOP.has(x) && !skip.has(x));
-  const terms = new Set(w);
-  for (let i = 0; i + 1 < w.length; i++) terms.add(w[i] + " " + w[i + 1]);
+  const w = words(title).filter(x => (x.length >= 3 || CJK.test(x)) && !/^\d+$/.test(x) && !STOP.has(x) && !skip.has(x));
+  const terms = new Set(w.filter(x => !CJK.test(x) || x.length <= 4));
+  // Chinese / Japanese write without spaces: use 2-letter pieces ("量子", "空气") as the words
+  for (const x of w) if (CJK.test(x) && x.length > 2) for (let i = 0; i + 1 < x.length; i++) { const g = x.slice(i, i + 2); if (CJK.test(g) && !skip.has(g) && ![...skip].some(k => k.includes(g))) terms.add(g); }
+  for (let i = 0; i + 1 < w.length; i++) if (!CJK.test(w[i]) && !CJK.test(w[i + 1])) terms.add(w[i] + " " + w[i + 1]);
   return terms;
 }
 

@@ -63,12 +63,13 @@ export function checkPlan(plan) {
 }
 
 // pure: plan -> watchlist.json format used by every other script
-// country: the user's news country (2 letters, e.g. IN, GB, US); kept from the old list when not given
-export function buildWatchlist(plan, old = {}, country) {
+// country / language: the user's news country (IN, GB, US...) and language (en, hi, zh...); kept from the old list when not given
+export function buildWatchlist(plan, old = {}, country, language) {
   const taken = new Set();
   return {
     version: 1,
     news_country: country || old.news_country || "US",
+    news_language: language || old.news_language || "en",
     check_every_minutes: old.check_every_minutes || 30,
     items: plan.map(it => {
       const out = { id: itemId(it.name, taken), name: it.name, kind: it.kind };
@@ -112,10 +113,11 @@ async function news(q) {
   console.log("If most examples are not about the item, use a more specific search (e.g. \"Apple iPhone OR AAPL\").");
 }
 
-async function save(file, country) {
+async function save(file, country, language) {
   const plan = JSON.parse(fs.readFileSync(file, "utf8"));
   const problems = checkPlan(plan);
   if (country && !/^[A-Z]{2}$/.test(country)) problems.push(`--country must be 2 capital letters, like IN, GB or US (got "${country}")`);
+  if (language && !/^[a-z]{2}$/.test(language)) problems.push(`--language must be 2 small letters, like en, hi, zh or es (got "${language}")`);
   if (problems.length) { console.error("REFUSED, nothing saved:\n- " + problems.join("\n- ")); process.exit(1); }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-setup-"));
   const live = [];
@@ -144,19 +146,21 @@ async function save(file, country) {
   fs.rmSync(tmp, { recursive: true, force: true });
   if (problems.length) { console.error("REFUSED, nothing saved:\n- " + problems.join("\n- ")); process.exit(1); }
   const old = fs.existsSync(WATCHLIST) ? JSON.parse(fs.readFileSync(WATCHLIST, "utf8")) : {};
-  const wl = buildWatchlist(plan, old, country);
+  const wl = buildWatchlist(plan, old, country, language);
   fs.mkdirSync(path.dirname(WATCHLIST), { recursive: true });
   fs.writeFileSync(WATCHLIST, JSON.stringify(wl, null, 2) + "\n");
-  console.log(`saved ${WATCHLIST} (${wl.items.length} items, news country ${wl.news_country}). Every price source answered just now:`);
+  console.log(`saved ${WATCHLIST} (${wl.items.length} items, news country ${wl.news_country}, language ${wl.news_language}). Every price source answered just now:`);
   for (const l of live) console.log("  " + l);
 }
 
 if (process.argv[1] && process.argv[1].endsWith("setup_watchlist.mjs")) {
   const [cmd, arg] = process.argv.slice(2);
-  const ci = process.argv.indexOf("--country"), country = ci > 0 ? process.argv[ci + 1] : undefined;
+  const flag = f => { const i = process.argv.indexOf(f); return i > 0 ? process.argv[i + 1] : undefined; };
+  const country = flag("--country"), language = flag("--language");
   if (country) process.env.RECEIPTS_NEWS_COUNTRY = country;
+  if (language) process.env.RECEIPTS_NEWS_LANGUAGE = language;
   if (cmd === "find" && arg) await find(arg);
   else if (cmd === "news" && arg) await news(arg);
-  else if (cmd === "save" && arg) await save(arg, country);
-  else { console.error('usage: node scripts/setup_watchlist.mjs find "<name>" | news "<search>" [--country IN] | save <plan.json> [--country IN]'); process.exit(1); }
+  else if (cmd === "save" && arg) await save(arg, country, language);
+  else { console.error('usage: node scripts/setup_watchlist.mjs find "<name>" | news "<search>" [--country IN] [--language hi] | save <plan.json> [--country IN] [--language hi]'); process.exit(1); }
 }

@@ -14,10 +14,12 @@ export function loadWatchlist(file = WATCHLIST) {
 }
 
 // Google News edition: the user's news country (watchlist "news_country", 2 letters, default US) and language
-// ("news_language", default en). Changes which outlets Google favours, not what is true.
+// ("news_language", 2 letters, default en; e.g. hi, zh, ja, ar, es, fr, de, pt: all tested live 2026-12-12).
+// Changes which outlets and languages Google returns, not what is true.
 export function newsEdition(file = WATCHLIST) {
   let c = "US", l = "en";
   try { const w = JSON.parse(fs.readFileSync(file, "utf8")); if (/^[A-Z]{2}$/.test(w.news_country || "")) c = w.news_country; if (/^[a-z]{2}$/.test(w.news_language || "")) l = w.news_language; } catch {}
   if (/^[A-Z]{2}$/.test(process.env.RECEIPTS_NEWS_COUNTRY || "")) c = process.env.RECEIPTS_NEWS_COUNTRY; // setup's "news --country" check
+  if (/^[a-z]{2}$/.test(process.env.RECEIPTS_NEWS_LANGUAGE || "")) l = process.env.RECEIPTS_NEWS_LANGUAGE; // setup's "news --language" check
   return `hl=${l}-${c}&gl=${c}&ceid=${c}:${l}`;
 }
