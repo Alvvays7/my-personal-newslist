@@ -203,3 +203,9 @@ flags never appear if the first headline download never runs (no slow catch-up);
 - Likes and dislikes (2026-12-12): scripts/likes.mjs saves the user's notes (item or all, like/dislike, their
   words) in ~/.receipts/likes.json; printed at the top of stories.txt. Setup accepts "what I'm into" and suggests
   items. Notes steer choice and order only; checks unchanged. Not yet measured: how well Claude follows them.
+- Likes test (2026-12-12): same day's stories, 3 fresh Claude agents, only the notes differ. No notes (A): F1 led
+  with the Norris penalty ruling, Tesla had the crash lawsuit, Cybercab was Tesla line 2. Like "robotaxi and Cybercab"
+  (B): Cybercab moved to line 1, a 2nd robotaxi line added. Dislike "stewards, penalties and appeals" + "lawsuits and
+  crash news" (C): 0 such lines (A had 2); like "chart and sales records": K-pop lines 1-4 all records. Dislikes of
+  things the skill already skips (price predictions, airport photos) changed nothing (already gone). The name check
+  caught "Kuala Lumpur" (headlines say KL / Malaysia) in 2 of 3 runs. 1 run per version: run-to-run variation not measured.
