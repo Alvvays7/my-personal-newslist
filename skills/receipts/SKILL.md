@@ -34,7 +34,10 @@ Which part to use:
    user it is the futures price; FRED only if they ask for the official spot price, which is days late). If two
    different things fit, ask. Topics have no price.
 3. Pick a news search per item (usually just the name) and check it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" news "<search>" --country <XX> --language <xx>`.
-   If the examples are mostly off-topic, make it more specific and check again.
+   It shows 20 real headlines. Count how many are really about what the user means. Under 15 of 20: try specific
+   words joined with OR (names, products, the terms its news uses; "container shipping OR freight rates OR Maersk",
+   not "shipping industry"), check again and keep the one with more on-topic headlines. Quotes ("...") usually make
+   it worse: Google matches article text, so they cut good stories, not bad ones. Tell the user the score.
 4. Write the plan to `~/.receipts/setup_plan.json` (format at the top of `${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs`), then
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" save ~/.receipts/setup_plan.json --country <XX> --language <xx>`. It tests every price source live and refuses if one fails.
 5. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/headlines.mjs"` (in the background if you can). It downloads 28 days of past headlines per item for

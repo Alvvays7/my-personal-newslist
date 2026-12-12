@@ -105,12 +105,17 @@ async function find(q) {
   console.log('Pick the one the user means. If unsure (e.g. two companies), ask them. A plain topic ("AI chips") needs no price: kind "topic".');
 }
 
+export const NEWS_SAMPLE = 20;
+// n items evenly spread over a list, first and last included (pure)
+export const spread = (a, n) => a.length <= n ? a : Array.from({ length: n }, (_, k) => a[Math.round(k * (a.length - 1) / (n - 1))]);
 async function news(q) {
   const items = await fetchWindow(q, 24);
   console.log(`"${q}": ${items.length}${items.length >= 100 ? "+ (Google's cap: a busy search; fine, the morning news reads a 100-story sample)" : ""} stories in the last 24 hours`);
-  for (const it of items.slice(0, 5)) console.log(`  - ${it.title} (${it.outlet})`);
+  // spread across the whole list (Google puts the best matches first; the morning news reads all of them)
+  spread(items, NEWS_SAMPLE).forEach((it, n) => console.log(`  ${n + 1}. ${it.title} (${it.outlet})`));
   if (!items.length) console.log("  None: try a broader search.");
-  console.log("If most examples are not about the item, use a more specific search (e.g. \"Apple iPhone OR AAPL\").");
+  else console.log(`Count how many of these ${Math.min(NEWS_SAMPLE, items.length)} are really about the item. Under 3 in 4: try specific words joined with OR
+(e.g. "container shipping OR freight rates OR Maersk" instead of "shipping industry"), check again, keep the better one.`);
 }
 
 async function save(file, country, language) {

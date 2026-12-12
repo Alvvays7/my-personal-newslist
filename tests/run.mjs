@@ -404,5 +404,13 @@ console.log("\n20. The topic flag catches up a few days each morning");
   t("days written by another download meanwhile are kept", () => ok(out.disk.includes("2026-11-20"), out.disk.join(",")));
 }
 
+console.log("\n21. The setup search check shows headlines from the whole list");
+{
+  const { spread } = await import("../scripts/setup_watchlist.mjs");
+  const a = Array.from({ length: 100 }, (_, i) => i);
+  t("20 of 100: first and last included, evenly spread", () => { const x = spread(a, 20); eq(x.length, 20); eq(x[0], 0); eq(x[19], 99); ok(new Set(x).size === 20, "repeats"); });
+  t("fewer than 20: all of them", () => eq(spread([1, 2, 3], 20), [1, 2, 3]));
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

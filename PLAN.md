@@ -181,3 +181,9 @@ flags never appear if the first headline download never runs (no slow catch-up);
 - Flag catch-up (2026-12-12): the morning run downloads the 3 newest missing past days per item (~18 s per item),
   saving without losing days a background download wrote. Real run, fresh home, "bitcoin": 3, 6, 9 days after 3
   mornings; flag on (OK) after morning 3. Until 14 days it uses the plain rule (no per-item bar), so a bit louder.
+- Loose searches (2026-12-12): a code word filter would cut good stories (Premier League: 37% of on-topic headlines
+  lack the words) and quotes cut volume, not noise ("EU AI Act" 55 -> 6, still off-topic). Google ranks best first,
+  the off-topic part is the tail. Fix: the setup check shows 20 headlines spread over the whole list; Claude scores
+  them and, under 15/20, tries specific words joined with OR and keeps the better one. Real: café culture 6/20 ->
+  20/20 ("coffee shop OR specialty coffee OR cafe opening", 50 stories); shipping industry 18/20 kept as is.
+  Not fixed: Hindi OR searches got worse in one test; searches already saved are not rechecked.
