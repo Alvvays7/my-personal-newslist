@@ -38,7 +38,8 @@ Which part to use:
 4. Write the plan to `~/.receipts/setup_plan.json` (format at the top of `${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs`), then
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" save ~/.receipts/setup_plan.json --country <XX> --language <xx>`. It tests every price source live and refuses if one fails.
 5. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/headlines.mjs"` (in the background if you can). It downloads 28 days of past headlines per item for
-   the topic flag: about 4 minutes per item, first time only. Tell the user; the morning news works meanwhile.
+   the topic flag: about 4 minutes per item, first time only. Tell the user; the morning news works meanwhile. If it
+   never runs, each morning downloads 3 missing days per item, so the flag starts by itself after about 3 mornings.
 6. Show the saved list, one short line per item. Run **2. Morning news** once so they see it, then offer **3. Every morning**.
 
 ## 2. Morning news

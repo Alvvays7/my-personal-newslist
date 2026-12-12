@@ -30,26 +30,33 @@ async function fetchDay(query, day) {
   }
 }
 
-// download any missing baseline days (slow pace: about 8 s per day; first time ~4 min per search)
-// quick: (the morning run) only fetch a few missing recent days; a long first download is left to `node scripts/headlines.mjs`
-export async function fillHistory(query, { nowMs = Date.now(), log = console.error, quick = false } = {}) {
+// save without losing days another run wrote meanwhile (a background download and the morning run can overlap)
+function saveMerged(f, h, oldest) {
+  let disk = {};
+  try { disk = JSON.parse(fs.readFileSync(f, "utf8")).days || {}; } catch {}
+  h.days = { ...disk, ...h.days };
+  if (oldest) for (const d of Object.keys(h.days)) if (d < oldest) delete h.days[d];
+  fs.writeFileSync(f, JSON.stringify(h));
+}
+
+export const QUICK_DAYS = 3;
+// download missing baseline days (slow pace: about 8 s per day; all at once ~4 min per search)
+// quick (the morning run): only the newest QUICK_DAYS missing days, so the flag catches up over a few mornings
+// even if the full download (`node scripts/headlines.mjs`) never runs
+export async function fillHistory(query, { nowMs = Date.now(), log = console.error, quick = false, pause = 8000 } = {}) {
   fs.mkdirSync(STATE, { recursive: true });
   const f = historyFile(query);
   const h = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : { query, source: "Google News RSS search, one day at a time (max 100 per day)", days: {} };
-  const missing = wantedDays(nowMs).filter(d => !h.days[d]);
-  if (quick && missing.length > 3) {
-    log(`"${query}": past headlines not downloaded yet (topic flag still learning). Run: node "${new URL(import.meta.url).pathname}"`);
-    return h; // no write: a download running in the background owns the file
-  }
-  if (missing.length > 3) log(`"${query}": downloading ${missing.length} days of past headlines (about ${Math.ceil(missing.length * 8 / 60)} min, first time only)`);
-  for (const d of missing) {
-    try { h.days[d] = await fetchDay(query, d); fs.writeFileSync(f, JSON.stringify(h)); }
+  const missing = wantedDays(nowMs).filter(d => !h.days[d]).reverse(); // newest first
+  const todo = quick ? missing.slice(0, QUICK_DAYS) : missing;
+  if (quick && missing.length > todo.length) log(`"${query}": topic flag still learning (${missing.length} past days missing, ${todo.length} downloaded now)`);
+  if (!quick && missing.length > 3) log(`"${query}": downloading ${missing.length} days of past headlines (about ${Math.ceil(missing.length * pause / 60000)} min, first time only)`);
+  for (const [k, d] of todo.entries()) {
+    try { h.days[d] = await fetchDay(query, d); saveMerged(f, h); }
     catch (e) { log(`"${query}" ${d}: ${e.message} (left as a gap)`); }
-    await sleep(8000);
+    if (k < todo.length - 1) await sleep(pause);
   }
-  const oldest = addDays(new Date(nowMs).toISOString().slice(0, 10), -KEEP_DAYS);
-  for (const d of Object.keys(h.days)) if (d < oldest) delete h.days[d];
-  fs.writeFileSync(f, JSON.stringify(h));
+  saveMerged(f, h, addDays(new Date(nowMs).toISOString().slice(0, 10), -KEEP_DAYS));
   return h;
 }
 

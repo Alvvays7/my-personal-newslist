@@ -178,3 +178,6 @@ flags never appear if the first headline download never runs (no slow catch-up);
 - Name check (2026-12-12): names in a line (capitalized words, acronyms; not the first word, months, CEO) must be in
   its headlines, allowing Japan/Japanese, Europe/European, Man/Manchester. Measured on all ~25 real lines written
   today (4 users, English + Hindi): only the real slip ("Real Madrid") is refused.
+- Flag catch-up (2026-12-12): the morning run downloads the 3 newest missing past days per item (~18 s per item),
+  saving without losing days a background download wrote. Real run, fresh home, "bitcoin": 3, 6, 9 days after 3
+  mornings; flag on (OK) after morning 3. Until 14 days it uses the plain rule (no per-item bar), so a bit louder.

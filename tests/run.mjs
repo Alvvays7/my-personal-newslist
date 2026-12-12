@@ -382,5 +382,27 @@ console.log("\n19. Names in a line must be in its headlines");
   t("other scripts: acronyms are checked, the rest is not case-based", () => { eq(run("दिल्ली में AQI 438 से गिरकर 214 पर आया।", ["pl-5"]), []); ok(run("दिल्ली में PM2 AQI 438 से गिरकर 214 पर आया।", ["pl-5"]).length > 0, "PM2 not caught"); });
 }
 
+console.log("\n20. The topic flag catches up a few days each morning");
+{
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-catchup-"));
+  // fake Google News: one headline per day; a "background download" writes an old day while the morning run works
+  const script = `
+    import fs from "node:fs";
+    const H = await import(${JSON.stringify(path.join(ROOT, "scripts/headlines.mjs"))});
+    let calls = 0;
+    globalThis.fetch = async url => { calls++;
+      if (calls === 2) { const f = H.historyFile("x"); const d = JSON.parse(fs.readFileSync(f, "utf8")); d.days["2026-11-20"] = [{ t: "bg", o: "o" }]; fs.writeFileSync(f, JSON.stringify(d)); }
+      return { ok: true, status: 200, text: async () => "<rss><channel><item><title>x news - Outlet</title><source>Outlet</source><pubDate>Thu, 10 Dec 2026 10:00:00 GMT</pubDate><link>https://e.x/1</link></item></channel></rss>" }; };
+    const now = Date.parse("2026-12-12T07:00:00Z"), log = () => {};
+    const a = await H.fillHistory("x", { nowMs: now, quick: true, pause: 0, log });
+    const b = await H.fillHistory("x", { nowMs: now, quick: true, pause: 0, log });
+    const disk = JSON.parse(fs.readFileSync(H.historyFile("x"), "utf8"));
+    console.log(JSON.stringify({ calls, first: Object.keys(a.days).sort(), disk: Object.keys(disk.days).sort() }));`;
+  const out = JSON.parse(execFileSync("node", ["--input-type=module", "-e", script], { env: { ...process.env, RECEIPTS_HOME: home }, encoding: "utf8" }).trim());
+  t("a morning downloads only the 3 newest missing days", () => eq(out.first.filter(d => d !== "2026-11-20"), ["2026-12-08", "2026-12-09", "2026-12-10"]));
+  t("the next morning continues further back", () => ok(out.disk.includes("2026-12-05") && out.calls === 6, JSON.stringify(out)));
+  t("days written by another download meanwhile are kept", () => ok(out.disk.includes("2026-11-20"), out.disk.join(",")));
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
