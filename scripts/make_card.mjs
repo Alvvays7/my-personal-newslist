@@ -20,8 +20,9 @@ import * as src from "./sources.mjs";
 import { renderCard } from "./render_card.mjs";
 import { VERDICTS, resolvePoint, computeFact, fill } from "./card_core.mjs";
 import { verifyCard } from "./verify.mjs";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // ---------- build ----------
 if (process.argv[1] && process.argv[1].endsWith("make_card.mjs")) {

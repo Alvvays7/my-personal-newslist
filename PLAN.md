@@ -187,3 +187,8 @@ flags never appear if the first headline download never runs (no slow catch-up);
   them and, under 15/20, tries specific words joined with OR and keeps the better one. Real: café culture 6/20 ->
   20/20 ("coffee shop OR specialty coffee OR cafe opening", 50 stories); shipping industry 18/20 kept as is.
   Not fixed: Hindi OR searches got worse in one test; searches already saved are not rechecked.
+- Windows (2026-12-12): (1) every script found its folder with URL.pathname, which breaks on Windows ("/C:/...")
+  and on any folder with a space ("My%20Folder", proven); now fileURLToPath, all tests pass from "My Folder".
+  (2) computer pop-up on Windows: a toast via built-in Windows PowerShell 5.1, text passed by environment variables
+  as XML text nodes (a headline can't run as code). NOT TESTED ON WINDOWS (no Windows machine here): needs one real
+  run before calling it done. Mac pop-up re-checked through the new code.

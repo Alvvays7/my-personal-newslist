@@ -17,8 +17,9 @@ import { status, normalizeArticles } from "./live_count.mjs";
 import { historyBlock } from "./history.mjs";
 import { slug } from "./news_counts.mjs";
 import { HOME } from "./watchlist.mjs";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const r2 = x => +x.toFixed(2);
 const RUN_DATA_HOSTS = ["coingecko.com", "finance.yahoo.com", "fred.stlouisfed.org"];
 const MONTHS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec";

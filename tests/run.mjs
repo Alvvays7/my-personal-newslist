@@ -10,8 +10,9 @@ import { coveredShare, status, articleKey, normalizeArticles } from "../scripts/
 import { historyBlock, onOrBefore, onOrAfter } from "../scripts/history.mjs";
 import { verifyRun, verifyCard, isSameOutlet } from "../scripts/verify.mjs";
 import { parse } from "../scripts/sources.mjs";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FX = path.join(ROOT, "tests/fixtures");
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log("  ok   " + name); } catch (e) { fail++; console.log("  FAIL " + name + "\n       " + e.message); } };
@@ -410,6 +411,16 @@ console.log("\n21. The setup search check shows headlines from the whole list");
   const a = Array.from({ length: 100 }, (_, i) => i);
   t("20 of 100: first and last included, evenly spread", () => { const x = spread(a, 20); eq(x.length, 20); eq(x[0], 0); eq(x[19], 99); ok(new Set(x).size === 20, "repeats"); });
   t("fewer than 20: all of them", () => eq(spread([1, 2, 3], 20), [1, 2, 3]));
+}
+
+console.log("\n22. Computer pop-up on Mac, Linux and Windows");
+{
+  const { computerCommand, WINDOWS_TOAST } = await import("../scripts/notify.mjs");
+  const evil = `Ships "sink" $(rm -rf ~); <b>&amp;</b> ' \` 量子`;
+  t("Mac and Linux commands", () => { eq(computerCommand("darwin", "T", "x").cmd, "osascript"); eq(computerCommand("linux", "T", "x").args, ["T", "x"]); });
+  t("Windows: built-in PowerShell, script decodes exactly", () => { const c = computerCommand("win32", "T", "x"); eq(c.cmd, "powershell.exe"); eq(Buffer.from(c.args.at(-1), "base64").toString("utf16le"), WINDOWS_TOAST); });
+  t("Windows: the headline goes only in the environment, never in the script", () => { const c = computerCommand("win32", "Receipts", evil); eq(c.env.RECEIPTS_TEXT, evil); ok(!c.args.join(" ").includes("rm -rf") && !WINDOWS_TOAST.includes("rm -rf"), "text leaked into the command"); ok(WINDOWS_TOAST.includes("CreateTextNode($env:RECEIPTS_TEXT)"), "not a text node"); });
+  t("other systems: no pop-up", () => eq(computerCommand("freebsd", "T", "x"), null));
 }
 
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);

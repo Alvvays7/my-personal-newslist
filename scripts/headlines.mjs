@@ -6,8 +6,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { slug, parseItems } from "./news_counts.mjs";
 import { HOME, newsEdition } from "./watchlist.mjs";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const STATE = path.join(HOME, "data/state");
 export const HISTORY_DAYS = 28, KEEP_DAYS = 40;
 const sleep = ms => new Promise(r => setTimeout(r, ms));

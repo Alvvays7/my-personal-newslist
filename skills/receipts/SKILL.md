@@ -68,7 +68,8 @@ Which part to use:
 ## 3. Every morning
 The person decides everything; never pick for them.
 1. Ask (AskUserQuestion if available):
-   - **Where:** `computer` (pop-up on this computer, nothing leaves it), `phone-ntfy` (free "ntfy" phone app, no account;
+   - **Where:** `computer` (pop-up on this computer, nothing leaves it; Mac, Windows, Linux; on Windows it shows as
+     "Windows PowerShell"), `phone-ntfy` (free "ntfy" phone app, no account;
      the short text passes through ntfy's public server), `phone-claude` (Claude phone app; needs Remote Control on in the
      Claude desktop app), or `none` (just ready in Claude Code).
    - **When:** a time like 07:00, their local time.

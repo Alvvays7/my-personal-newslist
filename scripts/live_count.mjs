@@ -14,8 +14,9 @@ import path from "node:path";
 import { slug, parseItems } from "./news_counts.mjs";
 import { RULE, baselineAt, judge } from "./spike.mjs";
 import { loadWatchlist, HOME, newsEdition } from "./watchlist.mjs";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const STATE = path.join(HOME, "data/state");
 const CAP = 100, MIN = 60e3, DAY = 864e5, FULL = 0.9;
 // one key per article, whatever the title format ("Title - Outlet" or "Title") and whatever characters

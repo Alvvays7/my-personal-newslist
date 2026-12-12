@@ -9,8 +9,9 @@ import { runLive, fetchWindow } from "./live_count.mjs";
 import { slug } from "./news_counts.mjs";
 import { historyBlock, onOrBefore } from "./history.mjs";
 import { loadWatchlist, HOME } from "./watchlist.mjs";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KEEP_RUNS = 10;
 const nHead = +(process.argv[process.argv.indexOf("--headlines") + 1] || 3) || 3;
 const iso = src.iso, now = Date.now(), today = iso(now).slice(0, 10);

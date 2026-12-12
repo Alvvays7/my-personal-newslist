@@ -9,8 +9,9 @@ import fs from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { HOME, newsEdition } from "./watchlist.mjs";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CAP = 100;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // file-name form of a search. Plain words keep a readable name ("oil price" -> "oil-price"); anything else

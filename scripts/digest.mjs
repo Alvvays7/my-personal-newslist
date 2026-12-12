@@ -16,8 +16,9 @@ import { topicsOfDay } from "./topics.mjs";
 import { baselineDays } from "./headlines.mjs";
 import { slug } from "./news_counts.mjs";
 import { loadWatchlist, HOME } from "./watchlist.mjs";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const MAX_LINES = 5, MAX_WORDS = 16, TOL = 0.02;
 const ADVICE = /\b(you should|we recommend|buy now|sell now|time to (buy|sell)|good time to|consider (buying|selling))\b/i;
 const readJson = f => JSON.parse(fs.readFileSync(f, "utf8"));
@@ -224,7 +225,7 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
         await new Promise(r => setTimeout(r, 8000));
       }
     }
-    if (!fs.existsSync(feedFile)) { console.error("No saved stories yet. Run this again with --fetch: node \"" + new URL(import.meta.url).pathname + "\" prep --fetch"); process.exit(1); }
+    if (!fs.existsSync(feedFile)) { console.error("No saved stories yet. Run this again with --fetch: node \"" + fileURLToPath(import.meta.url) + "\" prep --fetch"); process.exit(1); }
     const prep = prepStories(readJson(feedFile), loadWatchlist(), now, hours);
     const dir = path.join(HOME, "data/digest", localDate(now));
     fs.mkdirSync(dir, { recursive: true });

@@ -4,8 +4,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const HOME = path.resolve(process.env.RECEIPTS_HOME || path.join(os.homedir(), ".receipts"));
 export const WATCHLIST = path.join(HOME, "watchlist.json");
 export function loadWatchlist(file = WATCHLIST) {

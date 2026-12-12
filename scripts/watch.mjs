@@ -9,8 +9,9 @@ import path from "node:path";
 import { runLive } from "./live_count.mjs";
 import { buildFeed } from "./feed.mjs";
 import { loadWatchlist, HOME } from "./watchlist.mjs";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const AF = path.join(HOME, "data/state/alerted.json");
 const wl = loadWatchlist();
 const res = await runLive(wl);

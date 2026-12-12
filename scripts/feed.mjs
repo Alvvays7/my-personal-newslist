@@ -9,8 +9,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { articleKey } from "./live_count.mjs";
 import { loadWatchlist, HOME } from "./watchlist.mjs";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = f => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
 
 // pure: merge saved stories + checked stories into one sorted list
