@@ -10,6 +10,10 @@ import { HOME } from "./watchlist.mjs";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const [method, time] = process.argv.slice(2);
 if (!METHODS.includes(method)) { console.error(`usage: node scripts/setup_delivery.mjs <${METHODS.join("|")}> [HH:MM]`); process.exit(1); }
+if (method === "computer" && !["darwin", "linux"].includes(process.platform)) {
+  console.error("REFUSED: computer pop-ups work on Mac and Linux only for now. On this system choose phone-ntfy, phone-claude or none.");
+  process.exit(1);
+}
 const f = path.join(HOME, "delivery.json");
 const old = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
 const d = method === "none" ? { notify: "none" } : { time: time || old.time, notify: method };

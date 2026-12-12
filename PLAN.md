@@ -157,3 +157,17 @@ Then: one full real test (scheduled run -> notification). Later: consequences, s
 - Any market (2026-12-12): tested real Reliance (RELIANCE.NS, INR), Nifty 50 (^NSEI), Alibaba HK (9988.HK, HKD),
   Shanghai Composite (000001.SS, CNY), topics "Ukraine war", "Iran war". Fixed: indexes show "points", not money.
   Added news country (watchlist news_country, setup --country IN; default US); India edition shows more Indian outlets.
+
+## User run-through, non-finance topics (2026-12-12)
+Tested as a new user: Supreme Court, EU AI Act, Premier League, bird flu, James Webb telescope, Taylor Swift,
+shipping industry, café culture. Morning run for 8 topics: 65 s. Lines passed the checker (dates, 3,000, 10-20%).
+Fixed now: non-English names had empty file names (all shared one history file); ids dropped accents/other scripts;
+Hindi words broken in the topic flag; Windows offered computer pop-ups that can't work. 4 new tests (113).
+Open (waiting for owner): news language choice (Hindi 1 story, Chinese 0; Chinese edition code unverified);
+topic flag noisy on broad topics (Supreme Court 17/21 days, filler words like "against", "whether");
+checker only checks numbers (a name not in the headline slipped in); loose searches pull off-topic stories;
+flags never appear if the first headline download never runs (no slow catch-up); first download ~4 min/item
+(15 items ~1 hour); Windows has no computer pop-up.
+- Quieter flag (2026-12-12): a flag must also beat 80% of the item's own past days (each judged the same way), plus
+  more filler words ignored. Replay on real history: Supreme Court 13 -> 5 of 14 days, Premier League 8 -> 2,
+  oil 14 -> 8 of 44, bitcoin 16 -> 12 (quantum still flagged Dec 2). Under 7 judged past days: plain rule.

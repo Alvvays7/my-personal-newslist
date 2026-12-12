@@ -6,13 +6,22 @@
 // What it does NOT measure: all articles in the world. Google returns at most 100 per search,
 // so a day whose search hit 100 is marked "capped" (true count is at least that).
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { HOME, newsEdition } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const CAP = 100;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-export const slug = q => q.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// file-name form of a search. Plain words keep a readable name ("oil price" -> "oil-price"); anything else
+// (accents, other scripts, symbols like C++ or AT&T) keeps its letters plus a fingerprint of the exact search,
+// so two different searches never share files.
+export const slug = q => {
+  const plain = q.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  if (plain && /^[a-z0-9 -]+$/i.test(q.trim())) return plain;
+  const letters = q.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 40);
+  return `${letters || "q"}-${createHash("sha1").update(q.normalize("NFC")).digest("hex").slice(0, 8)}`;
+};
 const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
 

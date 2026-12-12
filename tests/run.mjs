@@ -277,6 +277,11 @@ console.log("\n15. Topic flag (a topic suddenly fills an item's headlines)");
   t("a topic in 24% of headlines (usually 0%) is flagged, phrase kept", () => { const r = topicsOfDay(loud, quiet, "bitcoin"); eq(r.topics[0].term, "quantum computing"); eq(r.topics[0].headlines, 24); });
   t("needs 5 different outlets", () => { const one = day(0, Array.from({ length: 24 }, (_, j) => ({ t: `Bitcoin quantum threat ${j}`, o: outlets[j % 4] }))); eq(topicsOfDay(one, quiet, "bitcoin").topics, []); });
   t("already common topics are not flagged", () => eq(topicsOfDay(loud, quiet.map((d, k) => k % 2 ? loud : d), "bitcoin").topics, []));
+  // a broad item: every past day has its own big story (20% of headlines), each a different one
+  const busy = Array.from({ length: 28 }, (_, k) => day(k, Array.from({ length: 20 }, (_, j) => ({ t: `Bitcoin story${k}topic headline ${j}`, o: outlets[j % outlets.length] }))));
+  const story = (n, word) => day(0, Array.from({ length: n }, (_, j) => ({ t: `Bitcoin ${word} news ${j}`, o: outlets[j % outlets.length] })));
+  t("broad item: a story the usual size is not flagged", () => eq(topicsOfDay(story(18, "lawsuit"), busy, "bitcoin").topics, []));
+  t("broad item: a story bigger than its usual days is flagged", () => eq(topicsOfDay(story(40, "lawsuit"), busy, "bitcoin").topics[0].term, "lawsuit"));
   t("under 7 past days: LEARNING, no flag", () => eq(topicsOfDay(loud, quiet.slice(0, 6), "bitcoin").status, "LEARNING"));
   t("baseline days stop 2 days back (never overlap today)", () => { const w = wantedDays(Date.parse("2026-12-12T07:00:00Z")); eq(w.at(-1), "2026-12-10"); eq(w.length, 28); });
   const now = Date.parse("2026-12-12T07:00:00Z"), hist = { days: Object.fromEntries(wantedDays(now).map((d, k) => [d, quiet[k]])) };
@@ -335,6 +340,20 @@ console.log("\n17. Any market, any country");
   t("news country from the watchlist (India)", () => { fs.writeFileSync(wf, JSON.stringify({ news_country: "IN" })); eq(newsEdition(wf), "hl=en-IN&gl=IN&ceid=IN:en"); });
   t("a bad country code falls back to US", () => { fs.writeFileSync(wf, JSON.stringify({ news_country: "india" })); eq(newsEdition(wf), "hl=en-US&gl=US&ceid=US:en"); });
   t("changing what you follow keeps your news country", () => eq(buildWatchlist([{ name: "X", kind: "topic", news: "x" }], { news_country: "GB" }).news_country, "GB"));
+}
+
+console.log("\n18. Any language, any name");
+{
+  const { slug } = await import("../scripts/news_counts.mjs");
+  const { itemId } = await import("../scripts/setup_watchlist.mjs");
+  const { headlineTerms } = await import("../scripts/topics.mjs");
+  t("plain searches keep their old readable file names", () => { eq(slug("oil price"), "oil-price"); eq(slug("bitcoin"), "bitcoin"); });
+  t("non-English searches get their own files (never empty, never shared)", () => {
+    const names = ["北京 空气", "मुंबई बारिश", "Россия", "café culture", "C++", "C", "C#"].map(slug);
+    ok(names.every(n => n.length > 0), names.join(",")); eq(new Set(names).size, names.length);
+  });
+  t("item ids keep any language's letters", () => { eq(itemId("Café culture", new Set()), "café-culture"); eq(itemId("मुंबई बारिश", new Set()), "मुंबई-बारिश"); });
+  t("Hindi words stay whole for the topic flag", () => ok(headlineTerms("मुंबई में भारी बारिश से जलभराव", "आज तक", "मुंबई").has("जलभराव"), "जलभराव missing"));
 }
 
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);

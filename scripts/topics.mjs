@@ -4,7 +4,9 @@
 // A topic (a word or a two-word phrase) is flagged when, in today's sample:
 //   in >= MIN_HEADLINES headlines, from >= MIN_OUTLETS different outlets, in >= MIN_SHARE of the headlines,
 //   and its share is >= FACTOR x its share over the previous days (up to BASE_DAYS, at least MIN_BASE_DAYS).
-export const TOPIC_RULE = { MIN_HEADLINES: 10, MIN_OUTLETS: 5, MIN_SHARE: 0.10, FACTOR: 3, BASE_DAYS: 28, MIN_BASE_DAYS: 7 };
+export const TOPIC_RULE = { MIN_HEADLINES: 10, MIN_OUTLETS: 5, MIN_SHARE: 0.10, FACTOR: 3, BASE_DAYS: 28, MIN_BASE_DAYS: 7, TOP: 0.8, MIN_PAST: 7 };
+// Unusual FOR THIS ITEM: a broad topic (Supreme Court, Premier League) has a big story most days, so a flag must also
+// beat TOP (80%) of this item's own past days (each judged the same way). Tested on 4 real histories, 2026-12-12.
 
 const STOP = new Set(`a an the and or but if then than so of to in on at by for from with without into onto over under about after before
 amid as is are was were be been being has have had do does did not no yes this that these those it its it's he she they them his her their
@@ -18,9 +20,11 @@ inc corp co ltd plc etf etfs usd us u.s it's don't can't won't year's week's tod
 below above since worst record rally rallies rebound rebounds recovery slump tumble tumbles soar soars climbs climb dips dip
 average data trading traders investors holders level levels support resistance forecast prediction outlook analysis chart technical
 january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec
-monday tuesday wednesday thursday friday saturday sunday morning tonight weekend`.split(/\s+/));
+monday tuesday wednesday thursday friday saturday sunday morning tonight weekend
+whether against third title full among during within across ahead behind around near toward towards despite plus`.split(/\s+/));
 
-const words = s => s.toLowerCase().replace(/[’']/g, "").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+// \p{M} keeps vowel signs and accents attached (Hindi, Arabic, Thai...), so words stay whole
+const words = s => s.normalize("NFC").toLowerCase().replace(/[’']/g, "").split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
 
 // the terms of one headline (each counted once per headline)
 export function headlineTerms(title, outlet, query) {
@@ -42,7 +46,21 @@ function tally(headlines, query) {
   return { count, outlets, n: headlines.length };
 }
 
+const strength = r => r.topics.length ? Math.max(...r.topics.map(t => t.share)) : 0;
+
 export function topicsOfDay(today, previousDays, query, rule = TOPIC_RULE) {
+  const r = rawTopics(today, previousDays, query, rule);
+  if (r.status !== "OK" || !r.topics.length) return { ...r, bar: null };
+  const base = previousDays.slice(-rule.BASE_DAYS);
+  const past = [];
+  for (let j = rule.MIN_BASE_DAYS; j < base.length; j++) past.push(strength(rawTopics(base[j], base.slice(0, j), query, rule)));
+  if (past.length < rule.MIN_PAST) return { ...r, bar: null }; // too little history to know this item's normal: plain rule
+  past.sort((a, b) => a - b);
+  const bar = past[Math.floor(past.length * rule.TOP)];
+  return { ...r, bar, topics: r.topics.filter(t => t.share > bar) };
+}
+
+function rawTopics(today, previousDays, query, rule) {
   const base = previousDays.slice(-rule.BASE_DAYS);
   if (base.length < rule.MIN_BASE_DAYS || !today.length) return { status: "LEARNING", topics: [] };
   const T = tally(today, query);

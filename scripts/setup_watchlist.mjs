@@ -35,7 +35,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const UA = { "user-agent": "Mozilla/5.0 (receipts news tracker)" };
 
 export const itemId = (name, taken) => {
-  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 20) || "item";
+  // any language: keep letters and marks (café, 北京, मुंबई), drop the rest
+  const base = [...name.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "")].slice(0, 24).join("").replace(/-$/, "") || "item";
   let id = base, n = 2; while (taken.has(id)) id = `${base}-${n++}`;
   taken.add(id); return id;
 };
