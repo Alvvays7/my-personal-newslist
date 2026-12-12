@@ -23,7 +23,7 @@ export function notifyText(md) {
   const firsts = [], flagged = new Set();
   let item = null, done = false;
   for (const line of md.split("\n")) {
-    const h = line.match(/^\*\*(.+)\*\*$/);
+    const h = line.match(/^\*\*(.+?)\*\*(?: · .*)?$/);
     if (h) { item = h[1]; done = false; continue; }
     if (item && line.startsWith("⚡ New today:")) { flagged.add(item); continue; }
     const l = line.match(/^- (.+?)(?: \[read\]\(.*)?$/);

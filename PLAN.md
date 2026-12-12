@@ -231,3 +231,8 @@ flags never appear if the first headline download never runs (no slow catch-up);
 - Renamed (2026-12-12, owner's pick): the news tracker is now "my-personal-newslist" (repo, plugin, marketplace,
   skill, README, page titles). Personal folder ~/.my-personal-newslist, env NEWSLIST_HOME / NEWSLIST_NEWS_COUNTRY /
   NEWSLIST_NEWS_LANGUAGE. "Receipts" stays the name of the claim-check mode (cards, RECEIPTS_RULES.md).
+- Simple news by default (2026-12-13, owner's notes on the real Dec 13 run): at most 3 plain lines per item, no figures
+  except the price, no restated events/background/ceremony, no market plumbing, no "X says" for a company's own product,
+  price alone beside the name (sources and dates once at the end), nothing technical after the news. Detailed mode
+  (likes.mjs detail detailed): up to 5 lines, figures, full price line; asked at setup. City price pages filtered
+  (61/98 silver stories). Fresh-agent rerun of Dec 13 passed the build first time with 11 lines.

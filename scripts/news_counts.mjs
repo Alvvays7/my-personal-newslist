@@ -29,13 +29,16 @@ const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
 // Pages that are never news (price widgets, converters, betting markets) but fill up to half of a coin's
 // 100-story sample. Excluded in the search itself (more room for real news) and dropped again here as a backstop.
 // An exclusion is skipped when the user's own search uses its words (someone following prediction markets).
-export const NOT_NEWS = ["live exchange rate", "prediction market", "live charts", "quote & history"];
+export const NOT_NEWS = ["live exchange rate", "prediction market", "live charts", "quote & history", "rate today in"];
 export function searchQuery(q) {
   const low = q.toLowerCase();
   return [q, ...NOT_NEWS.filter(p => !p.split(" ").some(w => w.length > 2 && low.includes(w))).map(p => `-"${p}"`)].join(" ");
 }
-const NOT_NEWS_TITLE = /live exchange rate|price, live charts|stock price, news, quote (?:&|and) history|price range on .+ prediction market|prediction & odds|\| prediction markets?$|to usd converter/i;
-export const isNotNews = title => NOT_NEWS_TITLE.test(title);
+const NOT_NEWS_TITLE = /live exchange rate|price, live charts|stock price, news, quote (?:&|and) history|price range on .+ prediction market|prediction & odds|\| prediction markets?$|to usd converter|stock quote,? price and forecast/i;
+// daily city price pages: "Silver Rate Today in Delhi (12 Dec 2026)", "Gold rate today in Hyderabad, December 12: ...",
+// "Bengaluru Bullion Rates Dec 12" (a date right after the city; "Inflation rate today in the US..." is kept)
+const CITY_RATES = /\b(?:[Rr]ates?|[Pp]rices?) [Tt]oday [Ii]n [^,(:]{2,30}[,(:] *(?:\d{1,2} [A-Z][a-z]{2,8} \d{4}|[A-Z][a-z]{2,8} \d{1,2}\b)|^[A-Z][a-z]+ Bullion Rates [A-Z][a-z]{2} \d/;
+export const isNotNews = title => NOT_NEWS_TITLE.test(title) || CITY_RATES.test(title);
 
 export function parseItems(xml) {
   const unx = s => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<")

@@ -441,7 +441,7 @@ console.log("\n23. Likes and dislikes");
   t("unknown item, wrong kind, empty or too long: refused", () => { ok(addNote(l, ids, "teslaa", "like", "x").error); ok(addNote(l, ids, "all", "love", "x").error); ok(addNote(l, ids, "all", "like", "  ").error); ok(addNote(l, ids, "all", "like", "x".repeat(201)).error); });
   t("the same note twice is kept once", () => eq(addNote(l, ids, "tesla", "like", "cybercab news").likes.notes.length, 2));
   t("printed at the top of the stories, in plain words", () => { const x = likesText(l, items); ok(x.startsWith("WHAT THE USER LIKES") && x.includes("- Tesla: likes Cybercab news") && x.includes("- Everything: doesn't want price predictions"), x); });
-  t("notes for an item no longer followed are left out; none at all prints nothing", () => { eq(likesText(l, [{ id: "k-pop", name: "K-pop" }]).includes("Tesla"), false); eq(likesText({ notes: [] }, items), ""); });
+  t("notes for an item no longer followed are left out; none at all prints nothing", () => { eq(likesText(l, [{ id: "k-pop", name: "K-pop" }]).includes("Tesla"), false); ok(likesText({ notes: [] }, items).includes("Detail: SIMPLE")); });
 }
 
 console.log("\n24. Pages that are never news");
@@ -514,7 +514,7 @@ console.log("\n28. Shorter news: top today, length setting, quiet items folded")
   const md = renderMd(prep, lines);
   t("top today comes first; quiet items are one line at the end", () => { ok(md.indexOf("## Top today") < md.indexOf("**Tesla**") && md.includes("1. K-pop: BTS topped the tour chart.")); ok(md.includes("_Nothing new worth your time: Climate lawsuits._") && !md.includes("**Climate lawsuits**")); });
   t("the notification (parked) still reads items, not the top list", () => eq(notifyText(md).long.split("\n")[0], "Tesla: Cybercab started rides in Miami."));
-  t("the length shows at the top of the stories", () => ok(likesText({ notes: [], max_lines: 2 }, []).includes("at most 2 lines per item")));
+  t("the length shows at the top of the stories", () => ok(likesText({ notes: [], max_lines: 2 }, []).includes("At most 2 lines per item")));
 }
 
 console.log("\n29. Tell me more: answers only from headlines, checked like the lines");
@@ -550,6 +550,45 @@ console.log("\n30. Price context: 1 week, 1 month, 1 year");
     const base = { source: "Yahoo Finance", value: 140, change_pct: 1, basis: "day", prev_date: "2026-12-10", as_of: "2026-12-11", currency: "USD" };
     ok(priceLine({ ...base, periods: [{ label: "1 week", pct: 3.04 }, { label: "1 month", pct: null }, { label: "1 year", pct: -40 }] }, Date.parse("2026-12-12")).includes("1 week up 3.0%, 1 month no data, 1 year down 40.0%"));
     eq(priceLine({ ...base, periods: [{ label: "1 week", pct: null }] }, Date.parse("2026-12-12")).includes("no data"), false);
+  });
+}
+
+console.log("\n31. Simple news by default, detailed on request");
+{
+  const { maxLinesFor, likesText } = await import("../scripts/likes.mjs");
+  const { shortPrice, priceSources } = await import("../scripts/prices.mjs");
+  const { renderMd, renderHtml, checkLines } = await import("../scripts/digest.mjs");
+  const { isNotNews } = await import("../scripts/news_counts.mjs");
+  const { notifyText } = await import("../scripts/notify.mjs");
+  t("simple allows 3 lines per item, detailed 5; a length setting can only lower it", () => {
+    eq(maxLinesFor({ notes: [] }), 3); eq(maxLinesFor({ notes: [], detail: "detailed" }), 5);
+    eq(maxLinesFor({ notes: [], max_lines: 2 }), 2); eq(maxLinesFor({ notes: [], max_lines: 4 }), 3); eq(maxLinesFor({ notes: [], detail: "detailed", max_lines: 4 }), 4);
+  });
+  t("the stories tell Claude which mode", () => { ok(likesText({ notes: [] }, []).includes("SIMPLE. At most 3")); ok(likesText({ notes: [], detail: "detailed" }, []).includes("DETAILED. Up to 5")); });
+  const silver = { source: "Yahoo Finance", value: 43.29, change_pct: -1.4, basis: "day", prev_date: "2026-12-10", as_of: "2026-12-11", currency: "USD", periods: [{ label: "1 week", pct: -5.2 }] };
+  const btc = { source: "CoinGecko", value: 47683, change_pct: 1.9, basis: "24h", as_of: "2026-12-13T06:00:00Z", currency: "USD" };
+  const now = Date.parse("2026-12-13T08:00:00Z");
+  t("simple price is the price alone; old prices still say how old; a failure says so", () => {
+    eq(shortPrice(silver, now), "$43.29"); eq(shortPrice(silver, Date.parse("2026-12-17T08:00:00Z")), "$43.29 (6 days old)"); eq(shortPrice({ error: "HTTP 500" }, now), "price unavailable today");
+  });
+  t("sources and dates are named once, at the end", () => eq(priceSources([silver, btc, null, { error: "x" }]), "Yahoo Finance, Dec 11 · CoinGecko, Dec 13"));
+  const st = (id, title) => ({ id, title, source: "Reuters", url: "https://example.com/" + id, published: "2026-12-13T05:00:00Z" });
+  const prep = { generated_at: "2026-12-13T08:00:00Z", hours: 24, items: [
+    { id: "silver", name: "Silver", stories: [st("silver-1", "Gold and silver prices tumble as crude oil falls 7%")], price: silver },
+    { id: "btc", name: "Bitcoin", stories: [st("btc-1", "Bitcoin rebounds toward $48K")], price: btc } ] };
+  const lines = { items: { silver: [{ text: "Gold and silver prices tumbled as crude oil fell 7%.", stories: ["silver-1"] }], btc: [{ text: "Bitcoin rebounded toward $48K.", stories: ["btc-1"] }] } };
+  const simple = renderMd(prep, lines), detailed = renderMd(prep, lines, { detailed: true });
+  t("simple: name and price on one line, no moves, sources once at the end", () => {
+    ok(simple.includes("**Silver** · $43.29\n")); ok(!simple.includes("down 1.4%")); ok(!simple.includes("1 week"));
+    ok(simple.trim().endsWith("_Prices: Yahoo Finance, Dec 11 · CoinGecko, Dec 13._"));
+  });
+  t("detailed: the full price line as before", () => { ok(detailed.includes("down 1.4% since Dec 10")); ok(!detailed.includes("_Prices:")); });
+  t("the page: short price in the heading, source and date under the item", () => { const h = renderHtml(prep, lines); ok(h.includes('Silver <span class="sp">$43.29</span>')); ok(h.includes("price: Yahoo Finance, Dec 11")); ok(renderHtml(prep, lines, { detailed: true }).includes("down 1.4%")); });
+  t("the (parked) notification still reads items when a price sits beside the name", () => eq(notifyText(simple).long.split("\n")[0], "Silver: Gold and silver prices tumbled as crude oil fell 7%."));
+  t("a 4th line is refused in simple mode", () => ok(checkLines(prep, { items: { ...lines.items, btc: Array(4).fill(lines.items.btc[0]) } }, 3).some(p => p.includes("max 3"))));
+  t("city price pages are not news (real titles from the 2026-12-13 run); real stories are kept", () => {
+    for (const x of ["Silver Rate Today in Delhi (12 Dec 2026)", "Silver Rate Today in Patiala, 12 Dec 2026 - Live Silver Prices Per 10gm & kg", "Gold rate today in Hyderabad, December 12: Check latest 22K, 24K gold and silver prices", "Bengaluru Bullion Rates Dec 12: Gold & Silver Prices", "symbol__ Stock Quote Price and Forecast"]) ok(isNotNews(x), x);
+    for (const x of ["Inflation rate today in the US hits a record", "Crude Oil Price Today: Brent Falls to $89", "Gold and silver prices in India, 12 December: Domestic rates fall amid selling pressure", "Crude oil tanks 7% over the week; gold, silver prices tumble; key factors to know"]) ok(!isNotNews(x), x);
   });
 }
 

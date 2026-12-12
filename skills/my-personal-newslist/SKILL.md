@@ -51,7 +51,9 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    the topic flag: about 4 minutes per item, first time only. Tell the user; the morning news works meanwhile. If it
    never runs, each morning downloads 3 missing days per item, so the flag starts by itself after about 3 mornings.
 6. Show the saved list, one short line per item.
-7. Save anything they said about what they like or don't (part 3, step 1).
+7. Save anything they said about what they like or don't (part 3, step 1). Ask once, plainly: "Simple news (the main
+   things, no numbers) or detailed (more lines, figures, who said what)?" Simple is the default; for detailed run
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" detail detailed`.
 8. Run **2. Morning news** once so they see it. Tell them: any time, just ask "what's my news?" here, and tell me
    what you like or don't ("this is nice", "less of that"); I'll remember it.
 
@@ -61,7 +63,7 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    It shows what's new since they last asked. Away over a day? It catches up by itself (up to 7 days; about 8 seconds
    per missed day per item; say so first). "Catch me up on the week" / "last 3 days": `prep 168 --fetch` / `prep 72 --fetch`
    (hours). Over 24 hours each item lists at most 150 stories, spread evenly over the days: pick the biggest events. It prints a folder like `~/.my-personal-newslist/data/digest/2026-12-12`,
-   each item's price line and any topic flag (both made by code and shown on the page; don't rewrite them).
+   each item's price and any topic flag (both made by code and shown in the news; don't rewrite them).
    Read `<folder>/stories.txt`: every story of the last 24 hours, per item, with ids. If it starts with
    WHAT THE USER LIKES, follow it when choosing and ordering stories (it never overrides the rules below).
    It only lists stories the user hasn't been shown before. ALREADY TOLD THE USER = the lines from last time: don't
@@ -71,8 +73,24 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
 { "items": { "btc": [ { "text": "Bitcoin slid under $46K after briefly topping $50K.", "stories": ["btc-2", "btc-1"] } ], "wti": [] } }
 ```
    - Write in the user's news language (`news_language` in ~/.my-personal-newslist/watchlist.json; en if missing).
-   - At most 5 lines per item, most important first. About 12 words, never more than 16. Words a 12-year-old gets.
-   - One line per event, listing every story id that reports it (the same news from many sites = one line).
+   - The WHAT THE USER LIKES block says SIMPLE (the default) or DETAILED.
+   - SIMPLE: what a friend would tell you over coffee. At most 3 lines per item, and fewer is better: 1 good line
+     beats 3 weak ones, and `[]` is fine. About 10 words, never more than 16. Words a 12-year-old gets. Each line
+     must be news the reader didn't know: it changes what happened, not how it's described.
+     - Never say the same event twice in other words ("X beat Y to win" then "X ended Y's reign").
+     - No background true of every case ("two-year reign"), no ceremony, venue or side details.
+     - No figures except the item's own price or a big plain fact ("first in 40 years"): no percentages, test
+       scores, fund flows, sales targets, holder losses. Keep the event, drop the number.
+     - No market plumbing: ETF flows, on-chain data, analyst metrics, "addresses", "paper losses".
+     - No jargon. If a line needs explaining, say it in plain words or drop it.
+     - No "X says" when a company talks about itself or its own product: "Astra is rated a critical cyber risk",
+       not "OpenAI rates Astra 'Critical' for cyber risk, OpenAI says". Keep who said it only when it changes the
+       meaning: a rival's claim, a rumor, an accusation ("Rival says...", "reportedly").
+     - Coming events the user may want are good ("The World Blitz Championship starts Dec 26").
+   - DETAILED: up to 5 lines per item; figures, data, who said what and market details are welcome. Still about
+     12 words, never more than 16.
+   - Most important first. One line per event, listing every story id that reports it (the same news from many
+     sites = one line).
    - If an item has a topic flag, lead with the story behind it.
    - Skip stories not really about the item (searches are loose), price predictions, and "should you buy" pieces.
    - Only numbers and names that are in that line's own headlines ($50,000 -> $50K is fine; don't add a team, company
@@ -82,8 +100,10 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    - If 3 or more items have lines, add `"top"`: the day's 1-3 biggest lines across all items, as pointers to
      lines you wrote: `"top": [{ "item": "tesla", "line": 1 }, { "item": "k-pop", "line": 2 }]`. Shown first.
 3. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" build <folder>`. If it says REFUSED, fix only the lines it names and build again.
-4. Reply in the chat with `<folder>/digest.md` exactly as written (the news itself, not a summary of it), then one line:
-   the page with all sources is `<folder>/digest.html`.
+4. Reply in the chat with `<folder>/digest.md` exactly as written (the news itself, not a summary of it), then at most
+   one short line: "Links to every story: <folder>/digest.html". Nothing else after the news: no notes on searches,
+   sources, scores, the topic flag, files or downloads. Only if something broke that the user will notice (a price
+   missing, an item with no news because a search failed), say it in one plain sentence.
 
 ## 3. Likes and dislikes
 The user can react any time, in any words. Save it so every later morning follows it.
@@ -95,12 +115,13 @@ The user can react any time, in any words. Save it so every later morning follow
    If it is vague ("this is boring"), ask one short question: which part?
 2. If they want something new followed or something dropped, that is a list change: **1. Setup** (change).
 3. "Keep it short" / "just the headline": `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" length <1-5>` (lines per
-   item; the build enforces it; 5 = back to normal).
+   item; the build enforces it; 5 = no extra limit). "More detail" / "give me the numbers":
+   `likes.mjs detail detailed` (up to 5 lines, figures, full price line); "keep it simple": `likes.mjs detail simple`.
    "What do you know I like?" → `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" list`. To forget one: `remove <number>`.
 4. Say in one line what you saved and that the next news will follow it. If they want it now, run **2** again
    with `prep --again` (no download; redoes the latest news with the same stories).
 Notes change which stories get a line and their order, never the rules: no advice, numbers and names only from the
-headlines, plain words, at most 5 lines per item.
+headlines, plain words, the line limit of their detail setting.
 
 ## 4. Tell me more
 Answer only from real headlines, checked like the lines. Never from memory.

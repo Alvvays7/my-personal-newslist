@@ -81,6 +81,22 @@ const money = (v, cur) => {
 // one plain line, e.g. "$46,495 · down 2.1% in 24h · 1 week up 3.0%, 1 month down 8.1%, 1 year up 40.2% · CoinGecko, Dec 12"  /  "$84.21 · down 0.6% since Dec 5 · FRED, Dec 8"
 // nowMs: when the reader sees it. A daily price more than 3 days old (more than a weekend) says so.
 export const OLD_DAYS = 3;
+// simple mode: where the prices came from, once, at the end ("Yahoo Finance, Dec 11 · CoinGecko, Dec 13")
+export function priceSources(prices) {
+  const seen = new Map();
+  for (const p of prices) if (p && !p.error) {
+    const when = p.basis === "24h" ? (d => `${MON[d.getMonth()]} ${d.getDate()}`)(new Date(p.as_of)) : fdate(p.as_of);
+    const k = `${p.source}, ${when}`; seen.set(k, true);
+  }
+  return [...seen.keys()].join(" · ");
+}
+// simple mode: the price alone ("$43.29"); "(5 days old)" only when it is old; a failure says so
+export function shortPrice(p, nowMs = Date.now()) {
+  if (!p) return null;
+  if (p.error) return "price unavailable today";
+  const age = p.basis === "day" ? Math.floor((nowMs - Date.parse(p.as_of + "T23:59:59Z")) / 864e5) + 1 : 0;
+  return `${money(p.value, p.currency)}${age > OLD_DAYS ? ` (${age} days old)` : ""}`;
+}
 export function priceLine(p, nowMs = Date.now()) {
   if (!p) return null;
   if (p.error) return `price unavailable today (${p.error})`;

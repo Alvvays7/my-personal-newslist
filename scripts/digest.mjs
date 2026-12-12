@@ -12,7 +12,7 @@
 //   - no advice wording
 import fs from "node:fs";
 import path from "node:path";
-import { fetchPrices, computePrice, priceLine } from "./prices.mjs";
+import { fetchPrices, computePrice, priceLine, shortPrice, priceSources } from "./prices.mjs";
 import { topicsOfDay } from "./topics.mjs";
 import { baselineDays } from "./headlines.mjs";
 import { slug, isNotNews } from "./news_counts.mjs";
@@ -149,7 +149,7 @@ export function checkLines(prep, lines, maxLines = MAX_LINES) {
     const item = items[itemId];
     if (!item) { problems.push(`unknown item "${itemId}"`); continue; }
     if (!Array.isArray(arr)) { problems.push(`${itemId}: must be a list of lines`); continue; }
-    if (arr.length > maxLines) problems.push(`${itemId}: ${arr.length} lines, max ${maxLines}${maxLines < MAX_LINES ? " (the user's length setting)" : ""}`);
+    if (arr.length > maxLines) problems.push(`${itemId}: ${arr.length} lines, max ${maxLines}${maxLines < MAX_LINES ? " (the user's detail or length setting)" : ""}`);
     const byId = Object.fromEntries(item.stories.map(s => [s.id, s]));
     arr.forEach((l, n) => {
       const where = `${itemId} line ${n + 1}`;
@@ -232,7 +232,9 @@ const localDate = ms => { const d = new Date(ms); return `${d.getFullYear()}-${S
 export const whenText = iso => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 export const windowText = prep => prep.since && Date.parse(prep.generated_at) - Date.parse(prep.since) <= prep.hours * 3600e3
   ? `New since you last asked (${whenText(prep.since)})` : prep.hours >= 48 ? `Last ${Math.round(prep.hours / 24)} days` : `Last ${prep.hours} hours`;
-export function renderMd(prep, lines) {
+// simple mode (default): the price alone next to the name ("Silver · $43.29"); the full line (moves, source, date)
+// is in detailed mode and always on the page. A price over 3 days old still says how old.
+export function renderMd(prep, lines, { detailed = false } = {}) {
   let md = `# Your news: ${dayName(prep.generated_at)}\n_${windowText(prep)}. Tap a line's link to read the original._\n`;
   const link = (i, l) => { const first = i.stories.find(s => s.id === l.stories[0]); return `[read](${first.url})${l.stories.length > 1 ? ` (+${l.stories.length - 1} more)` : ""}`; };
   const top = (lines.top || []).map(t => { const i = prep.items.find(x => x.id === t.item); return { i, l: lines.items[t.item][t.line - 1] }; });
@@ -242,16 +244,18 @@ export function renderMd(prep, lines) {
     const arr = lines.items[i.id] || [], flags = (i.topics && i.topics.topics) || [];
     if (!arr.length) quiet.push(i.name);
     if (!arr.length && !i.price && !flags.length) continue; // folded into the "Nothing new" line
-    md += `\n**${i.name}**\n`;
-    if (i.price) md += `_${priceLine(i.price, Date.parse(prep.generated_at))}_\n`;
+    if (detailed || !i.price) { md += `\n**${i.name}**\n`; if (i.price) md += `_${priceLine(i.price, Date.parse(prep.generated_at))}_\n`; }
+    else md += `\n**${i.name}** · ${shortPrice(i.price, Date.parse(prep.generated_at))}\n`;
     for (const x of flags) md += `${topicLine(x, i.name)}\n`;
     for (const l of arr) md += `- ${l.text} ${link(i, l)}\n`;
   }
   if (quiet.length) md += `\n_Nothing new worth your time: ${quiet.join(", ")}._\n`;
+  const src = priceSources(prep.items.map(i => i.price));
+  if (!detailed && src) md += `\n_Prices: ${src}._\n`;
   return md;
 }
 
-export function renderHtml(prep, lines) {
+export function renderHtml(prep, lines, { detailed = false } = {}) {
   const sections = prep.items.map(i => {
     const arr = lines.items[i.id] || [], byId = Object.fromEntries(i.stories.map(s => [s.id, s]));
     const used = new Set(arr.flatMap(l => l.stories));
@@ -259,7 +263,10 @@ export function renderHtml(prep, lines) {
     const body = arr.length ? arr.map(l => `<li><div class="line">${esc(l.text)}</div><details><summary>${l.stories.length} source${l.stories.length > 1 ? "s" : ""}</summary><ul>${
       l.stories.map(id => byId[id]).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <span>${esc(s.outlet)}</span></li>`).join("")}</ul></details></li>`).join("")
       : "";
-    return `<section><h2>${esc(i.name)}</h2>${i.price ? `<div class="price">${esc(priceLine(i.price, Date.parse(prep.generated_at)))}</div>` : ""}${((i.topics && i.topics.topics) || []).map(x => `<div class="topic${x.new ? " new" : ""}">${esc(topicLine(x, i.name))}</div>`).join("")}<ul class="lines">${body}</ul><div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})</div></section>`;
+    const now = Date.parse(prep.generated_at);
+    const head = i.price && !detailed ? `<h2>${esc(i.name)} <span class="sp">${esc(shortPrice(i.price, now))}</span></h2>` : `<h2>${esc(i.name)}</h2>${i.price ? `<div class="price">${esc(priceLine(i.price, now))}</div>` : ""}`;
+    const src = i.price && !detailed && !i.price.error ? ` · price: ${esc(priceSources([i.price]))}` : "";
+    return `<section>${head}${((i.topics && i.topics.topics) || []).map(x => `<div class="topic${x.new ? " new" : ""}">${esc(topicLine(x, i.name))}</div>`).join("")}<ul class="lines">${body}</ul><div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})${src}</div></section>`;
   }).join("");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -270,7 +277,7 @@ main{max-width:640px;margin:0 auto;padding:22px 18px 40px}h1{font-size:24px;marg
 section{border-top:1px solid #2a313c;padding:14px 0 6px}h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#f2b84b;margin:0 0 6px}
 ul.lines{list-style:none;margin:0;padding:0}ul.lines>li{padding:7px 0}.line{font-weight:600}.line.quiet{font-weight:400;color:#9aa5b1}
 details{font-size:13px;color:#9aa5b1;margin-top:2px}summary{cursor:pointer}details ul{margin:6px 0 0;padding-left:18px}details a{color:#c9d1d9}details span{color:#6e7681}
-.price{color:#c9d1d9;font-size:14px;margin:-2px 0 6px}.topic{font-size:14px;color:#9aa5b1;margin:0 0 6px}.topic.new{color:#f2b84b;font-weight:600}.skip{color:#6e7681;font-size:12.5px;margin:4px 0 6px}.top ol{margin:0;padding-left:22px}.top li{padding:4px 0;font-weight:600}.top b{color:#f2b84b}footer{color:#6e7681;font-size:12px;margin-top:18px}
+.sp{color:#c9d1d9;font-weight:400}.price{color:#c9d1d9;font-size:14px;margin:-2px 0 6px}.topic{font-size:14px;color:#9aa5b1;margin:0 0 6px}.topic.new{color:#f2b84b;font-weight:600}.skip{color:#6e7681;font-size:12.5px;margin:4px 0 6px}.top ol{margin:0;padding-left:22px}.top li{padding:4px 0;font-weight:600}.top b{color:#f2b84b}footer{color:#6e7681;font-size:12px;margin-top:18px}
 </style></head><body><main>
 <h1><b>My Personal Newslist</b></h1>
 <div class="sub">${esc(dayName(prep.generated_at))} · ${esc(windowText(prep).toLowerCase())}</div>
@@ -354,10 +361,12 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     const dir = path.resolve(arg);
     const prep = readJson(path.join(dir, "stories.json")), lines = readJson(path.join(dir, "lines.json"));
     const { loadLikes } = await import("./likes.mjs");
-    const problems = [...checkLines(prep, lines, loadLikes().max_lines || MAX_LINES), ...checkTop(prep, lines), ...checkPrices(prep, loadWatchlist(), path.join(dir, "raw")), ...checkTopics(prep, path.join(dir, "raw"))];
+    const { maxLinesFor } = await import("./likes.mjs");
+    const likes = loadLikes();
+    const problems = [...checkLines(prep, lines, maxLinesFor(likes)), ...checkTop(prep, lines), ...checkPrices(prep, loadWatchlist(), path.join(dir, "raw")), ...checkTopics(prep, path.join(dir, "raw"))];
     if (problems.length) { console.error("REFUSED, nothing written:\n- " + problems.join("\n- ")); process.exit(1); }
-    fs.writeFileSync(path.join(dir, "digest.md"), renderMd(prep, lines));
-    fs.writeFileSync(path.join(dir, "digest.html"), renderHtml(prep, lines));
+    fs.writeFileSync(path.join(dir, "digest.md"), renderMd(prep, lines, { detailed: likes.detail === "detailed" }));
+    fs.writeFileSync(path.join(dir, "digest.html"), renderHtml(prep, lines, { detailed: likes.detail === "detailed" }));
     fs.mkdirSync(path.dirname(shownFile()), { recursive: true });
     fs.writeFileSync(shownFile(), JSON.stringify(addShown(loadShown(), prep, lines, Date.now())));
     console.log(`wrote ${dir}/digest.md and digest.html`);
