@@ -1,7 +1,8 @@
 // Plain-English morning briefing ("digest"). Code gathers stories and checks Claude's lines; Claude only writes the lines.
 // Usage:
-//   node scripts/digest.mjs prep [hours] [--fetch]  -> data/digest/<date>/stories.txt + stories.json (last 24h by default);
-//                                          --fetch first downloads the last 24h of news for every search
+//   node scripts/digest.mjs prep [hours] [--fetch] [--again]  -> data/digest/<date>/stories.txt + stories.json: stories of
+//                                          the last 24h not shown before (data/state/shown.json); --fetch first downloads
+//                                          the last 24h for every search; --again redoes the latest news (after a like)
 //   (Claude writes data/digest/<date>/lines.json, see the skill)
 //   node scripts/digest.mjs build <dir>    -> checks lines.json, then writes digest.md (chat) and digest.html (page)
 // Checks (build refuses on any problem, nothing written):
@@ -40,15 +41,37 @@ export function numbers(text) {
 const close = (a, b) => a === b || (b !== 0 && Math.abs(a - b) / Math.abs(b) <= TOL);
 
 // ---------- prep ----------
-export function prepStories(feed, watchlist, nowMs, hours = 24) {
+// ---------- what the user has already seen ----------
+// data/state/shown.json: { builds: [{ at, urls: [every story url shown to Claude that time], lines: [{ item, text }] }] }
+// Each build remembers every story that was in that day's list (not only the ones with a line), so the next news has
+// only stories that came out since. Kept 7 days.
+export const SHOWN_DAYS = 7;
+export function shownFile() { return path.join(HOME, "data/state/shown.json"); }
+export function loadShown(f = shownFile()) { try { const s = JSON.parse(fs.readFileSync(f, "utf8")); return Array.isArray(s.builds) ? s : { builds: [] }; } catch { return { builds: [] }; } }
+// pure: what to leave out and what was said last time. again = redo the latest news (after a like/dislike)
+export function seenBefore(shown, again = false) {
+  const prior = again ? shown.builds.slice(0, -1) : shown.builds;
+  const last = prior.at(-1);
+  return { urls: new Set(prior.flatMap(b => b.urls)), since: last ? last.at : null, told: last ? last.lines : [] };
+}
+// pure: add this build (replacing a build of the same news), drop builds older than SHOWN_DAYS
+export function addShown(shown, prep, lines, nowMs) {
+  const urls = prep.items.flatMap(i => i.stories.map(s => s.url));
+  const told = prep.items.flatMap(i => (lines.items[i.id] || []).map(l => ({ item: i.name, text: l.text })));
+  const keep = shown.builds.filter(b => b.at !== prep.generated_at && nowMs - Date.parse(b.at) < SHOWN_DAYS * 864e5);
+  return { builds: [...keep, { at: prep.generated_at, urls, lines: told }] };
+}
+
+export function prepStories(feed, watchlist, nowMs, hours = 24, seen = { urls: new Set(), since: null, told: [] }) {
   const byItem = {};
   for (const i of watchlist.items) byItem[i.id] = [];
   for (const st of Object.values(feed.stories || {})) {
     if (nowMs - Date.parse(st.published) > hours * 3600e3 || Date.parse(st.published) > nowMs + 3600e3) continue;
     if (isNotNews(st.title)) continue; // price widgets etc. saved before that filter existed
+    if (seen.urls.has(st.url)) continue; // already shown last time
     for (const item of new Set(st.matches.map(m => m.item))) if (byItem[item]) byItem[item].push(st);
   }
-  const out = { generated_at: new Date(nowMs).toISOString().replace(/\.\d+Z$/, "Z"), hours, items: [] };
+  const out = { generated_at: new Date(nowMs).toISOString().replace(/\.\d+Z$/, "Z"), hours, since: seen.since, told: seen.told, items: [] };
   for (const i of watchlist.items) {
     const list = byItem[i.id].sort((a, b) => (a.published < b.published ? 1 : -1))
       .map((s, n) => ({ id: `${i.id}-${n + 1}`, title: s.title, outlet: s.outlet, url: s.url, published: s.published }));
@@ -57,7 +80,9 @@ export function prepStories(feed, watchlist, nowMs, hours = 24) {
   return out;
 }
 export function storiesText(prep) {
-  return prep.items.map(i => `## ${i.name} (item id: ${i.id}) — ${i.stories.length} stories\n` +
+  const told = (prep.told || []).length ? `ALREADY TOLD THE USER (${whenText(prep.since)}). Don't repeat these. Mention one again only if a story below adds
+something new, and say what is new.\n${prep.told.map(t => `- ${t.item}: ${t.text}`).join("\n")}\n\n` : "";
+  return told + prep.items.map(i => `## ${i.name} (item id: ${i.id}) — ${i.stories.length} stories\n` +
     ((i.topics && i.topics.topics) || []).map(x => `TOPIC FLAG (shown by the page, don't repeat the numbers): ${topicLine(x, i.name)}\n`).join("") +
     (i.stories.length ? i.stories.map(s => `[${s.id}] ${s.published.slice(0, 16).replace("T", " ")} | ${s.title} | ${s.outlet}`).join("\n") : "(none)")).join("\n\n") + "\n";
 }
@@ -165,8 +190,12 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 const dayName = iso => { const d = new Date(iso); return `${DAYS[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`; };
 const localDate = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
+// "Dec 12, 08:05" in the user's own time zone
+export const whenText = iso => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+export const windowText = prep => prep.since && Date.parse(prep.generated_at) - Date.parse(prep.since) < prep.hours * 3600e3
+  ? `New since you last asked (${whenText(prep.since)})` : `Last ${prep.hours} hours`;
 export function renderMd(prep, lines) {
-  let md = `# Your news: ${dayName(prep.generated_at)}\n_Last ${prep.hours} hours. Tap a line's link to read the original._\n`;
+  let md = `# Your news: ${dayName(prep.generated_at)}\n_${windowText(prep)}. Tap a line's link to read the original._\n`;
   for (const i of prep.items) {
     const arr = lines.items[i.id] || [], byId = Object.fromEntries(i.stories.map(s => [s.id, s]));
     md += `\n**${i.name}**\n`;
@@ -199,7 +228,7 @@ details{font-size:13px;color:#9aa5b1;margin-top:2px}summary{cursor:pointer}detai
 .price{color:#c9d1d9;font-size:14px;margin:-2px 0 6px}.topic{font-size:14px;color:#9aa5b1;margin:0 0 6px}.topic.new{color:#f2b84b;font-weight:600}.skip{color:#6e7681;font-size:12.5px;margin:4px 0 6px}footer{color:#6e7681;font-size:12px;margin-top:18px}
 </style></head><body><main>
 <h1><b>Receipts</b>: your news</h1>
-<div class="sub">${esc(dayName(prep.generated_at))} · last ${prep.hours} hours</div>
+<div class="sub">${esc(dayName(prep.generated_at))} · ${esc(windowText(prep).toLowerCase())}</div>
 ${sections}
 <footer>Lines are short rewrites of real headlines (Google News search). Every number in a line was checked against its headlines. Open "sources" to see the originals.</footer>
 </main></body></html>
@@ -227,8 +256,13 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
       }
     }
     if (!fs.existsSync(feedFile)) { console.error("No saved stories yet. Run this again with --fetch: node \"" + fileURLToPath(import.meta.url) + "\" prep --fetch"); process.exit(1); }
-    const prep = prepStories(readJson(feedFile), loadWatchlist(), now, hours);
-    const dir = path.join(HOME, "data/digest", localDate(now));
+    const prep = prepStories(readJson(feedFile), loadWatchlist(), now, hours, seenBefore(loadShown(), process.argv.includes("--again")));
+    // one folder per news: a second ask the same day gets "<date>_HHMM", so the earlier news and its page stay
+    // (--again redoes the latest folder in place)
+    const day = path.join(HOME, "data/digest", localDate(now));
+    const latest = [day, ...(fs.existsSync(path.dirname(day)) ? fs.readdirSync(path.dirname(day)).filter(n => n.startsWith(localDate(now) + "_")).sort().map(n => path.join(path.dirname(day), n)) : [])].filter(fs.existsSync).at(-1);
+    const hm = new Date(now).toTimeString().slice(0, 5).replace(":", "");
+    const dir = !latest ? day : process.argv.includes("--again") || !fs.existsSync(path.join(latest, "digest.md")) ? latest : `${day}_${hm}`;
     fs.mkdirSync(dir, { recursive: true });
     const prices = await fetchPrices(loadWatchlist(), dir);
     for (const i of prep.items) i.price = prices[i.id] || null;
@@ -261,6 +295,8 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     if (problems.length) { console.error("REFUSED, nothing written:\n- " + problems.join("\n- ")); process.exit(1); }
     fs.writeFileSync(path.join(dir, "digest.md"), renderMd(prep, lines));
     fs.writeFileSync(path.join(dir, "digest.html"), renderHtml(prep, lines));
+    fs.mkdirSync(path.dirname(shownFile()), { recursive: true });
+    fs.writeFileSync(shownFile(), JSON.stringify(addShown(loadShown(), prep, lines, Date.now())));
     console.log(`wrote ${dir}/digest.md and digest.html`);
   } else { console.error("usage: node scripts/digest.mjs prep [hours] | build <dir>"); process.exit(1); }
 }

@@ -462,5 +462,21 @@ console.log("\n25. Names: the outlet counts as a source");
   t("\"the WSJ reports\" passes, another paper does not", () => { eq(checkLines(prep, { items: { t: [{ text: "SpaceX-Tesla merger talks ended, the WSJ reports.", stories: ["t-1"] }] } }), []); ok(checkLines(prep, { items: { t: [{ text: "SpaceX-Tesla merger talks ended, Reuters reports.", stories: ["t-1"] }] } }).length); });
 }
 
+console.log("\n26. Only what's new since you last asked");
+{
+  const { seenBefore, addShown, prepStories, storiesText, windowText } = await import("../scripts/digest.mjs");
+  const now = Date.parse("2026-12-12T18:00:00Z");
+  const st = (u, h) => ({ title: "T " + u, outlet: "O", url: u, published: new Date(now - h * 3600e3).toISOString(), matches: [{ item: "t" }] });
+  const feed = { stories: { a: st("a", 9), b: st("b", 8), c: st("c", 2) } }, wl = { items: [{ id: "t", name: "Tesla" }] };
+  const morning = prepStories(feed, wl, now - 6 * 3600e3);
+  const shown = addShown({ builds: [] }, morning, { items: { t: [{ text: "Cybercab rides began.", stories: ["t-1"] }] } }, now - 6 * 3600e3);
+  t("every story shown is remembered, not only those with a line", () => eq(shown.builds[0].urls.sort(), ["a", "b"]));
+  t("the next ask has only stories that came out since", () => eq(prepStories(feed, wl, now, 24, seenBefore(shown)).items[0].stories.map(s => s.url), ["c"]));
+  t("last time's lines go to Claude, with when", () => { const p = prepStories(feed, wl, now, 24, seenBefore(shown)); ok(storiesText(p).startsWith("ALREADY TOLD THE USER") && storiesText(p).includes("- Tesla: Cybercab rides began.")); ok(windowText(p).startsWith("New since you last asked")); });
+  t("--again redoes the latest news: nothing left out, nothing 'already told'", () => { const p = prepStories(feed, wl, now, 24, seenBefore(shown, true)); eq(p.items[0].stories.length, 3); eq(storiesText(p).includes("ALREADY TOLD"), false); eq(windowText(p), "Last 24 hours"); });
+  t("rebuilding the same news replaces it; older than 7 days is dropped", () => { eq(addShown(shown, morning, { items: {} }, now).builds.length, 1); eq(addShown(shown, { ...morning, generated_at: "2026-12-12T17:00:00Z" }, { items: {} }, now + 8 * 864e5).builds.length, 1); });
+  t("the first ask ever is unchanged (last 24 hours)", () => eq(windowText(prepStories(feed, wl, now)), "Last 24 hours"));
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

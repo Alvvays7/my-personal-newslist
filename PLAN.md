@@ -209,3 +209,7 @@ flags never appear if the first headline download never runs (no slow catch-up);
   crash news" (C): 0 such lines (A had 2); like "chart and sales records": K-pop lines 1-4 all records. Dislikes of
   things the skill already skips (price predictions, airport photos) changed nothing (already gone). The name check
   caught "Kuala Lumpur" (headlines say KL / Malaysia) in 2 of 3 runs. 1 run per version: run-to-run variation not measured.
+- New since last ask (2026-12-12, missing #1): each build remembers every story it showed (data/state/shown.json,
+  7 days); the next prep leaves them out and gives Claude last time's lines. Real run: second ask had F1 110 -> 30,
+  K-pop 104 -> 2 stories; "Musk calls merger rumors fake news" came through as a follow-up to "talks called off".
+  prep --again redoes the latest news (after a like). A second ask the same day gets its own folder (<date>_HHMM).

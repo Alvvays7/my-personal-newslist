@@ -60,6 +60,8 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    each item's price line and any topic flag (both made by code and shown on the page; don't rewrite them).
    Read `<folder>/stories.txt`: every story of the last 24 hours, per item, with ids. If it starts with
    WHAT THE USER LIKES, follow it when choosing and ordering stories (it never overrides the rules below).
+   It only lists stories the user hasn't been shown before. ALREADY TOLD THE USER = the lines from last time: don't
+   repeat them; if a new story moves one on, write what is new ("Musk called the merger rumors fake news").
 2. Write `<folder>/lines.json`:
 ```json
 { "items": { "btc": [ { "text": "Bitcoin slid under $46K after briefly topping $50K.", "stories": ["btc-2", "btc-1"] } ], "wti": [] } }
@@ -88,6 +90,6 @@ The user can react any time, in any words. Save it so every later morning follow
 2. If they want something new followed or something dropped, that is a list change: **1. Setup** (change).
 3. "What do you know I like?" → `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" list`. To forget one: `remove <number>`.
 4. Say in one line what you saved and that the next news will follow it. If they want it now, run **2** again
-   (no `--fetch` needed: `prep` without it reuses today's stories).
+   with `prep --again` (no download; redoes the latest news with the same stories).
 Notes change which stories get a line and their order, never the rules: no advice, numbers and names only from the
 headlines, plain words, at most 5 lines per item.
