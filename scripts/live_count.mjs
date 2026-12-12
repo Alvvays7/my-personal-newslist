@@ -11,7 +11,7 @@
 // Writes data/state/live_status.json for the skill.
 import fs from "node:fs";
 import path from "node:path";
-import { slug, parseItems } from "./news_counts.mjs";
+import { slug, parseItems, searchQuery } from "./news_counts.mjs";
 import { RULE, baselineAt, judge } from "./spike.mjs";
 import { loadWatchlist, HOME, newsEdition } from "./watchlist.mjs";
 import { fileURLToPath } from "node:url";
@@ -109,7 +109,7 @@ export function addToFeed(fetched, s, at, file = path.join(STATE, "feed.json"), 
 // broad searches: last 1 hour (stays under the cap). themes: last 24 hours (a theme is under the cap per day by definition),
 // so a theme has a full 24h count from its very first run.
 export async function fetchWindow(query, hours) {
-  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}+when:${hours === 24 ? "1d" : "1h"}&${newsEdition()}`;
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(searchQuery(query))}+when:${hours === 24 ? "1d" : "1h"}&${newsEdition()}`;
   for (const wait of [60, 180, null]) {
     const res = await fetch(url);
     if (res.ok) return parseItems(await res.text());

@@ -1,6 +1,6 @@
 ---
 name: receipts
-description: Plain-English news about the things the user follows (coins, stocks, any market, oil, any topic in any field). Use when the user asks "what's my news?", "what happened yesterday?", "anything new with my stuff?", for their morning briefing, or wants to set up or change what they follow. Real prices from named free sources, a flag when a topic suddenly fills the news, short lines checked by code. Never gives advice.
+description: Plain-English news about the things the user follows (coins, stocks, any market, oil, any topic in any field). Use when the user asks "what's my news?", "what happened yesterday?", "anything new with my stuff?", for their morning briefing, wants to set up or change what they follow, or reacts to their news ("this is nice", "less of this", "no more price predictions"). Real prices from named free sources, a flag when a topic suddenly fills the news, short lines checked by code. Never gives advice.
 ---
 
 # Receipts: your morning news
@@ -11,7 +11,7 @@ line and a flag when a topic suddenly fills the news. Code fetches, counts and c
 Where things are:
 - **Code:** `${CLAUDE_PLUGIN_ROOT}` (the commands below use it). If that is not a real folder path (it still starts with
   a dollar sign: not installed as a plugin), use the receipts folder, the one holding `scripts/`, in its place.
-- **The user's own files:** `~/.receipts` (watchlist, past headlines, each day's news). Never in git;
+- **The user's own files:** `~/.receipts` (watchlist, likes and dislikes, past headlines, each day's news). Never in git;
   plugin updates don't touch it. Set `RECEIPTS_HOME` to use another folder.
 
 Rules:
@@ -22,11 +22,16 @@ Rules:
 Which part to use:
 - No `~/.receipts/watchlist.json` yet, or "change what I follow" → **1. Setup**
 - "What's my news?", "what happened yesterday?" → **2. Morning news**
+- "This is nice", "less gossip", "no more X", "what do you know I like?" → **3. Likes and dislikes**
 - A fact-checked briefing, spike watch every 30 minutes, or the news feed page → read `EXTRAS.md` next to this file.
 
 ## 1. Setup (once; again to change what they follow)
+To change the list ("add gold", "drop K-pop"): start from `~/.receipts/watchlist.json`, keep the other items as they
+are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step 1's questions.
 1. Ask in plain words: "What do you want to follow? Coins, stocks from any market, indexes, oil or gold, or any topic
-   ('AI chips', 'Ukraine war')." Up to 15. Also ask which country's news they want (IN, GB, US...; default US) and in which language (en, hi, zh, ja, ar, es,
+   ('AI chips', 'Ukraine war'). Or just tell me what you're into." Up to 15. If they describe themselves ("I like F1
+   and Korean music, a bit of crypto"), suggest a short list of items and let them change it before going on.
+   Anything they say about how they want it ("no gossip", "mostly the business side") goes in step 7. Also ask which country's news they want (IN, GB, US...; default US) and in which language (en, hi, zh, ja, ar, es,
    fr, de, pt...; default en). Searches must be written in that language ("मुंबई बारिश" for Hindi news).
 2. For each thing with a price: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" find "<name>"`. Pick what the user means (a company's
    main stock, e.g. NVDA, not tokens; oil, gold, silver, gas: the same-day Yahoo futures, e.g. CL=F, GC=F, and tell the
@@ -36,18 +41,25 @@ Which part to use:
    It shows 20 real headlines. Count how many are really about what the user means. Under 15 of 20: try specific
    words joined with OR (names, products, the terms its news uses; "container shipping OR freight rates OR Maersk",
    not "shipping industry"), check again and keep the one with more on-topic headlines. Quotes ("...") usually make
-   it worse: Google matches article text, so they cut good stories, not bad ones. Tell the user the score.
+   it worse: Google matches article text, so they cut good stories, not bad ones. At most 3 tries: if none reaches
+   15, keep the best and tell the user plainly it is a small topic (few real stories a day; you skip the rest).
+   Tell the user the score.
 4. Write the plan to `~/.receipts/setup_plan.json` (format at the top of `${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs`), then
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" save ~/.receipts/setup_plan.json --country <XX> --language <xx>`. It tests every price source live and refuses if one fails.
 5. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/headlines.mjs"` (in the background if you can). It downloads 28 days of past headlines per item for
    the topic flag: about 4 minutes per item, first time only. Tell the user; the morning news works meanwhile. If it
    never runs, each morning downloads 3 missing days per item, so the flag starts by itself after about 3 mornings.
-6. Show the saved list, one short line per item. Run **2. Morning news** once so they see it. Tell them: any time, just ask "what's my news?" here.
+6. Show the saved list, one short line per item.
+7. Save anything they said about what they like or don't (part 3, step 1).
+8. Run **2. Morning news** once so they see it. Tell them: any time, just ask "what's my news?" here, and tell me
+   what you like or don't ("this is nice", "less of that"); I'll remember it.
 
 ## 2. Morning news
-1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" prep --fetch` (about 10 seconds per search). It prints a folder like `~/.receipts/data/digest/2026-12-12`,
+1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" prep --fetch` (about 10 seconds per item; in the first days up to
+   30 seconds per item while the topic flag catches up. Tell the user it's coming if it will take over a minute). It prints a folder like `~/.receipts/data/digest/2026-12-12`,
    each item's price line and any topic flag (both made by code and shown on the page; don't rewrite them).
-   Read `<folder>/stories.txt`: every story of the last 24 hours, per item, with ids.
+   Read `<folder>/stories.txt`: every story of the last 24 hours, per item, with ids. If it starts with
+   WHAT THE USER LIKES, follow it when choosing and ordering stories (it never overrides the rules below).
 2. Write `<folder>/lines.json`:
 ```json
 { "items": { "btc": [ { "text": "Bitcoin slid under $46K after briefly topping $50K.", "stories": ["btc-2", "btc-1"] } ], "wti": [] } }
@@ -64,3 +76,18 @@ Which part to use:
 3. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" build <folder>`. If it says REFUSED, fix only the lines it names and build again.
 4. Reply in the chat with `<folder>/digest.md` exactly as written (the news itself, not a summary of it), then one line:
    the page with all sources is `<folder>/digest.html`.
+
+## 3. Likes and dislikes
+The user can react any time, in any words. Save it so every later morning follows it.
+1. Turn what they said into a short note in their words, for one item (its id from `~/.receipts/watchlist.json`) or
+   `all`, then: `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" add <item id | all> <like | dislike> "<note>"`.
+   - "The Cybercab line was great" → `tesla like "robotaxi and Cybercab news"`.
+   - "Stop the price predictions" → `all dislike "price predictions"`.
+   - "Too much gossip on K-pop" → `k-pop dislike "fashion and airport photos, gossip"`.
+   If it is vague ("this is boring"), ask one short question: which part?
+2. If they want something new followed or something dropped, that is a list change: **1. Setup** (change).
+3. "What do you know I like?" → `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" list`. To forget one: `remove <number>`.
+4. Say in one line what you saved and that the next news will follow it. If they want it now, run **2** again
+   (no `--fetch` needed: `prep` without it reuses today's stories).
+Notes change which stories get a line and their order, never the rules: no advice, numbers and names only from the
+headlines, plain words, at most 5 lines per item.

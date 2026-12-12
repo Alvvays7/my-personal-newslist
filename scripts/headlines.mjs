@@ -4,7 +4,7 @@
 // The baseline uses only days that are fully over everywhere (up to 2 days ago), so it never overlaps "today".
 import fs from "node:fs";
 import path from "node:path";
-import { slug, parseItems } from "./news_counts.mjs";
+import { slug, parseItems, searchQuery, isNotNews } from "./news_counts.mjs";
 import { HOME, newsEdition } from "./watchlist.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -22,7 +22,7 @@ export function wantedDays(nowMs, n = HISTORY_DAYS) {
 }
 
 async function fetchDay(query, day) {
-  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}+after:${day}+before:${addDays(day, 1)}&${newsEdition()}`;
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(searchQuery(query))}+after:${day}+before:${addDays(day, 1)}&${newsEdition()}`;
   for (const wait of [60, 180, null]) {
     const res = await fetch(url);
     if (res.ok) return parseItems(await res.text()).map(i => ({ t: i.title, o: i.outlet }));
@@ -49,8 +49,13 @@ export async function fillHistory(query, { nowMs = Date.now(), log = console.err
   const f = historyFile(query);
   const h = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : { query, source: "Google News RSS search, one day at a time (max 100 per day)", days: {} };
   const missing = wantedDays(nowMs).filter(d => !h.days[d]).reverse(); // newest first
-  const todo = quick ? missing.slice(0, QUICK_DAYS) : missing;
-  if (quick && missing.length > todo.length) log(`"${query}": topic flag still learning (${missing.length} past days missing, ${todo.length} downloaded now)`);
+  // the full download from setup saves after every day: if it touched this file in the last 3 minutes it is still
+  // running, so the morning run leaves this search to it (two downloads at once risk Google blocking both)
+  const age = fs.existsSync(f) ? nowMs - fs.statSync(f).mtimeMs : Infinity; // a few seconds "in the future" = clock rounding
+  const busy = quick && age > -5000 && age < 180e3;
+  const todo = busy ? [] : quick ? missing.slice(0, QUICK_DAYS) : missing;
+  if (busy && missing.length) log(`"${query}": past headlines are downloading in the background (topic flag still learning)`);
+  else if (quick && missing.length > todo.length) log(`"${query}": topic flag still learning (${missing.length} past days missing, ${todo.length} downloaded now)`);
   if (!quick && missing.length > 3) log(`"${query}": downloading ${missing.length} days of past headlines (about ${Math.ceil(missing.length * pause / 60000)} min, first time only)`);
   for (const [k, d] of todo.entries()) {
     try { h.days[d] = await fetchDay(query, d); saveMerged(f, h); }
@@ -63,7 +68,8 @@ export async function fillHistory(query, { nowMs = Date.now(), log = console.err
 
 // the baseline days for a given moment, oldest first (pure)
 export function baselineDays(h, nowMs) {
-  return wantedDays(nowMs).filter(d => h.days[d]).map(d => h.days[d]);
+  // drop not-news pages from days saved before that filter existed, so old and new days are judged alike
+  return wantedDays(nowMs).filter(d => h.days[d]).map(d => h.days[d].filter(x => !isNotNews(x.t)));
 }
 
 if (process.argv[1] && process.argv[1].endsWith("headlines.mjs")) {

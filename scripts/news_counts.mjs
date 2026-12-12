@@ -26,15 +26,27 @@ export const slug = q => {
 const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
 
+// Pages that are never news (price widgets, converters, betting markets) but fill up to half of a coin's
+// 100-story sample. Excluded in the search itself (more room for real news) and dropped again here as a backstop.
+// An exclusion is skipped when the user's own search uses its words (someone following prediction markets).
+export const NOT_NEWS = ["live exchange rate", "prediction market", "live charts", "quote & history"];
+export function searchQuery(q) {
+  const low = q.toLowerCase();
+  return [q, ...NOT_NEWS.filter(p => !p.split(" ").some(w => w.length > 2 && low.includes(w))).map(p => `-"${p}"`)].join(" ");
+}
+const NOT_NEWS_TITLE = /live exchange rate|price, live charts|stock price, news, quote (?:&|and) history|price range on .+ prediction market|prediction & odds|\| prediction markets?$|to usd converter/i;
+export const isNotNews = title => NOT_NEWS_TITLE.test(title);
+
 export function parseItems(xml) {
   const unx = s => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
   const tag = (s, t) => (s.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)) || [])[1] || "";
   const clean = (title, outlet) => outlet && title.endsWith(" - " + outlet) ? title.slice(0, -(outlet.length + 3)) : title;
+  const one = s => s.replace(/\s+/g, " ").trim(); // some titles (social posts) carry line breaks
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, it]) => ({
-    title: clean(unx(tag(it, "title")), unx(tag(it, "source"))), outlet: unx(tag(it, "source")), url: unx(tag(it, "link")),
+    title: one(clean(unx(tag(it, "title")), unx(tag(it, "source")))), outlet: one(unx(tag(it, "source"))), url: unx(tag(it, "link")),
     published: new Date(tag(it, "pubDate")).toISOString()
-  }));
+  })).filter(i => !isNotNews(i.title));
 }
 
 async function fetchWindow(query, day, dir) {
@@ -42,7 +54,7 @@ async function fetchWindow(query, day, dir) {
   const today = new Date().toISOString().slice(0, 10);
   // reuse saved files for days that are fully over (2+ days ago); refetch recent ones
   if (fs.existsSync(file) && day < addDays(today, -1)) return fs.readFileSync(file, "utf8");
-  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}+after:${day}+before:${addDays(day, 1)}&${newsEdition()}`;
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(searchQuery(query))}+after:${day}+before:${addDays(day, 1)}&${newsEdition()}`;
   // Google limits fast requests (HTTP 429). Go slow, and on 429 wait longer and retry a few times.
   let res;
   for (const wait of [60, 180, 600, null]) {

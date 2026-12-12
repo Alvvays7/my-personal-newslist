@@ -192,3 +192,14 @@ flags never appear if the first headline download never runs (no slow catch-up);
   (2) computer pop-up on Windows: a toast via built-in Windows PowerShell 5.1, text passed by environment variables
   as XML text nodes (a headline can't run as code). NOT TESTED ON WINDOWS (no Windows machine here): needs one real
   run before calling it done. Mac pop-up re-checked through the new code.
+- Notifications PARKED (2026-12-12, owner): first demo = ask in chat. Skill part moved to skills/receipts/LATER.md;
+  notify/delivery code and tests kept.
+- User run-through 3 (2026-12-12, fresh clone from GitHub; F1, Tesla, Ethereum, climate lawsuits, K-pop). Found
+  and fixed: (1) small topics never reach 15/20 -> max 3 tries, tell the user; (2) first asks take ~2.5 min while
+  the flag catches up, skill said 10 s -> honest timing, and the morning run skips a search the setup download is
+  still writing; (3) 48/100 Ethereum stories were price widgets/converters/betting pages -> excluded in the search
+  (99/100 real after) and filtered in code; (4) a title with line breaks broke stories.txt -> one line;
+  (5) "the WSJ reports" refused -> outlet names allowed; (6) changing the list now starts from the saved one.
+- Likes and dislikes (2026-12-12): scripts/likes.mjs saves the user's notes (item or all, like/dislike, their
+  words) in ~/.receipts/likes.json; printed at the top of stories.txt. Setup accepts "what I'm into" and suggests
+  items. Notes steer choice and order only; checks unchanged. Not yet measured: how well Claude follows them.

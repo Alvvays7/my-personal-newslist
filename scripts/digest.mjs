@@ -14,7 +14,7 @@ import path from "node:path";
 import { fetchPrices, computePrice, priceLine } from "./prices.mjs";
 import { topicsOfDay } from "./topics.mjs";
 import { baselineDays } from "./headlines.mjs";
-import { slug } from "./news_counts.mjs";
+import { slug, isNotNews } from "./news_counts.mjs";
 import { loadWatchlist, HOME } from "./watchlist.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -45,6 +45,7 @@ export function prepStories(feed, watchlist, nowMs, hours = 24) {
   for (const i of watchlist.items) byItem[i.id] = [];
   for (const st of Object.values(feed.stories || {})) {
     if (nowMs - Date.parse(st.published) > hours * 3600e3 || Date.parse(st.published) > nowMs + 3600e3) continue;
+    if (isNotNews(st.title)) continue; // price widgets etc. saved before that filter existed
     for (const item of new Set(st.matches.map(m => m.item))) if (byItem[item]) byItem[item].push(st);
   }
   const out = { generated_at: new Date(nowMs).toISOString().replace(/\.\d+Z$/, "Z"), hours, items: [] };
@@ -103,8 +104,8 @@ export function checkLines(prep, lines) {
       const DATE = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b/g;
       for (const m of l.text.matchAll(DATE)) if (!days.includes(+m[1]) && !allowed.includes(+m[1])) problems.push(`${where}: date day ${m[1]} is not a day of its stories ("${l.text}")`);
       for (const v of numbers(l.text.replace(DATE, ""))) if (!allowed.some(a => close(v, a))) problems.push(`${where}: number ${v} is not in its headlines ("${l.text}")`);
-      // names (capitalized words, acronyms) must be in its headlines too (or the item's own name)
-      const known = [...src.flatMap(s => nameWords(s.title)), ...nameWords(item.name)];
+      // names (capitalized words, acronyms) must be in its headlines too (or their outlets, or the item's own name)
+      const known = [...src.flatMap(s => [...nameWords(s.title), ...nameWords(s.outlet || "")]), ...nameWords(item.name)]; // "the WSJ reports" is fine
       for (const nm of lineNames(l.text)) if (!known.some(k => sameName(nm, k))) problems.push(`${where}: name "${nm}" is not in its headlines ("${l.text}")`);
     });
   }
@@ -245,7 +246,8 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     }
     fs.writeFileSync(seenFile, JSON.stringify(seen, null, 2) + "\n");
     fs.writeFileSync(path.join(dir, "stories.json"), JSON.stringify(prep, null, 2) + "\n");
-    fs.writeFileSync(path.join(dir, "stories.txt"), storiesText(prep));
+    const { loadLikes, likesText } = await import("./likes.mjs");
+    fs.writeFileSync(path.join(dir, "stories.txt"), likesText(loadLikes(), loadWatchlist().items) + storiesText(prep));
     console.log(dir);
     for (const i of prep.items) {
       console.log(`  ${i.name}: ${i.stories.length} stories${i.price ? " · " + priceLine(i.price, now) : ""}`);

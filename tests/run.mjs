@@ -423,5 +423,44 @@ console.log("\n22. Computer pop-up on Mac, Linux and Windows");
   t("other systems: no pop-up", () => eq(computerCommand("freebsd", "T", "x"), null));
 }
 
+{
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-busy-"));
+  const script = `const H = await import(${JSON.stringify(path.join(ROOT, "scripts/headlines.mjs"))}); const fs = await import("node:fs");
+    fs.mkdirSync(${JSON.stringify(path.join(home, "data/state"))}, { recursive: true }); fs.writeFileSync(H.historyFile("x"), JSON.stringify({ query: "x", days: {} }));
+    let calls = 0; globalThis.fetch = async () => { calls++; throw new Error("no"); };
+    await H.fillHistory("x", { quick: true, pause: 0, log: () => {} }); console.log(calls);`;
+  t("20. while the setup download is still writing, the morning run leaves that search alone", () => eq(execFileSync("node", ["--input-type=module", "-e", script], { env: { ...process.env, RECEIPTS_HOME: home }, encoding: "utf8" }).trim(), "0"));
+}
+
+console.log("\n23. Likes and dislikes");
+{
+  const { addNote, likesText } = await import("../scripts/likes.mjs");
+  const ids = ["tesla", "k-pop"], items = [{ id: "tesla", name: "Tesla" }, { id: "k-pop", name: "K-pop" }];
+  let l = { notes: [] };
+  t("a like and a dislike are saved", () => { l = addNote(l, ids, "tesla", "like", "Cybercab  news", "2026-12-12").likes; l = addNote(l, ids, "all", "dislike", "price predictions", "2026-12-12").likes; eq(l.notes.length, 2); eq(l.notes[0].text, "Cybercab news"); });
+  t("unknown item, wrong kind, empty or too long: refused", () => { ok(addNote(l, ids, "teslaa", "like", "x").error); ok(addNote(l, ids, "all", "love", "x").error); ok(addNote(l, ids, "all", "like", "  ").error); ok(addNote(l, ids, "all", "like", "x".repeat(201)).error); });
+  t("the same note twice is kept once", () => eq(addNote(l, ids, "tesla", "like", "cybercab news").likes.notes.length, 2));
+  t("printed at the top of the stories, in plain words", () => { const x = likesText(l, items); ok(x.startsWith("WHAT THE USER LIKES") && x.includes("- Tesla: likes Cybercab news") && x.includes("- Everything: doesn't want price predictions"), x); });
+  t("notes for an item no longer followed are left out; none at all prints nothing", () => { eq(likesText(l, [{ id: "k-pop", name: "K-pop" }]).includes("Tesla"), false); eq(likesText({ notes: [] }, items), ""); });
+}
+
+console.log("\n24. Pages that are never news");
+{
+  const { searchQuery, isNotNews, parseItems } = await import("../scripts/news_counts.mjs");
+  t("price widgets, converters and betting pages are dropped", () => ["1 FROG to ETH - FROGCOIN to Ethereum Live Exchange Rate", "ETH price range on Dec 12, 2026 at 7am EST Prediction Market",
+    "Ethereum price Today at 7:00 am ET Prediction & Odds - Ethereum", "Equinor ASA (EQNR.OL) stock price, news, quote and history", "HKD At Par Price, HKDAP Price, Live Charts, and Marketcap - Coinbase"].forEach(x => ok(isNotNews(x), x)));
+  t("real news about prices, rates and prediction markets is kept", () => ["Crude Oil Price Today: Brent Falls to $89", "Polymarket prediction market draws record bets", "Rupee exchange rate hits record low",
+    "Kids lost $17M while institutions made $200M: inside NYC's case against prediction markets"].forEach(x => ok(!isNotNews(x), x)));
+  t("the search excludes them, except words the user searches for", () => { ok(searchQuery("Ethereum").includes('-"prediction market"')); ok(!searchQuery("prediction markets").includes('-"prediction market"')); ok(!searchQuery("rupee exchange rate").includes("exchange rate\" ")); });
+  t("titles with line breaks become one line", () => eq(parseItems("<rss><item><title>BTS photos\n\nCourtesy: x - Facebook</title><source>Facebook</source><link>u</link><pubDate>Thu, 10 Dec 2026 10:00:00 GMT</pubDate></item></rss>")[0].title, "BTS photos Courtesy: x"));
+}
+
+console.log("\n25. Names: the outlet counts as a source");
+{
+  const { checkLines } = await import("../scripts/digest.mjs");
+  const prep = { items: [{ id: "t", name: "Tesla", stories: [{ id: "t-1", title: "After SpaceX-Tesla Merger Talks Fail, Musk Fans Feel Betrayed", outlet: "WSJ", published: "2026-12-12T10:00:00Z" }] }] };
+  t("\"the WSJ reports\" passes, another paper does not", () => { eq(checkLines(prep, { items: { t: [{ text: "SpaceX-Tesla merger talks ended, the WSJ reports.", stories: ["t-1"] }] } }), []); ok(checkLines(prep, { items: { t: [{ text: "SpaceX-Tesla merger talks ended, Reuters reports.", stories: ["t-1"] }] } }).length); });
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
