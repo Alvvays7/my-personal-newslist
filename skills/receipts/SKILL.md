@@ -23,6 +23,7 @@ Which part to use:
 - No `~/.receipts/watchlist.json` yet, or "change what I follow" → **1. Setup**
 - "What's my news?", "what happened yesterday?" → **2. Morning news**
 - "This is nice", "less gossip", "no more X", "keep it short", "what do you know I like?" → **3. Likes and dislikes**
+- "Tell me more about that", "why did that happen?" about a line → **4. Tell me more**
 - A fact-checked briefing, spike watch every 30 minutes, or the news feed page → read `EXTRAS.md` next to this file.
 
 ## 1. Setup (once; again to change what they follow)
@@ -100,3 +101,16 @@ The user can react any time, in any words. Save it so every later morning follow
    with `prep --again` (no download; redoes the latest news with the same stories).
 Notes change which stories get a line and their order, never the rules: no advice, numbers and names only from the
 headlines, plain words, at most 5 lines per item.
+
+## 4. Tell me more
+Answer only from real headlines, checked like the lines. Never from memory.
+1. Find the line (the latest digest folder; item id and line number as in its lines.json), then:
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/more.mjs" show <folder> <item id> <line> --search "<2-4 words for the event>"`.
+   It lists the line's stories, related ones from that day and a fresh 3-day search, with ids m-1, m-2...
+2. Write `<folder>/more_lines.json`: `{ "lines": [ { "text": "...", "stories": ["m-1", "m-4"] } ] }`. Up to 6
+   lines, same rules as the news lines: numbers and names only from those headlines, at most 16 words, no advice.
+   Don't repeat the line itself; add what it left out (where, when, how big, what comes next).
+3. "Why?": give a reason only if a headline states it, and say who ("Reuters says..."). If none does, say plainly
+   "The headlines don't say why." Never guess a cause; code can't check this one, so be strict.
+4. `node "${CLAUDE_PLUGIN_ROOT}/scripts/more.mjs" check <folder>`. If REFUSED, fix the lines it names. Reply with
+   what it prints (each line links its source).

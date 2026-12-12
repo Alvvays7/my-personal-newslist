@@ -517,5 +517,25 @@ console.log("\n28. Shorter news: top today, length setting, quiet items folded")
   t("the length shows at the top of the stories", () => ok(likesText({ notes: [], max_lines: 2 }, []).includes("at most 2 lines per item")));
 }
 
+console.log("\n29. Tell me more: answers only from headlines, checked like the lines");
+{
+  globalThis.__ln = await import("../scripts/digest.mjs");
+  const { relatedStories, numberStories, checkMore } = await import("../scripts/more.mjs");
+  const st = (id, title) => ({ id, title, outlet: "O", url: "https://x/" + id, published: "2026-12-11T10:00:00Z" });
+  const item = { id: "t", name: "Tesla", stories: [st("t-1", "Tesla launches Cybercab rides in Miami"), st("t-2", "Miami Cybercab fleet set to reach 300"), st("t-3", "Tesla sales rise in Europe")] };
+  const rel = relatedStories(item, { text: "Cybercab rides began in Miami.", stories: ["t-1"] });
+  t("the line's own stories first, then related ones from the same day (not unrelated ones)", () => eq(rel.map(s => s.id), ["t-1", "t-2"]));
+  const more = { item_name: "Tesla", stories: numberStories(rel) };
+  t("stories are numbered m-1, m-2... and repeats kept once", () => { eq(more.stories.map(s => s.id), ["m-1", "m-2"]); eq(numberStories([...rel, rel[0]]).length, 2); });
+  t("a right answer passes", () => eq(checkMore(more, { lines: [{ text: "The Miami fleet is set to reach 300.", stories: ["m-2"] }] }), []));
+  t("a made-up number or name is refused", () => { ok(checkMore(more, { lines: [{ text: "The Miami fleet is set to reach 500.", stories: ["m-2"] }] }).length); ok(checkMore(more, { lines: [{ text: "The Miami fleet now faces Waymo.", stories: ["m-2"] }] }).length); });
+  t("a two-word name at the start is checked too (Real Madrid); \"The FTC\" and \"Scientists say\" are fine", () => {
+    const { lineNames } = globalThis.__ln;
+    eq(lineNames("Real Madrid's Courtois says City must pay."), ["Real", "Madrid", "Courtois", "City"]);
+    eq(lineNames("The FTC pushed back on DC's lawsuit."), ["FTC", "DC"]); eq(lineNames("Scientists may explain the red dots."), []);
+  });
+  t("no lines or more than 6 is refused", () => { ok(checkMore(more, { lines: [] }).length); ok(checkMore(more, { lines: Array(7).fill({ text: "Cybercab rides began.", stories: ["m-1"] }) }).length); });
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

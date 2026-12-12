@@ -220,3 +220,7 @@ flags never appear if the first headline download never runs (no slow catch-up);
 - Shorter news (2026-12-12, missing #3): "Top today" = up to 3 pointers to checked lines, shown first (no new text);
   "keep it short" -> likes.mjs length 1-5, enforced by the build; items with nothing new folded into one line.
   Real day (5 items): 23 story lines / 37 on screen -> length 2: 11 lines incl. top 3 / 27 on screen.
+- Tell me more (2026-12-12, missing #4): scripts/more.mjs show/check. Stories = the line's own + related ones that
+  day + a fresh 3-day search; the answer is checked with the line rules. Real (Cybercab Miami): 46 stories; a made-up
+  500 (headline: 300) and "Waymo" were refused. Not checkable by code: causes written only in words (skill rule).  Name check now also checks a first word that starts a two-word name ("Real Madrid", "Max Verstappen"): on ~100 real
+  lines, 2 real slips caught, 0 false refusals. A one-word name as the very first word is still not checked.

@@ -112,10 +112,14 @@ const NAME_SKIP = new Set(("jan feb mar apr may jun jul aug sep sept oct nov dec
 // lower-case words of a text, possessives and dots removed ("Webb's" -> webb, "U.S." -> us); hyphens split
 export const nameWords = t => t.normalize("NFC").replace(/[’']s\b/g, "").replace(/\./g, "").split(/[^\p{L}\p{M}\p{N}&]+/u).filter(Boolean).map(w => w.toLowerCase());
 // the names in a line: words starting with a capital (not the first word, unless it is an acronym), months/days skipped
+const STARTERS = new Set("the a an this that these those its his her their our new top big last next more most some many two three few one".split(" "));
 export function lineNames(text) {
   const toks = text.normalize("NFC").replace(/[’']s\b/g, "").replace(/\b([A-Z])\.(?=[A-Z]\.)/g, "$1").replace(/\./g, (m, i, s) => /[A-Z]/.test(s[i - 1] || "") && /[A-Z]/.test(s[i + 1] || "") ? "" : m)
     .split(/[^\p{L}\p{M}\p{N}&]+/u).filter(Boolean);
-  return toks.filter((w, i) => /^\p{Lu}/u.test(w) && (i > 0 || /^\p{Lu}{2,}$/u.test(w)) && !NAME_SKIP.has(w.toLowerCase()));
+  // the first word counts when it is an acronym, or starts a two-word name ("Real Madrid", "Max Verstappen");
+  // a one-word name at the very start ("Waymo is...") can't be told from "Scientists say..." and is not checked
+  const firstIsName = w => /^\p{Lu}{2,}$/u.test(w) || (toks[1] && /^\p{Lu}/u.test(toks[1]) && !STARTERS.has(w.toLowerCase()));
+  return toks.filter((w, i) => /^\p{Lu}/u.test(w) && (i > 0 || firstIsName(w)) && !NAME_SKIP.has(w.toLowerCase()));
 }
 // same name allowing small spelling changes: Japan/Japanese, Europe/European, Venezuela/Venezuelans, Man/Manchester
 export const sameName = (a, b) => { a = a.toLowerCase(); b = b.toLowerCase(); if (a === b) return true;
