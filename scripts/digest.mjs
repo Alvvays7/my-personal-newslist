@@ -234,24 +234,32 @@ export const windowText = prep => prep.since && Date.parse(prep.generated_at) - 
   ? `New since you last asked (${whenText(prep.since)})` : prep.hours >= 48 ? `Last ${Math.round(prep.hours / 24)} days` : `Last ${prep.hours} hours`;
 // simple mode (default): the price alone next to the name ("Silver · $43.29"); the full line (moves, source, date)
 // is in detailed mode and always on the page. A price over 3 days old still says how old.
+// simple: no links, sources or times in the chat (they are on the page and "links" gives them); a catch-up says how
+// many days it covers. One plain topic flag, only on an item that has lines.
+export function plainFlags(flags) {
+  const fresh = flags.filter(x => x.new);
+  return fresh.filter(x => !fresh.some(y => y !== x && y.term.length > x.term.length && y.term.includes(x.term))).slice(0, 1);
+}
+export const plainTopicLine = x => `⚡ Lots of news today about "${x.term}".`;
 export function renderMd(prep, lines, { detailed = false } = {}) {
-  let md = `# Your news: ${dayName(prep.generated_at)}\n_${windowText(prep)}. Tap a line's link to read the original._\n`;
-  const link = (i, l) => { const first = i.stories.find(s => s.id === l.stories[0]); return `[read](${first.url})${l.stories.length > 1 ? ` (+${l.stories.length - 1} more)` : ""}`; };
+  const sub = detailed ? `${windowText(prep)}. Tap a line's link to read the original.` : prep.hours >= 48 && !(prep.since && Date.parse(prep.generated_at) - Date.parse(prep.since) <= prep.hours * 3600e3) ? `Catching up on the last ${Math.round(prep.hours / 24)} days.` : "";
+  let md = `# Your news: ${dayName(prep.generated_at)}\n${sub ? `_${sub}_\n` : ""}`;
+  const link = (i, l) => { if (!detailed) return ""; const first = i.stories.find(s => s.id === l.stories[0]); return ` [read](${first.url})${l.stories.length > 1 ? ` (+${l.stories.length - 1} more)` : ""}`; };
   const top = (lines.top || []).map(t => { const i = prep.items.find(x => x.id === t.item); return { i, l: lines.items[t.item][t.line - 1] }; });
-  if (top.length) md += `\n## Top today\n` + top.map(({ i, l }, n) => `${n + 1}. ${i.name}: ${l.text} ${link(i, l)}`).join("\n") + "\n";
+  if (top.length) md += `\n## Top today\n` + top.map(({ i, l }, n) => `${n + 1}. ${i.name}: ${l.text}${link(i, l)}`).join("\n") + "\n";
   const quiet = [];
   for (const i of prep.items) {
-    const arr = lines.items[i.id] || [], flags = (i.topics && i.topics.topics) || [];
-    if (!arr.length) quiet.push(i.name);
-    if (!arr.length && !i.price && !flags.length) continue; // folded into the "Nothing new" line
+    const arr = lines.items[i.id] || [], all = (i.topics && i.topics.topics) || [];
+    const flags = detailed ? all : arr.length ? plainFlags(all) : [];
+    // simple: a quiet item is only named in the "Nothing new" line, with its price ("Silver $43.29")
+    if (!arr.length) quiet.push(!detailed && i.price ? `${i.name} ${shortPrice(i.price, Date.parse(prep.generated_at))}` : i.name);
+    if (!arr.length && (!detailed || (!i.price && !flags.length))) continue;
     if (detailed || !i.price) { md += `\n**${i.name}**\n`; if (i.price) md += `_${priceLine(i.price, Date.parse(prep.generated_at))}_\n`; }
     else md += `\n**${i.name}** · ${shortPrice(i.price, Date.parse(prep.generated_at))}\n`;
-    for (const x of flags) md += `${topicLine(x, i.name)}\n`;
-    for (const l of arr) md += `- ${l.text} ${link(i, l)}\n`;
+    for (const x of flags) md += `${detailed ? topicLine(x, i.name) : plainTopicLine(x)}\n`;
+    for (const l of arr) md += `- ${l.text}${link(i, l)}\n`;
   }
   if (quiet.length) md += `\n_Nothing new worth your time: ${quiet.join(", ")}._\n`;
-  const src = priceSources(prep.items.map(i => i.price));
-  if (!detailed && src) md += `\n_Prices: ${src}._\n`;
   return md;
 }
 
@@ -370,5 +378,16 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     fs.mkdirSync(path.dirname(shownFile()), { recursive: true });
     fs.writeFileSync(shownFile(), JSON.stringify(addShown(loadShown(), prep, lines, Date.now())));
     console.log(`wrote ${dir}/digest.md and digest.html`);
-  } else { console.error("usage: node scripts/digest.mjs prep [hours] | build <dir>"); process.exit(1); }
+  } else if (cmd === "links") {
+    // "send me the links": each line of a built news with its stories' links (optionally one item)
+    const dir = path.resolve(arg), want = process.argv[4];
+    const prep = readJson(path.join(dir, "stories.json")), lines = readJson(path.join(dir, "lines.json"));
+    for (const i of prep.items) {
+      if (want && i.id !== want) continue;
+      for (const l of lines.items[i.id] || []) {
+        console.log(`${i.name}: ${l.text}`);
+        for (const id of l.stories) { const st = i.stories.find(x => x.id === id); if (st) console.log(`  ${st.outlet || "link"}: ${st.url}`); }
+      }
+    }
+  } else { console.error("usage: node scripts/digest.mjs prep [hours] | build <dir> | links <dir> [item]"); process.exit(1); }
 }

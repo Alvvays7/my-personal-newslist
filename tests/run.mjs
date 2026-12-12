@@ -578,11 +578,22 @@ console.log("\n31. Simple news by default, detailed on request");
     { id: "btc", name: "Bitcoin", stories: [st("btc-1", "Bitcoin rebounds toward $48K")], price: btc } ] };
   const lines = { items: { silver: [{ text: "Gold and silver prices tumbled as crude oil fell 7%.", stories: ["silver-1"] }], btc: [{ text: "Bitcoin rebounded toward $48K.", stories: ["btc-1"] }] } };
   const simple = renderMd(prep, lines), detailed = renderMd(prep, lines, { detailed: true });
-  t("simple: name and price on one line, no moves, sources once at the end", () => {
+  t("simple: name and price only; no moves, sources, dates, times or links in the chat", () => {
     ok(simple.includes("**Silver** · $43.29\n")); ok(!simple.includes("down 1.4%")); ok(!simple.includes("1 week"));
-    ok(simple.trim().endsWith("_Prices: Yahoo Finance, Dec 11 · CoinGecko, Dec 13._"));
+    ok(!simple.includes("Yahoo")); ok(!simple.includes("CoinGecko")); ok(!simple.includes("http")); ok(!simple.includes("[read]")); ok(!simple.includes("Last 24 hours"));
   });
-  t("detailed: the full price line as before", () => { ok(detailed.includes("down 1.4% since Dec 10")); ok(!detailed.includes("_Prices:")); });
+  t("detailed: the full price line and links as before", () => { ok(detailed.includes("down 1.4% since Dec 10")); ok(detailed.includes("[read](https://example.com/btc-1)")); });
+  t("simple: a quiet item with a price is named once, in the Nothing new line, with its price", () => {
+    const m = renderMd(prep, { items: { silver: [], btc: lines.items.btc } }); ok(!m.includes("**Silver**")); ok(m.includes("_Nothing new worth your time: Silver $43.29._"));
+  });
+  t("a catch-up still says how many days it covers", () => ok(renderMd({ ...prep, hours: 72 }, lines).includes("_Catching up on the last 3 days._")));
+  t("simple topic flag: one plain line without percentages, the longer phrase kept, only when the item has lines", () => {
+    const fl = [{ term: "astra", new: true, share: 0.81, base_share: 0.1 }, { term: "launches astra", new: true, share: 0.49, base_share: 0.02 }];
+    const p2 = { ...prep, items: [{ ...prep.items[1], topics: { topics: fl } }, { id: "ai", name: "New AI models", stories: [], price: null, topics: { topics: fl } }] };
+    const m = renderMd(p2, { items: { btc: lines.items.btc, ai: [] } });
+    ok(m.includes('⚡ Lots of news today about "launches astra".')); ok(!m.includes("%")); eq(m.split("⚡").length - 1, 1);
+    ok(renderMd(p2, { items: { btc: lines.items.btc, ai: [] } }, { detailed: true }).includes("81%"));
+  });
   t("the page: short price in the heading, source and date under the item", () => { const h = renderHtml(prep, lines); ok(h.includes('Silver <span class="sp">$43.29</span>')); ok(h.includes("price: Yahoo Finance, Dec 11")); ok(renderHtml(prep, lines, { detailed: true }).includes("down 1.4%")); });
   t("the (parked) notification still reads items when a price sits beside the name", () => eq(notifyText(simple).long.split("\n")[0], "Silver: Gold and silver prices tumbled as crude oil fell 7%."));
   t("a 4th line is refused in simple mode", () => ok(checkLines(prep, { items: { ...lines.items, btc: Array(4).fill(lines.items.btc[0]) } }, 3).some(p => p.includes("max 3"))));

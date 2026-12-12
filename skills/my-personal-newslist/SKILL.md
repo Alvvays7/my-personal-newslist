@@ -22,6 +22,7 @@ Rules:
 Which part to use:
 - No `~/.my-personal-newslist/watchlist.json` yet, or "change what I follow" → **1. Setup**
 - "What's my news?", "what happened yesterday?" → **2. Morning news**
+- "Send me the links", "where's that from?" → **2. Morning news**, step 5
 - "This is nice", "less gossip", "no more X", "keep it short", "what do you know I like?" → **3. Likes and dislikes**
 - "Tell me more about that", "why did that happen?" about a line → **4. Tell me more**
 - A fact-checked briefing, spike watch every 30 minutes, or the news feed page → read `EXTRAS.md` next to this file.
@@ -82,6 +83,10 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
      - No figures except the item's own price or a big plain fact ("first in 40 years"): no percentages, test
        scores, fund flows, sales targets, holder losses. Keep the event, drop the number.
      - No market plumbing: ETF flows, on-chain data, analyst metrics, "addresses", "paper losses".
+     - Test each story: would someone who follows this casually care tomorrow? Yes: the thing itself changes (a big
+       price swing, a new law or ban, a hack, an upgrade, a launch, a result, a big first). No: one company's side
+       move that changes nothing for the item (a fund dropped or filed, a firm or person buying, selling or moving
+       coins or shares, a partnership, a hire), unless the headlines say it moved the price.
      - No jargon. If a line needs explaining, say it in plain words or drop it.
      - No "X says" when a company talks about itself or its own product: "Astra is rated a critical cyber risk",
        not "OpenAI rates Astra 'Critical' for cyber risk, OpenAI says". Keep who said it only when it changes the
@@ -100,10 +105,13 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    - If 3 or more items have lines, add `"top"`: the day's 1-3 biggest lines across all items, as pointers to
      lines you wrote: `"top": [{ "item": "tesla", "line": 1 }, { "item": "k-pop", "line": 2 }]`. Shown first.
 3. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" build <folder>`. If it says REFUSED, fix only the lines it names and build again.
-4. Reply in the chat with `<folder>/digest.md` exactly as written (the news itself, not a summary of it), then at most
-   one short line: "Links to every story: <folder>/digest.html". Nothing else after the news: no notes on searches,
-   sources, scores, the topic flag, files or downloads. Only if something broke that the user will notice (a price
-   missing, an item with no news because a search failed), say it in one plain sentence.
+4. Reply in the chat with `<folder>/digest.md` exactly as written: copy it, don't reformat it, don't add sources,
+   dates or links. Nothing before or after it: no notes on searches, sources, scores, the topic flag, files, links
+   or downloads. Only if something broke that the user will notice (a price missing, an item with no news because a
+   search failed), add one plain sentence.
+5. "Send me the links" / "where's that from?" / "source?": `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" links <folder> [item id]`
+   prints each line with its stories' outlets and links; give them the ones they asked for. Prices: say where it's
+   from and its date (shown on the page `<folder>/digest.html`, which also has every link).
 
 ## 3. Likes and dislikes
 The user can react any time, in any words. Save it so every later morning follows it.

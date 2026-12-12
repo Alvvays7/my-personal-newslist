@@ -236,3 +236,7 @@ flags never appear if the first headline download never runs (no slow catch-up);
   price alone beside the name (sources and dates once at the end), nothing technical after the news. Detailed mode
   (likes.mjs detail detailed): up to 5 lines, figures, full price line; asked at setup. City price pages filtered
   (61/98 silver stories). Fresh-agent rerun of Dec 13 passed the build first time with 11 lines.
+- Even plainer (2026-12-13, owner's notes on the 01:19 run): the chat has no sources, dates, times or links (page and
+  "send me the links" via digest.mjs links); topic flag is one plain line, no percentages, only with lines; quiet
+  items folded with their price; "casual reader tomorrow" test drops side moves (fund dropped, coins moved). Claude
+  must paste digest.md as written. CLAUDE.md source rule notes the page/on-request exception.

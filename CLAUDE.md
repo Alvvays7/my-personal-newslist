@@ -18,7 +18,7 @@ Other modes share the same engine and data format: Receipts ("is this true?", cl
 - Global audience. Nothing specific to one country.
 - Free and very cheap. Runs on the user's own Claude/Codex. No server, no database, no hosting bill, no accounts, no browser extension.
 - Only real data from a named source (FRED, World Bank, CoinGecko, GDELT, etc.). Never invent or estimate a number. Do not interpolate gaps: show them as gaps.
-- Every output shows series name, source and date retrieved.
+- Every output shows series name, source and date retrieved. (Owner, 2026-12-13: in simple news the chat shows the price alone; source, date and links are on the page and given on request.)
 - Recompute every number in code before it goes out. If output and raw data disagree, the build fails. (scripts/verify.mjs; tests: `node tests/run.mjs`, must stay ALL PASSED before any change is done.)
 - Fact-check labels (news): VERIFIED, PARTLY VERIFIED, UNVERIFIED, DISPUTED, OPINION. Full rules in FACTCHECK.md (approved). Receipts verdicts: TRUE, MOSTLY TRUE, MISLEADING, MOSTLY FALSE, FALSE, CAN'T TELL (rules in RECEIPTS_RULES.md, approved). If data can't answer, say so.
 - Say plainly what each series measures and what it does not.
