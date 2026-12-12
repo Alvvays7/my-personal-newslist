@@ -56,7 +56,10 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
 
 ## 2. Morning news
 1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" prep --fetch` (about 10 seconds per item; in the first days up to
-   30 seconds per item while the topic flag catches up. Tell the user it's coming if it will take over a minute). It prints a folder like `~/.receipts/data/digest/2026-12-12`,
+   30 seconds per item while the topic flag catches up. Tell the user it's coming if it will take over a minute).
+   It shows what's new since they last asked. Away over a day? It catches up by itself (up to 7 days; about 8 seconds
+   per missed day per item; say so first). "Catch me up on the week" / "last 3 days": `prep 168 --fetch` / `prep 72 --fetch`
+   (hours). Over 24 hours each item lists at most 150 stories, spread evenly over the days: pick the biggest events. It prints a folder like `~/.receipts/data/digest/2026-12-12`,
    each item's price line and any topic flag (both made by code and shown on the page; don't rewrite them).
    Read `<folder>/stories.txt`: every story of the last 24 hours, per item, with ids. If it starts with
    WHAT THE USER LIKES, follow it when choosing and ordering stories (it never overrides the rules below).

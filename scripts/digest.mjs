@@ -62,6 +62,23 @@ export function addShown(shown, prep, lines, nowMs) {
   return { builds: [...keep, { at: prep.generated_at, urls, lines: told }] };
 }
 
+export const MAX_HOURS = 7 * 24, MAX_STORIES = 150;
+// pure: the window in hours. asked: the user's number of hours (or null); gap: ms since they last asked (or null)
+export function catchUpHours(asked, gap) {
+  if (asked) return Math.min(Math.max(Math.round(asked), 1), MAX_HOURS);
+  if (gap && gap > 24 * 3600e3) return Math.min(Math.ceil(gap / 3600e3), MAX_HOURS);
+  return 24;
+}
+// pure: the calendar days (UTC, oldest first) to fetch one by one, beyond the last 24 hours the normal search covers
+export function missedDays(nowMs, hours) {
+  if (hours <= 24) return [];
+  const out = [];
+  for (let t = nowMs - hours * 3600e3; t < nowMs - 24 * 3600e3 + 864e5; t += 864e5) {
+    const d = new Date(Math.min(t, nowMs - 24 * 3600e3)).toISOString().slice(0, 10);
+    if (!out.includes(d)) out.push(d);
+  }
+  return out;
+}
 export function prepStories(feed, watchlist, nowMs, hours = 24, seen = { urls: new Set(), since: null, told: [] }) {
   const byItem = {};
   for (const i of watchlist.items) byItem[i.id] = [];
@@ -74,6 +91,7 @@ export function prepStories(feed, watchlist, nowMs, hours = 24, seen = { urls: n
   const out = { generated_at: new Date(nowMs).toISOString().replace(/\.\d+Z$/, "Z"), hours, since: seen.since, told: seen.told, items: [] };
   for (const i of watchlist.items) {
     const list = byItem[i.id].sort((a, b) => (a.published < b.published ? 1 : -1))
+      .filter((s, n, all) => all.length <= MAX_STORIES || Math.floor(n * MAX_STORIES / all.length) !== Math.floor((n - 1) * MAX_STORIES / all.length)) // long windows: an even sample over time
       .map((s, n) => ({ id: `${i.id}-${n + 1}`, title: s.title, outlet: s.outlet, url: s.url, published: s.published }));
     out.items.push({ id: i.id, name: i.name, stories: list });
   }
@@ -192,8 +210,8 @@ const localDate = ms => { const d = new Date(ms); return `${d.getFullYear()}-${S
 
 // "Dec 12, 08:05" in the user's own time zone
 export const whenText = iso => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-export const windowText = prep => prep.since && Date.parse(prep.generated_at) - Date.parse(prep.since) < prep.hours * 3600e3
-  ? `New since you last asked (${whenText(prep.since)})` : `Last ${prep.hours} hours`;
+export const windowText = prep => prep.since && Date.parse(prep.generated_at) - Date.parse(prep.since) <= prep.hours * 3600e3
+  ? `New since you last asked (${whenText(prep.since)})` : prep.hours >= 48 ? `Last ${Math.round(prep.hours / 24)} days` : `Last ${prep.hours} hours`;
 export function renderMd(prep, lines) {
   let md = `# Your news: ${dayName(prep.generated_at)}\n_${windowText(prep)}. Tap a line's link to read the original._\n`;
   for (const i of prep.items) {
@@ -239,7 +257,10 @@ ${sections}
 if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
   const [cmd, arg] = process.argv.slice(2);
   if (cmd === "prep") {
-    const now = Date.now(), hours = +arg || 24;
+    // the window: what the user asked for (prep 72 = 3 days), else since they last asked if that is over a day ago
+    // (up to 7 days: "what did I miss?"), else the last 24 hours
+    const now = Date.now(), lastAt = seenBefore(loadShown(), process.argv.includes("--again")).since;
+    const hours = catchUpHours(+arg || null, lastAt ? now - Date.parse(lastAt) : null);
     const feedFile = path.join(HOME, "data/state/feed.json");
     const todaySample = {};
     if (process.argv.includes("--fetch")) {
@@ -253,6 +274,18 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
           console.error(`fetched "${q}": ${got.length}${got.length >= 100 ? " (Google's cap: a 100-story sample of the day)" : ""}`); }
         catch (e) { console.error(`fetch failed for "${q}": ${e.message}`); }
         await new Promise(r => setTimeout(r, 8000));
+      }
+      // days away: one search per missed day (Google gives 100 per search; a week-long search skips whole days)
+      const days = missedDays(now, hours);
+      if (days.length) {
+        const { fetchDayItems } = await import("./headlines.mjs");
+        const searches = wl.items.reduce((n, i) => n + (i.news_queries || []).length + (i.themes || []).length, 0);
+        console.error(`catching up ${days.length} more day(s): about ${Math.ceil(days.length * searches * 8 / 60)} min more (longer if Google asks us to slow down)`);
+        for (const i of wl.items) for (const q of [...(i.news_queries || []), ...(i.themes || [])]) for (const d of days) {
+          try { const got = await fetchDayItems(q, d); addToFeed(got, { item: i.id, query: q }, new Date().toISOString().replace(/\.\d+Z$/, "Z")); }
+          catch (e) { console.error(`fetch failed for "${q}" on ${d}: ${e.message} (left as a gap)`); }
+          await new Promise(r => setTimeout(r, 8000));
+        }
       }
     }
     if (!fs.existsSync(feedFile)) { console.error("No saved stories yet. Run this again with --fetch: node \"" + fileURLToPath(import.meta.url) + "\" prep --fetch"); process.exit(1); }
@@ -273,7 +306,7 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     for (const i of prep.items) {
       const t = todaySample[i.id]; i.topics = null;
       if (!t) continue;
-      const h = await fillHistory(t.query, { nowMs: now, quick: true });
+      const h = await fillHistory(t.query, { nowMs: now, quick: true, maxDays: hours > 24 ? 0 : undefined }); // a catch-up run is long enough already
       fs.writeFileSync(path.join(dir, "raw", `today_${slug(t.query)}.json`), JSON.stringify(t));
       fs.writeFileSync(path.join(dir, "raw", `headlines_${slug(t.query)}.json`), JSON.stringify(h));
       i.topics = markNew(computeTopics(t.items, h, Date.parse(prep.generated_at), t.query), seen, localDate(now));

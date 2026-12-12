@@ -478,5 +478,21 @@ console.log("\n26. Only what's new since you last asked");
   t("the first ask ever is unchanged (last 24 hours)", () => eq(windowText(prepStories(feed, wl, now)), "Last 24 hours"));
 }
 
+console.log("\n27. What did I miss: catching up after days away");
+{
+  const { catchUpHours, missedDays, prepStories, windowText } = await import("../scripts/digest.mjs");
+  const H = 3600e3, now = Date.parse("2026-12-12T18:00:00Z");
+  t("asked again within a day: last 24 hours", () => { eq(catchUpHours(null, 5 * H), 24); eq(catchUpHours(null, null), 24); });
+  t("away 3 days: since then; away 10 days: 7 days at most", () => { eq(catchUpHours(null, 72 * H), 72); eq(catchUpHours(null, 240 * H), 168); });
+  t("asked for a number of hours: that, up to 7 days", () => { eq(catchUpHours(72, 2 * H), 72); eq(catchUpHours(1000, null), 168); });
+  t("one search per missed day, beyond the normal last 24 hours", () => { eq(missedDays(now, 24), []); eq(missedDays(now, 72), ["2026-12-09", "2026-12-10", "2026-12-11"]); });
+  t("long windows: at most 150 stories per item, spread over the days", () => {
+    const stories = {}; for (let k = 0; k < 400; k++) stories["s" + k] = { title: "T" + k, outlet: "O", url: "u" + k, published: new Date(now - k * 0.15 * H).toISOString(), matches: [{ item: "t" }] };
+    const p = prepStories({ stories }, { items: [{ id: "t", name: "T" }] }, now, 72);
+    eq(p.items[0].stories.length, 150); ok(Date.parse(p.items[0].stories.at(-1).published) < now - 50 * H, "oldest day missing");
+  });
+  t("the header says days", () => eq(windowText({ hours: 72, since: null, generated_at: "2026-12-12T18:00:00Z" }), "Last 3 days"));
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

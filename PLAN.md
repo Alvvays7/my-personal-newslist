@@ -213,3 +213,7 @@ flags never appear if the first headline download never runs (no slow catch-up);
   7 days); the next prep leaves them out and gives Claude last time's lines. Real run: second ask had F1 110 -> 30,
   K-pop 104 -> 2 stories; "Musk calls merger rumors fake news" came through as a follow-up to "talks called off".
   prep --again redoes the latest news (after a like). A second ask the same day gets its own folder (<date>_HHMM).
+- What did I miss (2026-12-12, missing #2): away over a day, prep catches up since the last ask (max 7 days), or the
+  user asks for hours (prep 72). A week-long Google search is lopsided (Tesla when:7d: 43 stories Dec 7, 2 Dec 12),
+  so it searches one day at a time. Real 3-day run: 150 stories per item spread over 4 days (Tesla 23/43/51/33),
+  3 min for 5 items (flag catch-up skipped on long runs). Still: the price line shows only the last day's move.
