@@ -224,3 +224,7 @@ flags never appear if the first headline download never runs (no slow catch-up);
   day + a fresh 3-day search; the answer is checked with the line rules. Real (Cybercab Miami): 46 stories; a made-up
   500 (headline: 300) and "Waymo" were refused. Not checkable by code: causes written only in words (skill rule).  Name check now also checks a first word that starts a two-word name ("Real Madrid", "Max Verstappen"): on ~100 real
   lines, 2 real slips caught, 0 false refusals. A one-word name as the very first word is still not checked.
+- Price context (2026-12-12, missing #5): price line adds 1 week / 1 month / 1 year change, from the same saved
+  download (Yahoo 10y, FRED full, CoinGecko 365-day history: 1 extra request per coin), recomputed at build. Last
+  real price on or before each date; none within 7 days = "no data". CoinGecko's free history starts a day short of
+  a year: shown as "since Dec 13, 2025". Real: Tesla down 15.0% 1 week / 21.9% 1 year; Shiba Inu tiny prices OK.

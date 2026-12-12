@@ -537,5 +537,21 @@ console.log("\n29. Tell me more: answers only from headlines, checked like the l
   t("no lines or more than 6 is refused", () => { ok(checkMore(more, { lines: [] }).length); ok(checkMore(more, { lines: Array(7).fill({ text: "Cybercab rides began.", stories: ["m-1"] }) }).length); });
 }
 
+console.log("\n30. Price context: 1 week, 1 month, 1 year");
+{
+  const { periodChanges, priceLine } = await import("../scripts/prices.mjs");
+  const days = []; for (let k = 400; k >= 0; k--) days.push({ date: new Date(Date.parse("2026-12-11") - k * 864e5).toISOString().slice(0, 10), value: 100 + (400 - k) * 0.1 });
+  const p = periodChanges(days, "2026-12-11", 140);
+  t("each change uses the real price on that date", () => { eq(p.map(x => x.label), ["1 week", "1 month", "1 year"]); eq(p[0].from, "2026-12-04"); eq(p[2].from, "2025-12-11"); eq(p[0].pct, +((140 / days.find(d => d.date === "2026-12-04").value - 1) * 100).toFixed(2)); });
+  t("a weekend or holiday uses the last price before it (never invented)", () => eq(periodChanges(days.filter(d => d.date !== "2026-12-04"), "2026-12-11", 140)[0].from, "2026-12-03"));
+  t("no price within 7 days of the date: shown as no data", () => { const gap = days.filter(d => d.date < "2026-11-01" || d.date > "2026-11-20"); eq(periodChanges(gap, "2026-12-11", 140)[1].pct, null); });
+  t("a free history starting a day late says its real start date, not \"1 year\"", () => eq(periodChanges(days.filter(d => d.date >= "2025-12-13"), "2026-12-11", 140)[2].label, "since Dec 13, 2025"));
+  t("the line reads plainly; a gap says so; all gaps are left out", () => {
+    const base = { source: "Yahoo Finance", value: 140, change_pct: 1, basis: "day", prev_date: "2026-12-10", as_of: "2026-12-11", currency: "USD" };
+    ok(priceLine({ ...base, periods: [{ label: "1 week", pct: 3.04 }, { label: "1 month", pct: null }, { label: "1 year", pct: -40 }] }, Date.parse("2026-12-12")).includes("1 week up 3.0%, 1 month no data, 1 year down 40.0%"));
+    eq(priceLine({ ...base, periods: [{ label: "1 week", pct: null }] }, Date.parse("2026-12-12")).includes("no data"), false);
+  });
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

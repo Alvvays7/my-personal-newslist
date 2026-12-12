@@ -17,6 +17,8 @@ export async function fetchPrices(watchlist, dir) {
   const errors = {};
   const cg = watchlist.items.filter(i => i.price && i.price.source === "coingecko").map(i => i.price.id);
   if (cg.length) try { await src.coingeckoPrices(cg, rawDir); } catch (e) { for (const i of watchlist.items) if (i.price && i.price.source === "coingecko") errors[i.id] = e.message; }
+  // a year of daily prices per coin, for the week / month / year changes (a failure only leaves those out)
+  for (const id of cg) { try { await src.coingeckoHistory(id, rawDir); } catch {} await new Promise(r => setTimeout(r, 1500)); }
   for (const i of watchlist.items) {
     if (!i.price || i.price.source === "coingecko") continue;
     try { i.price.source === "yahoo" ? await src.yahoo(i.price.id, rawDir) : await src.fred(i.price.id, rawDir); }
@@ -25,6 +27,21 @@ export async function fetchPrices(watchlist, dir) {
   const out = {};
   for (const i of watchlist.items) out[i.id] = errors[i.id] ? { error: errors[i.id] } : computePrice(i, rawDir);
   return out;
+}
+
+// pure: change over the last week, month and year, from a daily series [{date, value}] (oldest first).
+// Uses the last real value on or before each date (never invented); if none within 7 days of it, that one is a gap.
+export const PERIODS = [["1 week", d => d.setUTCDate(d.getUTCDate() - 7)], ["1 month", d => d.setUTCMonth(d.getUTCMonth() - 1)], ["1 year", d => d.setUTCFullYear(d.getUTCFullYear() - 1)]];
+export function periodChanges(series, asOf, value) {
+  return PERIODS.map(([label, back]) => {
+    const d = new Date(asOf + "T00:00:00Z"); back(d); const target = d.toISOString().slice(0, 10);
+    const before = series.filter(p => p.date <= target).at(-1);
+    if (before && (Date.parse(target) - Date.parse(before.date)) / 864e5 <= 7 && before.value) return { label, pct: r((value / before.value - 1) * 100, 2), from: before.date };
+    // a free history that starts a day or two after the date (CoinGecko: 365 days): say the real start date instead
+    const after = series.find(p => p.date > target);
+    if (after && (Date.parse(after.date) - Date.parse(target)) / 864e5 <= 2 && after.value) return { label: `since ${fdate(after.date)}, ${after.date.slice(0, 4)}`, pct: r((value / after.value - 1) * 100, 2), from: after.date };
+    return { label, pct: null };
+  });
 }
 
 // pure (reads only the saved files): the numbers for one item, or null for a topic
@@ -36,8 +53,11 @@ export function computePrice(item, rawDir) {
     if (!fs.existsSync(f)) return { error: "no CoinGecko download" };
     const p = JSON.parse(fs.readFileSync(f, "utf8"))[id];
     if (!p || typeof p.usd !== "number") return { error: `CoinGecko returned no price for "${id}"` };
+    const as_of = new Date(p.last_updated_at * 1000).toISOString().replace(/\.\d+Z$/, "Z");
+    const hf = path.join(rawDir, `coingecko_${id}_365d.json`); // full precision (tiny coins), not the 2-decimal parser
+    const hist = fs.existsSync(hf) ? JSON.parse(fs.readFileSync(hf, "utf8")).prices.map(([t, v]) => ({ date: new Date(t).toISOString().slice(0, 10), value: v })) : null;
     return { source: "CoinGecko", series: id, value: p.usd, change_pct: typeof p.usd_24h_change === "number" ? r(p.usd_24h_change, 2) : null,
-      basis: "24h", as_of: new Date(p.last_updated_at * 1000).toISOString().replace(/\.\d+Z$/, "Z"), currency: "USD" };
+      basis: "24h", as_of, currency: "USD", periods: hist ? periodChanges(hist, as_of.slice(0, 10), p.usd) : null };
   }
   const f = path.join(rawDir, source === "yahoo" ? `yahoo_${id}.json` : `fred_${id}.csv`);
   if (!fs.existsSync(f)) return { error: `no ${source} download` };
@@ -49,7 +69,7 @@ export function computePrice(item, rawDir) {
   const meta = source === "yahoo" ? JSON.parse(text).chart.result[0].meta : {};
   const cur = source === "yahoo" ? (meta.instrumentType === "INDEX" ? "points" : (meta.currency || "USD")) : "USD";
   return { source: source === "yahoo" ? "Yahoo Finance" : "FRED", series: id, value: b.value, prev: a.value, prev_date: a.date,
-    change_pct: r((b.value / a.value - 1) * 100, 2), basis: "day", as_of: b.date, currency: cur };
+    change_pct: r((b.value / a.value - 1) * 100, 2), basis: "day", as_of: b.date, currency: cur, periods: periodChanges(s, b.date, b.value) };
 }
 
 const money = (v, cur) => {
@@ -58,7 +78,7 @@ const money = (v, cur) => {
     : v.toLocaleString("en-US", { maximumSignificantDigits: 4 });
   return cur === "USD" ? "$" + n : `${n} ${cur}`;
 };
-// one plain line, e.g. "$46,495 · down 2.1% in 24h · CoinGecko, Dec 12"  /  "$84.21 · down 0.6% since Dec 5 · FRED, Dec 8"
+// one plain line, e.g. "$46,495 · down 2.1% in 24h · 1 week up 3.0%, 1 month down 8.1%, 1 year up 40.2% · CoinGecko, Dec 12"  /  "$84.21 · down 0.6% since Dec 5 · FRED, Dec 8"
 // nowMs: when the reader sees it. A daily price more than 3 days old (more than a weekend) says so.
 export const OLD_DAYS = 3;
 export function priceLine(p, nowMs = Date.now()) {
@@ -68,5 +88,7 @@ export function priceLine(p, nowMs = Date.now()) {
   // CoinGecko gives a moment: show the reader's local day. Daily series give a trading day: show it as is.
   const when = p.basis === "24h" ? (d => `${MON[d.getMonth()]} ${d.getDate()}`)(new Date(p.as_of)) : fdate(p.as_of);
   const age = p.basis === "day" ? Math.floor((nowMs - Date.parse(p.as_of + "T23:59:59Z")) / 864e5) + 1 : 0;
-  return `${money(p.value, p.currency)}${ch} · ${p.source}, as of ${when}${age > OLD_DAYS ? ` (${age} days old)` : ""}`;
+  const word = v => v > 0 ? `up ${Math.abs(v).toFixed(1)}%` : v < 0 ? `down ${Math.abs(v).toFixed(1)}%` : "flat";
+  const per = p.periods && p.periods.some(x => x.pct != null) ? ` · ${p.periods.map(x => `${x.label} ${x.pct == null ? "no data" : word(x.pct)}`).join(", ")}` : "";
+  return `${money(p.value, p.currency)}${ch}${per} · ${p.source}, as of ${when}${age > OLD_DAYS ? ` (${age} days old)` : ""}`;
 }
