@@ -6,6 +6,7 @@
 //   node scripts/likes.mjs add <item id | all> <like | dislike> "<what, in plain words>"
 //   node scripts/likes.mjs list
 //   node scripts/likes.mjs remove <number>
+//   node scripts/likes.mjs length <1-5>      at most this many lines per item (the build enforces it); 5 = default
 import fs from "node:fs";
 import path from "node:path";
 import { HOME, loadWatchlist } from "./watchlist.mjs";
@@ -14,7 +15,7 @@ export const LIKES = path.join(HOME, "likes.json");
 export const MAX_NOTES = 40, MAX_TEXT = 200;
 
 export function loadLikes(file = LIKES) {
-  try { const l = JSON.parse(fs.readFileSync(file, "utf8")); return Array.isArray(l.notes) ? l : { notes: [] }; } catch { return { notes: [] }; }
+  try { const l = JSON.parse(fs.readFileSync(file, "utf8")); return Array.isArray(l.notes) ? l : { ...l, notes: [] }; } catch { return { notes: [] }; }
 }
 
 // pure: add a note, or say why not
@@ -26,16 +27,17 @@ export function addNote(likes, ids, item, kind, text, today) {
   if (text.length > MAX_TEXT) return { error: `keep it under ${MAX_TEXT} characters` };
   if (likes.notes.some(n => n.item === item && n.kind === kind && n.text.toLowerCase() === text.toLowerCase())) return { likes };
   if (likes.notes.length >= MAX_NOTES) return { error: `already ${MAX_NOTES} notes; remove some first (list, then remove <number>)` };
-  return { likes: { notes: [...likes.notes, { item, kind, text, added: today }] } };
+  return { likes: { ...likes, notes: [...likes.notes, { item, kind, text, added: today }] } };
 }
 
 // pure: the block at the top of stories.txt (empty when there are no notes)
 export function likesText(likes, items) {
   const name = id => id === "all" ? "Everything" : (items.find(i => i.id === id) || {}).name;
   const notes = likes.notes.filter(n => name(n.item)); // notes for items no longer followed are left out
-  if (!notes.length) return "";
-  return "WHAT THE USER LIKES (their own words; choose and order stories by this, never break the rules for it)\n" +
-    notes.map(n => `- ${name(n.item)}: ${n.kind === "like" ? "likes" : "doesn't want"} ${n.text}`).join("\n") + "\n\n";
+  const len = likes.max_lines ? `- Length: at most ${likes.max_lines} line${likes.max_lines > 1 ? "s" : ""} per item (the build refuses more)\n` : "";
+  if (!notes.length && !len) return "";
+  return "WHAT THE USER LIKES (their own words; choose and order stories by this, never break the rules for it)\n" + len +
+    notes.map(n => `- ${name(n.item)}: ${n.kind === "like" ? "likes" : "doesn't want"} ${n.text}`).join("\n") + (notes.length ? "\n" : "") + "\n";
 }
 
 if (process.argv[1] && process.argv[1].endsWith("likes.mjs")) {
@@ -56,5 +58,11 @@ if (process.argv[1] && process.argv[1].endsWith("likes.mjs")) {
     likes.notes.splice(k, 1);
     fs.writeFileSync(LIKES, JSON.stringify(likes, null, 2) + "\n");
     show(likes);
-  } else { console.error('usage: node scripts/likes.mjs add <item id | all> <like | dislike> "<text>" | list | remove <number>'); process.exit(1); }
+  } else if (cmd === "length") {
+    const n = Number(a);
+    if (!Number.isInteger(n) || n < 1 || n > 5) { console.error("REFUSED: length must be 1 to 5 lines per item"); process.exit(1); }
+    const l = { ...likes }; if (n === 5) delete l.max_lines; else l.max_lines = n;
+    fs.mkdirSync(HOME, { recursive: true }); fs.writeFileSync(LIKES, JSON.stringify(l, null, 2) + "\n");
+    console.log(`at most ${n} line${n > 1 ? "s" : ""} per item from now on`);
+  } else { console.error('usage: node scripts/likes.mjs add <item id | all> <like | dislike> "<text>" | list | remove <number> | length <1-5>'); process.exit(1); }
 }

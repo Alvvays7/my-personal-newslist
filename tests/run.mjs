@@ -494,5 +494,28 @@ console.log("\n27. What did I miss: catching up after days away");
   t("the header says days", () => eq(windowText({ hours: 72, since: null, generated_at: "2026-12-12T18:00:00Z" }), "Last 3 days"));
 }
 
+console.log("\n28. Shorter news: top today, length setting, quiet items folded");
+{
+  const { checkTop, checkLines, renderMd } = await import("../scripts/digest.mjs");
+  const { notifyText } = await import("../scripts/notify.mjs");
+  const { likesText } = await import("../scripts/likes.mjs");
+  const st = (id, title) => ({ id, title, outlet: "O", url: "https://x/" + id, published: "2026-12-12T10:00:00Z" });
+  const prep = { generated_at: "2026-12-12T12:00:00Z", hours: 24, items: [
+    { id: "t", name: "Tesla", stories: [st("t-1", "Cybercab starts rides in Miami"), st("t-2", "Tesla sales rise in Europe")], price: null },
+    { id: "k", name: "K-pop", stories: [st("k-1", "BTS tops tour chart")], price: null },
+    { id: "c", name: "Climate lawsuits", stories: [], price: null } ] };
+  const lines = { top: [{ item: "k", line: 1 }], items: { t: [{ text: "Cybercab started rides in Miami.", stories: ["t-1"] }, { text: "Tesla sales rose in Europe.", stories: ["t-2"] }], k: [{ text: "BTS topped the tour chart.", stories: ["k-1"] }], c: [] } };
+  t("top today points at real lines; a wrong pointer, a repeat or more than 3 is refused", () => {
+    eq(checkTop(prep, lines), []);
+    ok(checkTop(prep, { ...lines, top: [{ item: "t", line: 3 }] }).length); ok(checkTop(prep, { ...lines, top: [{ item: "k", line: 1 }, { item: "k", line: 1 }] }).length);
+    ok(checkTop(prep, { ...lines, top: [1, 2, 3, 4].map(() => ({ item: "t", line: 1 })) }).some(p => p.includes("max 3")));
+  });
+  t("the length setting is enforced by the build", () => { eq(checkLines(prep, lines, 2), []); ok(checkLines(prep, lines, 1).some(p => p.includes("length setting"))); });
+  const md = renderMd(prep, lines);
+  t("top today comes first; quiet items are one line at the end", () => { ok(md.indexOf("## Top today") < md.indexOf("**Tesla**") && md.includes("1. K-pop: BTS topped the tour chart.")); ok(md.includes("_Nothing new worth your time: Climate lawsuits._") && !md.includes("**Climate lawsuits**")); });
+  t("the notification (parked) still reads items, not the top list", () => eq(notifyText(md).long.split("\n")[0], "Tesla: Cybercab started rides in Miami."));
+  t("the length shows at the top of the stories", () => ok(likesText({ notes: [], max_lines: 2 }, []).includes("at most 2 lines per item")));
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

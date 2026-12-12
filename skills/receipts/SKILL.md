@@ -22,7 +22,7 @@ Rules:
 Which part to use:
 - No `~/.receipts/watchlist.json` yet, or "change what I follow" → **1. Setup**
 - "What's my news?", "what happened yesterday?" → **2. Morning news**
-- "This is nice", "less gossip", "no more X", "what do you know I like?" → **3. Likes and dislikes**
+- "This is nice", "less gossip", "no more X", "keep it short", "what do you know I like?" → **3. Likes and dislikes**
 - A fact-checked briefing, spike watch every 30 minutes, or the news feed page → read `EXTRAS.md` next to this file.
 
 ## 1. Setup (once; again to change what they follow)
@@ -78,6 +78,8 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
      or country the headlines don't name). Dates as "Dec 11".
    - Don't state a cause as fact: "amid quantum fears", not "because of quantum".
    - Every item must appear; use `[]` if nothing is worth a line.
+   - If 3 or more items have lines, add `"top"`: the day's 1-3 biggest lines across all items, as pointers to
+     lines you wrote: `"top": [{ "item": "tesla", "line": 1 }, { "item": "k-pop", "line": 2 }]`. Shown first.
 3. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" build <folder>`. If it says REFUSED, fix only the lines it names and build again.
 4. Reply in the chat with `<folder>/digest.md` exactly as written (the news itself, not a summary of it), then one line:
    the page with all sources is `<folder>/digest.html`.
@@ -91,7 +93,9 @@ The user can react any time, in any words. Save it so every later morning follow
    - "Too much gossip on K-pop" → `k-pop dislike "fashion and airport photos, gossip"`.
    If it is vague ("this is boring"), ask one short question: which part?
 2. If they want something new followed or something dropped, that is a list change: **1. Setup** (change).
-3. "What do you know I like?" → `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" list`. To forget one: `remove <number>`.
+3. "Keep it short" / "just the headline": `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" length <1-5>` (lines per
+   item; the build enforces it; 5 = back to normal).
+   "What do you know I like?" → `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" list`. To forget one: `remove <number>`.
 4. Say in one line what you saved and that the next news will follow it. If they want it now, run **2** again
    with `prep --again` (no download; redoes the latest news with the same stories).
 Notes change which stories get a line and their order, never the rules: no advice, numbers and names only from the

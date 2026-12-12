@@ -217,3 +217,6 @@ flags never appear if the first headline download never runs (no slow catch-up);
   user asks for hours (prep 72). A week-long Google search is lopsided (Tesla when:7d: 43 stories Dec 7, 2 Dec 12),
   so it searches one day at a time. Real 3-day run: 150 stories per item spread over 4 days (Tesla 23/43/51/33),
   3 min for 5 items (flag catch-up skipped on long runs). Still: the price line shows only the last day's move.
+- Shorter news (2026-12-12, missing #3): "Top today" = up to 3 pointers to checked lines, shown first (no new text);
+  "keep it short" -> likes.mjs length 1-5, enforced by the build; items with nothing new folded into one line.
+  Real day (5 items): 23 story lines / 37 on screen -> length 2: 11 lines incl. top 3 / 27 on screen.
