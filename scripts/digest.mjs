@@ -2,7 +2,8 @@
 // Usage:
 //   node scripts/digest.mjs prep [hours] [--fetch] [--again]  -> data/digest/<date>/stories.txt + stories.json: stories of
 //                                          the last 24h not shown before (data/state/shown.json); --fetch first downloads
-//                                          the last 24h for every search; --again redoes the latest news (after a like)
+//                                          the last 24h for every search; --again redoes the latest news (after a like);
+//                                          --fresh ignores what was shown before (a first-day view of the last 24h)
 //   (Claude writes data/digest/<date>/lines.json, see the skill)
 //   node scripts/digest.mjs build <dir>    -> checks lines.json, then writes digest.md (chat) and digest.html (page)
 // Checks (build refuses on any problem, nothing written):
@@ -303,7 +304,9 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
   if (cmd === "prep") {
     // the window: what the user asked for (prep 72 = 3 days), else since they last asked if that is over a day ago
     // (up to 7 days: "what did I miss?"), else the last 24 hours
-    const now = Date.now(), lastAt = seenBefore(loadShown(), process.argv.includes("--again")).since;
+    const fresh = process.argv.includes("--fresh");
+    const shownBefore = fresh ? { urls: new Set(), since: null, told: [] } : seenBefore(loadShown(), process.argv.includes("--again"));
+    const now = Date.now(), lastAt = shownBefore.since;
     const hours = catchUpHours(+arg || null, lastAt ? now - Date.parse(lastAt) : null);
     const feedFile = path.join(HOME, "data/state/feed.json");
     const todaySample = {};
@@ -333,7 +336,7 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
       }
     }
     if (!fs.existsSync(feedFile)) { console.error("No saved stories yet. Run this again with --fetch: node \"" + fileURLToPath(import.meta.url) + "\" prep --fetch"); process.exit(1); }
-    const prep = prepStories(readJson(feedFile), loadWatchlist(), now, hours, seenBefore(loadShown(), process.argv.includes("--again")));
+    const prep = prepStories(readJson(feedFile), loadWatchlist(), now, hours, shownBefore);
     // one folder per news: a second ask the same day gets "<date>_HHMM", so the earlier news and its page stay
     // (--again redoes the latest folder in place)
     const day = path.join(HOME, "data/digest", localDate(now));

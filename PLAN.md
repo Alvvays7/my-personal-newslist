@@ -240,3 +240,5 @@ flags never appear if the first headline download never runs (no slow catch-up);
   "send me the links" via digest.mjs links); topic flag is one plain line, no percentages, only with lines; quiet
   items folded with their price; "casual reader tomorrow" test drops side moves (fund dropped, coins moved). Claude
   must paste digest.md as written. CLAUDE.md source rule notes the page/on-request exception.
+- Start fresh (2026-12-13): `prep --fetch --fresh` ignores what was shown (full last 24 hours, a first-day view).
+  Bank/analyst forecasts and price targets named as price predictions to skip.

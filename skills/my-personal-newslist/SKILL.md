@@ -63,7 +63,8 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    30 seconds per item while the topic flag catches up. Tell the user it's coming if it will take over a minute).
    It shows what's new since they last asked. Away over a day? It catches up by itself (up to 7 days; about 8 seconds
    per missed day per item; say so first). "Catch me up on the week" / "last 3 days": `prep 168 --fetch` / `prep 72 --fetch`
-   (hours). Over 24 hours each item lists at most 150 stories, spread evenly over the days: pick the biggest events. It prints a folder like `~/.my-personal-newslist/data/digest/2026-12-12`,
+   (hours). "Start fresh" / "show me everything from today" / "as if I just set it up": `prep --fetch --fresh`
+   (the full last 24 hours, ignoring what they were already shown). Over 24 hours each item lists at most 150 stories, spread evenly over the days: pick the biggest events. It prints a folder like `~/.my-personal-newslist/data/digest/2026-12-12`,
    each item's price and any topic flag (both made by code and shown in the news; don't rewrite them).
    Read `<folder>/stories.txt`: every story of the last 24 hours, per item, with ids. If it starts with
    WHAT THE USER LIKES, follow it when choosing and ordering stories (it never overrides the rules below).
@@ -97,7 +98,8 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    - Most important first. One line per event, listing every story id that reports it (the same news from many
      sites = one line).
    - If an item has a topic flag, lead with the story behind it.
-   - Skip stories not really about the item (searches are loose), price predictions, and "should you buy" pieces.
+   - Skip stories not really about the item (searches are loose), price predictions (including a bank's or analyst's
+     forecast, target or "could hit $X", raised or cut), and "should you buy" pieces.
    - Only numbers and names that are in that line's own headlines ($50,000 -> $50K is fine; don't add a team, company
      or country the headlines don't name). Dates as "Dec 11".
    - Don't state a cause as fact: "amid quantum fears", not "because of quantum".
