@@ -62,10 +62,12 @@ export function checkPlan(plan) {
 }
 
 // pure: plan -> watchlist.json format used by every other script
-export function buildWatchlist(plan, old = {}) {
+// country: the user's news country (2 letters, e.g. IN, GB, US); kept from the old list when not given
+export function buildWatchlist(plan, old = {}, country) {
   const taken = new Set();
   return {
     version: 1,
+    news_country: country || old.news_country || "US",
     check_every_minutes: old.check_every_minutes || 30,
     items: plan.map(it => {
       const out = { id: itemId(it.name, taken), name: it.name, kind: it.kind };
@@ -109,9 +111,10 @@ async function news(q) {
   console.log("If most examples are not about the item, use a more specific search (e.g. \"Apple iPhone OR AAPL\").");
 }
 
-async function save(file) {
+async function save(file, country) {
   const plan = JSON.parse(fs.readFileSync(file, "utf8"));
   const problems = checkPlan(plan);
+  if (country && !/^[A-Z]{2}$/.test(country)) problems.push(`--country must be 2 capital letters, like IN, GB or US (got "${country}")`);
   if (problems.length) { console.error("REFUSED, nothing saved:\n- " + problems.join("\n- ")); process.exit(1); }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-setup-"));
   const live = [];
@@ -140,17 +143,19 @@ async function save(file) {
   fs.rmSync(tmp, { recursive: true, force: true });
   if (problems.length) { console.error("REFUSED, nothing saved:\n- " + problems.join("\n- ")); process.exit(1); }
   const old = fs.existsSync(WATCHLIST) ? JSON.parse(fs.readFileSync(WATCHLIST, "utf8")) : {};
-  const wl = buildWatchlist(plan, old);
+  const wl = buildWatchlist(plan, old, country);
   fs.mkdirSync(path.dirname(WATCHLIST), { recursive: true });
   fs.writeFileSync(WATCHLIST, JSON.stringify(wl, null, 2) + "\n");
-  console.log(`saved ${WATCHLIST} (${wl.items.length} items). Every price source answered just now:`);
+  console.log(`saved ${WATCHLIST} (${wl.items.length} items, news country ${wl.news_country}). Every price source answered just now:`);
   for (const l of live) console.log("  " + l);
 }
 
 if (process.argv[1] && process.argv[1].endsWith("setup_watchlist.mjs")) {
   const [cmd, arg] = process.argv.slice(2);
+  const ci = process.argv.indexOf("--country"), country = ci > 0 ? process.argv[ci + 1] : undefined;
+  if (country) process.env.RECEIPTS_NEWS_COUNTRY = country;
   if (cmd === "find" && arg) await find(arg);
   else if (cmd === "news" && arg) await news(arg);
-  else if (cmd === "save" && arg) await save(arg);
-  else { console.error('usage: node scripts/setup_watchlist.mjs find "<name>" | news "<search>" | save <plan.json>'); process.exit(1); }
+  else if (cmd === "save" && arg) await save(arg, country);
+  else { console.error('usage: node scripts/setup_watchlist.mjs find "<name>" | news "<search>" [--country IN] | save <plan.json> [--country IN]'); process.exit(1); }
 }

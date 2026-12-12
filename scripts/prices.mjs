@@ -45,7 +45,9 @@ export function computePrice(item, rawDir) {
   const s = source === "yahoo" ? src.parse.yahoo(text) : src.parse.fred(text);
   if (s.length < 2) return { error: `${source} returned too little data for "${id}"` };
   const a = s[s.length - 2], b = s[s.length - 1];
-  const cur = source === "yahoo" ? (JSON.parse(text).chart.result[0].meta.currency || "USD") : "USD";
+  // an index (Nifty 50, S&P 500) is points, not money
+  const meta = source === "yahoo" ? JSON.parse(text).chart.result[0].meta : {};
+  const cur = source === "yahoo" ? (meta.instrumentType === "INDEX" ? "points" : (meta.currency || "USD")) : "USD";
   return { source: source === "yahoo" ? "Yahoo Finance" : "FRED", series: id, value: b.value, prev: a.value, prev_date: a.date,
     change_pct: r((b.value / a.value - 1) * 100, 2), basis: "day", as_of: b.date, currency: cur };
 }

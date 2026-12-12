@@ -317,5 +317,25 @@ console.log("\n16. Personal files live outside the code folder");
   });
 }
 
+console.log("\n17. Any market, any country");
+{
+  const { computePrice, priceLine } = await import("../scripts/prices.mjs");
+  const { newsEdition } = await import("../scripts/watchlist.mjs");
+  const { buildWatchlist } = await import("../scripts/setup_watchlist.mjs");
+  const raw = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-any-"));
+  const ts = [Date.parse("2026-12-10T10:00:00Z") / 1000, Date.parse("2026-12-11T10:00:00Z") / 1000];
+  const y = (type, cur, a, b) => JSON.stringify({ chart: { result: [{ meta: { currency: cur, instrumentType: type }, timestamp: ts, indicators: { quote: [{ close: [a, b] }] } }] } });
+  fs.writeFileSync(path.join(raw, "yahoo_^NSEI.json"), y("INDEX", "INR", 25717.5, 25921.8));
+  fs.writeFileSync(path.join(raw, "yahoo_9988.HK.json"), y("EQUITY", "HKD", 85.35, 84.4));
+  const mon = Date.parse("2026-12-12T07:00:00Z");
+  t("an index is shown in points, not money", () => ok(priceLine(computePrice({ price: { source: "yahoo", id: "^NSEI" } }, raw), mon).startsWith("25,922 points · up 0.8%"), "index line"));
+  t("a foreign stock keeps its own currency", () => ok(priceLine(computePrice({ price: { source: "yahoo", id: "9988.HK" } }, raw), mon).startsWith("84.40 HKD · down 1.1%"), "HKD line"));
+  const wf = path.join(raw, "wl.json");
+  t("news country defaults to US", () => eq(newsEdition(path.join(raw, "none.json")), "hl=en-US&gl=US&ceid=US:en"));
+  t("news country from the watchlist (India)", () => { fs.writeFileSync(wf, JSON.stringify({ news_country: "IN" })); eq(newsEdition(wf), "hl=en-IN&gl=IN&ceid=IN:en"); });
+  t("a bad country code falls back to US", () => { fs.writeFileSync(wf, JSON.stringify({ news_country: "india" })); eq(newsEdition(wf), "hl=en-US&gl=US&ceid=US:en"); });
+  t("changing what you follow keeps your news country", () => eq(buildWatchlist([{ name: "X", kind: "topic", news: "x" }], { news_country: "GB" }).news_country, "GB"));
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

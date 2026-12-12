@@ -154,3 +154,6 @@ Then: one full real test (scheduled run -> notification). Later: consequences, s
   +0.8%). Setup offers futures first for oil/gold/silver/gas/copper; FRED only on request. Any daily price over 3 days
   old says "(N days old)".
 - Fixed: notification is plain story lines; flagged items first, marked ⚡ (no percentages).
+- Any market (2026-12-12): tested real Reliance (RELIANCE.NS, INR), Nifty 50 (^NSEI), Alibaba HK (9988.HK, HKD),
+  Shanghai Composite (000001.SS, CNY), topics "Ukraine war", "Iran war". Fixed: indexes show "points", not money.
+  Added news country (watchlist news_country, setup --country IN; default US); India edition shows more Indian outlets.

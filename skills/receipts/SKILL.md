@@ -26,15 +26,16 @@ Which part to use:
 - A fact-checked briefing, spike watch every 30 minutes, or the news feed page → read `EXTRAS.md` next to this file.
 
 ## 1. Setup (once; again to change what they follow)
-1. Ask in plain words: "What do you want to follow? Coins, stocks, oil or gold, or topics like 'AI chips'." Up to 15.
+1. Ask in plain words: "What do you want to follow? Coins, stocks from any market, indexes, oil or gold, or any topic
+   ('AI chips', 'Ukraine war')." Up to 15. Also ask which country's news they want (2 letters, e.g. IN, GB, US; default US).
 2. For each thing with a price: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" find "<name>"`. Pick what the user means (a company's
    main stock, e.g. NVDA, not tokens; oil, gold, silver, gas: the same-day Yahoo futures, e.g. CL=F, GC=F, and tell the
    user it is the futures price; FRED only if they ask for the official spot price, which is days late). If two
    different things fit, ask. Topics have no price.
-3. Pick a news search per item (usually just the name) and check it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" news "<search>"`.
+3. Pick a news search per item (usually just the name) and check it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" news "<search>" --country <XX>`.
    If the examples are mostly off-topic, make it more specific and check again.
 4. Write the plan to `~/.receipts/setup_plan.json` (format at the top of `${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs`), then
-   `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" save ~/.receipts/setup_plan.json`. It tests every price source live and refuses if one fails.
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" save ~/.receipts/setup_plan.json --country <XX>`. It tests every price source live and refuses if one fails.
 5. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/headlines.mjs"` (in the background if you can). It downloads 28 days of past headlines per item for
    the topic flag: about 4 minutes per item, first time only. Tell the user; the morning news works meanwhile.
 6. Show the saved list, one short line per item. Run **2. Morning news** once so they see it, then offer **3. Every morning**.

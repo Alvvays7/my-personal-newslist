@@ -7,7 +7,7 @@
 // so a day whose search hit 100 is marked "capped" (true count is at least that).
 import fs from "node:fs";
 import path from "node:path";
-import { HOME } from "./watchlist.mjs";
+import { HOME, newsEdition } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const CAP = 100;
@@ -32,7 +32,7 @@ async function fetchWindow(query, day, dir) {
   const today = new Date().toISOString().slice(0, 10);
   // reuse saved files for days that are fully over (2+ days ago); refetch recent ones
   if (fs.existsSync(file) && day < addDays(today, -1)) return fs.readFileSync(file, "utf8");
-  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}+after:${day}+before:${addDays(day, 1)}&hl=en-US&gl=US&ceid=US:en`;
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}+after:${day}+before:${addDays(day, 1)}&${newsEdition()}`;
   // Google limits fast requests (HTTP 429). Go slow, and on 429 wait longer and retry a few times.
   let res;
   for (const wait of [60, 180, 600, null]) {

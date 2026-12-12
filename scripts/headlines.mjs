@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { slug, parseItems } from "./news_counts.mjs";
-import { HOME } from "./watchlist.mjs";
+import { HOME, newsEdition } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const STATE = path.join(HOME, "data/state");
@@ -21,7 +21,7 @@ export function wantedDays(nowMs, n = HISTORY_DAYS) {
 }
 
 async function fetchDay(query, day) {
-  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}+after:${day}+before:${addDays(day, 1)}&hl=en-US&gl=US&ceid=US:en`;
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}+after:${day}+before:${addDays(day, 1)}&${newsEdition()}`;
   for (const wait of [60, 180, null]) {
     const res = await fetch(url);
     if (res.ok) return parseItems(await res.text()).map(i => ({ t: i.title, o: i.outlet }));

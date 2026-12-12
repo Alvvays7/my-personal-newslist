@@ -12,3 +12,12 @@ export function loadWatchlist(file = WATCHLIST) {
   if (!fs.existsSync(file)) throw new Error(`No watchlist yet in ${HOME}. Ask Claude: "set up my watchlist".`);
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
+
+// Google News edition: the user's news country (watchlist "news_country", 2 letters, default US) and language
+// ("news_language", default en). Changes which outlets Google favours, not what is true.
+export function newsEdition(file = WATCHLIST) {
+  let c = "US", l = "en";
+  try { const w = JSON.parse(fs.readFileSync(file, "utf8")); if (/^[A-Z]{2}$/.test(w.news_country || "")) c = w.news_country; if (/^[a-z]{2}$/.test(w.news_language || "")) l = w.news_language; } catch {}
+  if (/^[A-Z]{2}$/.test(process.env.RECEIPTS_NEWS_COUNTRY || "")) c = process.env.RECEIPTS_NEWS_COUNTRY; // setup's "news --country" check
+  return `hl=${l}-${c}&gl=${c}&ceid=${c}:${l}`;
+}
