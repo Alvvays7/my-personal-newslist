@@ -147,3 +147,10 @@ Not in the repo (.gitignore): data/raw, data/runs, data/state, data/digest, data
   NOT tested: install from GitHub (needs push; private repo needs the user's git login), and a real Claude session
   reading the plugin skill (shell `claude` is not signed in). Note: an unrelated public plugin is also named "receipts".
 Then: one full real test (scheduled run -> notification). Later: consequences, sentiment, tweets.
+
+## Walkthrough + 2 fixes (2026-12-12)
+- data/preview/new-user.html (not in git): the 5 screens a new user sees, built from real test-run output.
+- Fixed: oil now uses same-day Yahoo futures (CL=F: $77.20, -5.8% on Dec 11, matches news) instead of FRED (Dec 8,
+  +0.8%). Setup offers futures first for oil/gold/silver/gas/copper; FRED only on request. Any daily price over 3 days
+  old says "(N days old)".
+- Fixed: notification is plain story lines; flagged items first, marked ⚡ (no percentages).

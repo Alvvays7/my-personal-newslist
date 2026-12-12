@@ -149,7 +149,7 @@ export function renderMd(prep, lines) {
   for (const i of prep.items) {
     const arr = lines.items[i.id] || [], byId = Object.fromEntries(i.stories.map(s => [s.id, s]));
     md += `\n**${i.name}**\n`;
-    if (i.price) md += `_${priceLine(i.price)}_\n`;
+    if (i.price) md += `_${priceLine(i.price, Date.parse(prep.generated_at))}_\n`;
     for (const x of (i.topics && i.topics.topics) || []) md += `${topicLine(x, i.name)}\n`;
     if (!arr.length) { md += `- Nothing new worth your time.\n`; continue; }
     for (const l of arr) { const first = byId[l.stories[0]]; md += `- ${l.text} [read](${first.url})${l.stories.length > 1 ? ` (+${l.stories.length - 1} more)` : ""}\n`; }
@@ -164,7 +164,7 @@ export function renderHtml(prep, lines) {
     const body = arr.length ? arr.map(l => `<li><div class="line">${esc(l.text)}</div><details><summary>${l.stories.length} source${l.stories.length > 1 ? "s" : ""}</summary><ul>${
       l.stories.map(id => byId[id]).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <span>${esc(s.outlet)}</span></li>`).join("")}</ul></details></li>`).join("")
       : `<li><div class="line quiet">Nothing new worth your time.</div></li>`;
-    return `<section><h2>${esc(i.name)}</h2>${i.price ? `<div class="price">${esc(priceLine(i.price))}</div>` : ""}${((i.topics && i.topics.topics) || []).map(x => `<div class="topic${x.new ? " new" : ""}">${esc(topicLine(x, i.name))}</div>`).join("")}<ul class="lines">${body}</ul><div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})</div></section>`;
+    return `<section><h2>${esc(i.name)}</h2>${i.price ? `<div class="price">${esc(priceLine(i.price, Date.parse(prep.generated_at)))}</div>` : ""}${((i.topics && i.topics.topics) || []).map(x => `<div class="topic${x.new ? " new" : ""}">${esc(topicLine(x, i.name))}</div>`).join("")}<ul class="lines">${body}</ul><div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})</div></section>`;
   }).join("");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -228,7 +228,7 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     fs.writeFileSync(path.join(dir, "stories.txt"), storiesText(prep));
     console.log(dir);
     for (const i of prep.items) {
-      console.log(`  ${i.name}: ${i.stories.length} stories${i.price ? " · " + priceLine(i.price) : ""}`);
+      console.log(`  ${i.name}: ${i.stories.length} stories${i.price ? " · " + priceLine(i.price, now) : ""}`);
       for (const x of (i.topics && i.topics.topics) || []) console.log(`    ${topicLine(x, i.name)}`);
       if (i.topics && i.topics.status === "LEARNING") console.log(`    (topic flag: not enough past days yet)`);
     }

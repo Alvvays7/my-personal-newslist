@@ -16,19 +16,22 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 export const METHODS = ["computer", "phone-ntfy", "phone-claude", "none"];
 
 // pure: build the short texts from digest.md
+// plain story lines only (no percentages). An item with a "⚡ New today" flag goes first, marked ⚡.
 export function notifyText(md) {
   const title = (md.match(/^# (.+)$/m) || [, "Your news"])[1];
-  const firsts = [], alerts = [];
-  let item = null;
+  const firsts = [], flagged = new Set();
+  let item = null, done = false;
   for (const line of md.split("\n")) {
-    if (line.startsWith("⚡ New today:")) { alerts.push(line.replace("⚡ New today: ", "⚡ ")); continue; }
     const h = line.match(/^\*\*(.+)\*\*$/);
-    if (h) { item = h[1]; continue; }
+    if (h) { item = h[1]; done = false; continue; }
+    if (item && line.startsWith("⚡ New today:")) { flagged.add(item); continue; }
     const l = line.match(/^- (.+?)(?: \[read\]\(.*)?$/);
-    if (item && l) { if (!l[1].startsWith("Nothing new")) firsts.push({ item, text: l[1] }); item = null; }
+    if (item && l && !done) { if (!l[1].startsWith("Nothing new")) firsts.push({ item, text: l[1] }); done = true; }
   }
-  const short = [...alerts, ...firsts.map(f => f.text)].slice(0, 2).join(" · ") || "Nothing big today.";
-  const long = [...alerts, ...(firsts.length ? firsts.map(f => `${f.item}: ${f.text}`) : ["Nothing big today."])].join("\n") + "\nOpen Claude Code for the rest.";
+  const order = [...firsts.filter(f => flagged.has(f.item)), ...firsts.filter(f => !flagged.has(f.item))];
+  const mark = f => (flagged.has(f.item) ? "⚡ " : "");
+  const short = order.slice(0, 2).map(f => mark(f) + f.text).join(" · ") || "Nothing big today.";
+  const long = (order.length ? order.map(f => `${mark(f)}${f.item}: ${f.text}`).join("\n") : "Nothing big today.") + "\nOpen Claude Code for the rest.";
   return { title: `Receipts · ${title.replace(/^Your news: /, "")}`, short, long };
 }
 

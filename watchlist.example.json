@@ -53,6 +53,10 @@
       "name": "Oil (WTI)",
       "kind": "commodity",
       "price": {
+        "source": "yahoo",
+        "id": "CL=F"
+      },
+      "history": {
         "source": "fred",
         "id": "DCOILWTICO"
       },

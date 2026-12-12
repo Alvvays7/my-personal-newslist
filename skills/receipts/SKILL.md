@@ -28,8 +28,9 @@ Which part to use:
 ## 1. Setup (once; again to change what they follow)
 1. Ask in plain words: "What do you want to follow? Coins, stocks, oil or gold, or topics like 'AI chips'." Up to 15.
 2. For each thing with a price: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" find "<name>"`. Pick what the user means (a company's
-   main stock, e.g. NVDA, not tokens; oil from FRED; gold, silver and others without FRED: the Yahoo futures, e.g. GC=F,
-   and tell the user it is the futures price). If two different things fit, ask. Topics have no price.
+   main stock, e.g. NVDA, not tokens; oil, gold, silver, gas: the same-day Yahoo futures, e.g. CL=F, GC=F, and tell the
+   user it is the futures price; FRED only if they ask for the official spot price, which is days late). If two
+   different things fit, ask. Topics have no price.
 3. Pick a news search per item (usually just the name) and check it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" news "<search>"`.
    If the examples are mostly off-topic, make it more specific and check again.
 4. Write the plan to `~/.receipts/setup_plan.json` (format at the top of `${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs`), then

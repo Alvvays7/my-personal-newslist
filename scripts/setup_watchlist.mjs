@@ -15,6 +15,16 @@ import { WATCHLIST } from "./watchlist.mjs";
 
 export const KINDS = ["crypto", "stock", "commodity", "topic"], MAX_ITEMS = 15;
 // free FRED daily series we know well (long history, named source)
+// same-day prices for commodities: Yahoo front-month futures (what news quotes; it is the futures price, not spot)
+export const COMMODITY_FUTURES = [
+  { words: ["oil", "crude", "wti"], id: "CL=F", name: "Oil (WTI crude futures, US benchmark)" },
+  { words: ["oil", "crude", "brent"], id: "BZ=F", name: "Oil (Brent crude futures, global benchmark)" },
+  { words: ["gold"], id: "GC=F", name: "Gold futures" },
+  { words: ["silver"], id: "SI=F", name: "Silver futures" },
+  { words: ["gas", "natural gas"], id: "NG=F", name: "Natural gas futures" },
+  { words: ["copper"], id: "HG=F", name: "Copper futures" },
+];
+// official daily spot prices, but published days late: only if the user wants the official series
 export const FRED_COMMODITIES = [
   { words: ["oil", "crude", "wti"], id: "DCOILWTICO", name: "Oil (WTI, US benchmark)" },
   { words: ["oil", "crude", "brent"], id: "DCOILBRENTEU", name: "Oil (Brent, global benchmark)" },
@@ -84,8 +94,10 @@ async function find(q) {
     console.log("  stocks, funds, futures (yahoo):" + (s.length ? "" : " none"));
     for (const x of s) console.log(`    {"source":"yahoo","id":"${x.symbol}"}  ${x.shortname || x.longname || ""} [${x.quoteType || "?"}, ${x.exchDisp || x.exchange || "?"}]`);
   } catch (e) { console.log(`  yahoo: lookup failed (${e.message})`); }
+  const fut = COMMODITY_FUTURES.filter(c => c.words.some(w => ql.includes(w)));
+  if (fut.length) { console.log("  commodities, same-day (yahoo futures; USE THIS by default, tell the user it is the futures price):"); for (const c of fut) console.log(`    {"source":"yahoo","id":"${c.id}"}  ${c.name}`); }
   const f = FRED_COMMODITIES.filter(c => c.words.some(w => ql.includes(w)));
-  if (f.length) { console.log("  commodities (fred, daily, long history):"); for (const c of f) console.log(`    {"source":"fred","id":"${c.id}"}  ${c.name}`); }
+  if (f.length) { console.log("  commodities, official spot (fred; published several days late, only if the user asks):"); for (const c of f) console.log(`    {"source":"fred","id":"${c.id}"}  ${c.name}`); }
   console.log('Pick the one the user means. If unsure (e.g. two companies), ask them. A plain topic ("AI chips") needs no price: kind "topic".');
 }
 

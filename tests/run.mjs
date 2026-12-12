@@ -253,7 +253,8 @@ console.log("\n14. Prices in the morning news (recomputed from saved downloads)"
   t("stock: last close vs the one before", () => { eq(P.nvda.value, 127.695); eq(P.nvda.change_pct, 1.69); eq(P.nvda.as_of, "2026-12-11"); });
   t("FRED: a blank day is skipped, never filled", () => { eq(P.oil.as_of, "2026-12-07"); eq(P.oil.prev_date, "2026-12-04"); });
   t("topic: no price", () => eq(P.ai, null));
-  t("price line is plain and dated", () => { eq(priceLine(P.nvda), "$127.70 · up 1.7% since Dec 10 · Yahoo Finance, as of Dec 11"); eq(priceLine(P.oil), "$83.55 · down 1.8% since Dec 4 · FRED, as of Dec 7"); });
+  t("price line is plain and dated", () => { const mon = Date.parse("2026-12-14T07:00:00Z"); eq(priceLine(P.nvda, mon), "$127.70 · up 1.7% since Dec 10 · Yahoo Finance, as of Dec 11"); eq(priceLine(P.oil, Date.parse("2026-12-08T07:00:00Z")), "$83.55 · down 1.8% since Dec 4 · FRED, as of Dec 7"); });
+  t("a daily price over 3 days old says how old (a weekend doesn't)", () => { eq(priceLine(P.oil, Date.parse("2026-12-12T07:00:00Z")).endsWith("as of Dec 7 (5 days old)"), true); ok(!priceLine(P.nvda, Date.parse("2026-12-14T07:00:00Z")).includes("old")); });
   t("a missing source says so instead of guessing", () => ok(computePrice({ price: { source: "yahoo", id: "XYZ" } }, raw).error));
   const prep = { items: wl.items.map(i => ({ id: i.id, price: P[i.id] })) };
   t("matching prices pass the build check", () => eq(checkPrices(prep, wl, raw), []));
@@ -292,7 +293,11 @@ console.log("\n15. Topic flag (a topic suddenly fills an item's headlines)");
   const prep = { generated_at: "2026-12-12T07:00:00Z", items: [{ id: "btc", topics: markNew(computeTopics(loud, hist, now, "bitcoin"), {}, "2026-12-12") }] };
   t("matching topics pass the build check", () => eq(checkTopics(prep, raw), []));
   t("an edited topic share fails the build check", () => { const bad = JSON.parse(JSON.stringify(prep)); bad.items[0].topics.topics[0].share = 0.5; eq(checkTopics(bad, raw).length, 1); });
-  t("a new topic leads the notification", () => { const n = notifyText('# Your news: Saturday, Dec 12\n\n**Bitcoin**\n⚡ New today: "quantum" is in 24% of Bitcoin headlines (usually 2%).\n- Bitcoin fell 2% overnight. [link](https://x.com/a)\n'); ok(n.short.startsWith('⚡ "quantum"'), n.short); });
+  t("notification: plain story lines, flagged item first with ⚡, no percentages", () => {
+    const n = notifyText('# Your news: Saturday, Dec 12\n\n**Gold**\n- Texas bought gold bars. [read](https://e.com/g)\n\n**Bitcoin**\n_$46,541 · down 1.5% in 24h_\n⚡ New today: "quantum" is in 24% of Bitcoin headlines (usually 2%).\n- Exchanges speed up quantum-safety plans. [read](https://e.com/a)\n- Second line. [read](https://e.com/b)\n');
+    eq(n.short, "⚡ Exchanges speed up quantum-safety plans. · Texas bought gold bars.");
+    eq(n.long, "⚡ Bitcoin: Exchanges speed up quantum-safety plans.\nGold: Texas bought gold bars.\nOpen Claude Code for the rest.");
+  });
 }
 
 console.log("\n16. Personal files live outside the code folder");

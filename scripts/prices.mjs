@@ -57,11 +57,14 @@ const money = (v, cur) => {
   return cur === "USD" ? "$" + n : `${n} ${cur}`;
 };
 // one plain line, e.g. "$46,495 · down 2.1% in 24h · CoinGecko, Dec 12"  /  "$84.21 · down 0.6% since Dec 5 · FRED, Dec 8"
-export function priceLine(p) {
+// nowMs: when the reader sees it. A daily price more than 3 days old (more than a weekend) says so.
+export const OLD_DAYS = 3;
+export function priceLine(p, nowMs = Date.now()) {
   if (!p) return null;
   if (p.error) return `price unavailable today (${p.error})`;
   const ch = p.change_pct == null ? "" : ` · ${p.change_pct > 0 ? "up" : p.change_pct < 0 ? "down" : "flat"}${p.change_pct ? " " + Math.abs(p.change_pct).toFixed(1) + "%" : ""} ${p.basis === "24h" ? "in 24h" : `since ${fdate(p.prev_date)}`}`;
   // CoinGecko gives a moment: show the reader's local day. Daily series give a trading day: show it as is.
   const when = p.basis === "24h" ? (d => `${MON[d.getMonth()]} ${d.getDate()}`)(new Date(p.as_of)) : fdate(p.as_of);
-  return `${money(p.value, p.currency)}${ch} · ${p.source}, as of ${when}`;
+  const age = p.basis === "day" ? Math.floor((nowMs - Date.parse(p.as_of + "T23:59:59Z")) / 864e5) + 1 : 0;
+  return `${money(p.value, p.currency)}${ch} · ${p.source}, as of ${when}${age > OLD_DAYS ? ` (${age} days old)` : ""}`;
 }
