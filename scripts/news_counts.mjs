@@ -7,6 +7,7 @@
 // so a day whose search hit 100 is marked "capped" (true count is at least that).
 import fs from "node:fs";
 import path from "node:path";
+import { HOME } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const CAP = 100;
@@ -49,7 +50,7 @@ async function fetchWindow(query, day, dir) {
 }
 
 export async function dailyCounts(query, days) {
-  const dir = path.join(ROOT, "data/raw/news", slug(query));
+  const dir = path.join(HOME, "data/raw/news", slug(query));
   fs.mkdirSync(dir, { recursive: true });
   const today = new Date().toISOString().slice(0, 10);
   const first = addDays(today, -days);
@@ -77,8 +78,8 @@ if (process.argv[1] && process.argv[1].endsWith("news_counts.mjs")) {
   const [query, n = "60"] = process.argv.slice(2);
   if (!query) { console.error('usage: node scripts/news_counts.mjs "<query>" [days]'); process.exit(1); }
   const out = await dailyCounts(query, +n);
-  const dir = path.join(ROOT, "data/news_counts"); fs.mkdirSync(dir, { recursive: true });
+  const dir = path.join(HOME, "data/news_counts"); fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${slug(query)}.json`);
   fs.writeFileSync(file, JSON.stringify(out, null, 2) + "\n");
-  console.log("wrote", path.relative(ROOT, file), "days:", out.days.length);
+  console.log("wrote", file, "days:", out.days.length);
 }

@@ -70,7 +70,8 @@ t("Reuters is not The Block", () => ok(!isSameOutlet("The Block", { name: "Reute
 t("24/7 Wall St. matches its own site", () => ok(isSameOutlet("24/7 Wall St.", { name: "x", url: "https://247wallst.com/a" }), "should match"));
 
 console.log("\n6. Real runs must PASS verification");
-const runs = fs.existsSync(path.join(ROOT, "data/runs")) ? fs.readdirSync(path.join(ROOT, "data/runs")).map(r => path.join(ROOT, "data/runs", r)) : [];
+const { HOME } = await import("../scripts/watchlist.mjs");
+const runs = fs.existsSync(path.join(HOME, "data/runs")) ? fs.readdirSync(path.join(HOME, "data/runs")).map(r => path.join(HOME, "data/runs", r)) : [];
 for (const d of [path.join(FX, "run-good-20261209T2152Z"), ...runs])
   t(`${path.basename(d)} passes`, () => { const r = verifyRun(d); eq(r.problems, []); });
 t("the real double-count run (2026-12-11 18:24) FAILS", () => {
@@ -292,6 +293,23 @@ console.log("\n15. Topic flag (a topic suddenly fills an item's headlines)");
   t("matching topics pass the build check", () => eq(checkTopics(prep, raw), []));
   t("an edited topic share fails the build check", () => { const bad = JSON.parse(JSON.stringify(prep)); bad.items[0].topics.topics[0].share = 0.5; eq(checkTopics(bad, raw).length, 1); });
   t("a new topic leads the notification", () => { const n = notifyText('# Your news: Saturday, Dec 12\n\n**Bitcoin**\n⚡ New today: "quantum" is in 24% of Bitcoin headlines (usually 2%).\n- Bitcoin fell 2% overnight. [link](https://x.com/a)\n'); ok(n.short.startsWith('⚡ "quantum"'), n.short); });
+}
+
+console.log("\n16. Personal files live outside the code folder");
+{
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-home-"));
+  const run = args => execFileSync("node", ["--input-type=module", "-e", args], { env: { ...process.env, RECEIPTS_HOME: home }, encoding: "utf8" }).trim();
+  t("RECEIPTS_HOME decides where the watchlist is", () => eq(run('const m = await import("' + path.join(ROOT, "scripts/watchlist.mjs") + '"); console.log(m.WATCHLIST)'), path.join(home, "watchlist.json")));
+  t("default home is ~/.receipts", () => eq(execFileSync("node", ["--input-type=module", "-e", 'const m = await import("' + path.join(ROOT, "scripts/watchlist.mjs") + '"); console.log(m.HOME)'], { env: { ...process.env, RECEIPTS_HOME: "" }, encoding: "utf8" }).trim(), path.join(os.homedir(), ".receipts")));
+  t("first story save works on a brand-new computer (folders made)", () => {
+    const f = path.join(home, "data/state/feed.json");
+    run('const m = await import("' + path.join(ROOT, "scripts/live_count.mjs") + '"); m.addToFeed([{ title: "x", outlet: "y", url: "https://e.com/a", published: new Date().toISOString() }], { item: "i", query: "q" }, new Date().toISOString(), "' + f + '")');
+    ok(fs.existsSync(f), "feed.json not written");
+  });
+  t("no script writes personal files into the code folder", () => {
+    const bad = fs.readdirSync(path.join(ROOT, "scripts")).filter(f => f.endsWith(".mjs")).filter(f => /path\.join\(ROOT, "(data\/|watchlist\.json|delivery\.json)/.test(fs.readFileSync(path.join(ROOT, "scripts", f), "utf8")));
+    eq(bad, []);
+  });
 }
 
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);

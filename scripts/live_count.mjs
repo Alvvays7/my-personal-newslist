@@ -13,10 +13,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { slug, parseItems } from "./news_counts.mjs";
 import { RULE, baselineAt, judge } from "./spike.mjs";
-import { loadWatchlist } from "./watchlist.mjs";
+import { loadWatchlist, HOME } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const STATE = path.join(ROOT, "data/state");
+const STATE = path.join(HOME, "data/state");
 const CAP = 100, MIN = 60e3, DAY = 864e5, FULL = 0.9;
 // one key per article, whatever the title format ("Title - Outlet" or "Title") and whatever characters
 // the outlet name has (e.g. "Crude Oil Prices Today | OilPrice.com"): letters and digits only, so nothing is counted twice
@@ -100,6 +100,7 @@ export function addToFeed(fetched, s, at, file = path.join(STATE, "feed.json"), 
     if (!st.matches.some(m => m.item === s.item && m.query === s.query)) st.matches.push({ item: s.item, query: s.query });
   }
   for (const [k, st] of Object.entries(feed.stories)) if (nowMs - Date.parse(st.published) > FEED_DAYS * DAY) delete feed.stories[k];
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(feed) + "\n");
 }
 
@@ -141,7 +142,7 @@ export async function runLive(wl, { fetchNews = true, log = console.log } = {}) 
       } catch (e) { fetchError = e.message; log(`fetch failed: ${e.message} (this run is NOT counted as covered)`); }
       await sleep(8000);
     }
-    const hf = path.join(ROOT, "data/news_counts", `${slug(s.query)}.json`);
+    const hf = path.join(HOME, "data/news_counts", `${slug(s.query)}.json`);
     const hj = s.kind === "theme" && fs.existsSync(hf) ? JSON.parse(fs.readFileSync(hf, "utf8")) : null;
     const hist = hj ? hj.days.filter(d => d.date !== hj.partial_day) : null; // the day it was downloaded was incomplete
     const st = { item: s.item, kind: s.kind, ...status(state, hist, Date.now()), fetch_error: fetchError };

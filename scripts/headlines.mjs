@@ -5,9 +5,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { slug, parseItems } from "./news_counts.mjs";
+import { HOME } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const STATE = path.join(ROOT, "data/state");
+const STATE = path.join(HOME, "data/state");
 export const HISTORY_DAYS = 28, KEEP_DAYS = 40;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
@@ -30,11 +31,16 @@ async function fetchDay(query, day) {
 }
 
 // download any missing baseline days (slow pace: about 8 s per day; first time ~4 min per search)
-export async function fillHistory(query, { nowMs = Date.now(), log = console.error } = {}) {
+// quick: (the morning run) only fetch a few missing recent days; a long first download is left to `node scripts/headlines.mjs`
+export async function fillHistory(query, { nowMs = Date.now(), log = console.error, quick = false } = {}) {
   fs.mkdirSync(STATE, { recursive: true });
   const f = historyFile(query);
   const h = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : { query, source: "Google News RSS search, one day at a time (max 100 per day)", days: {} };
   const missing = wantedDays(nowMs).filter(d => !h.days[d]);
+  if (quick && missing.length > 3) {
+    log(`"${query}": past headlines not downloaded yet (topic flag still learning). Run: node "${new URL(import.meta.url).pathname}"`);
+    return h; // no write: a download running in the background owns the file
+  }
   if (missing.length > 3) log(`"${query}": downloading ${missing.length} days of past headlines (about ${Math.ceil(missing.length * 8 / 60)} min, first time only)`);
   for (const d of missing) {
     try { h.days[d] = await fetchDay(query, d); fs.writeFileSync(f, JSON.stringify(h)); }

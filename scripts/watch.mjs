@@ -8,10 +8,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { runLive } from "./live_count.mjs";
 import { buildFeed } from "./feed.mjs";
-import { loadWatchlist } from "./watchlist.mjs";
+import { loadWatchlist, HOME } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const AF = path.join(ROOT, "data/state/alerted.json");
+const AF = path.join(HOME, "data/state/alerted.json");
 const wl = loadWatchlist();
 const res = await runLive(wl);
 const alerted = fs.existsSync(AF) ? JSON.parse(fs.readFileSync(AF, "utf8")) : {};

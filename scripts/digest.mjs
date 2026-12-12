@@ -15,7 +15,7 @@ import { fetchPrices, computePrice, priceLine } from "./prices.mjs";
 import { topicsOfDay } from "./topics.mjs";
 import { baselineDays } from "./headlines.mjs";
 import { slug } from "./news_counts.mjs";
-import { loadWatchlist } from "./watchlist.mjs";
+import { loadWatchlist, HOME } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 export const MAX_LINES = 5, MAX_WORDS = 16, TOL = 0.02;
@@ -190,7 +190,7 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
   const [cmd, arg] = process.argv.slice(2);
   if (cmd === "prep") {
     const now = Date.now(), hours = +arg || 24;
-    const feedFile = path.join(ROOT, "data/state/feed.json");
+    const feedFile = path.join(HOME, "data/state/feed.json");
     const todaySample = {};
     if (process.argv.includes("--fetch")) {
       // the morning run: get the last 24 hours for every search (Google gives at most 100 per search, a sample of the day),
@@ -205,20 +205,20 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
         await new Promise(r => setTimeout(r, 8000));
       }
     }
-    if (!fs.existsSync(feedFile)) { console.error("No saved stories yet. Run: node scripts/live_count.mjs"); process.exit(1); }
+    if (!fs.existsSync(feedFile)) { console.error("No saved stories yet. Run this again with --fetch: node \"" + new URL(import.meta.url).pathname + "\" prep --fetch"); process.exit(1); }
     const prep = prepStories(readJson(feedFile), loadWatchlist(), now, hours);
-    const dir = path.join(ROOT, "data/digest", localDate(now));
+    const dir = path.join(HOME, "data/digest", localDate(now));
     fs.mkdirSync(dir, { recursive: true });
     const prices = await fetchPrices(loadWatchlist(), dir);
     for (const i of prep.items) i.price = prices[i.id] || null;
     // topic flag: today's sample vs the stored daily samples (downloaded the first time, ~4 min per item)
     const { fillHistory } = await import("./headlines.mjs");
-    const seenFile = path.join(ROOT, "data/state/topics_seen.json"), seen = fs.existsSync(seenFile) ? readJson(seenFile) : {};
+    const seenFile = path.join(HOME, "data/state/topics_seen.json"), seen = fs.existsSync(seenFile) ? readJson(seenFile) : {};
     fs.mkdirSync(path.join(dir, "raw"), { recursive: true });
     for (const i of prep.items) {
       const t = todaySample[i.id]; i.topics = null;
       if (!t) continue;
-      const h = await fillHistory(t.query, { nowMs: now });
+      const h = await fillHistory(t.query, { nowMs: now, quick: true });
       fs.writeFileSync(path.join(dir, "raw", `today_${slug(t.query)}.json`), JSON.stringify(t));
       fs.writeFileSync(path.join(dir, "raw", `headlines_${slug(t.query)}.json`), JSON.stringify(h));
       i.topics = markNew(computeTopics(t.items, h, Date.parse(prep.generated_at), t.query), seen, localDate(now));
@@ -226,7 +226,7 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     fs.writeFileSync(seenFile, JSON.stringify(seen, null, 2) + "\n");
     fs.writeFileSync(path.join(dir, "stories.json"), JSON.stringify(prep, null, 2) + "\n");
     fs.writeFileSync(path.join(dir, "stories.txt"), storiesText(prep));
-    console.log(path.relative(ROOT, dir));
+    console.log(dir);
     for (const i of prep.items) {
       console.log(`  ${i.name}: ${i.stories.length} stories${i.price ? " · " + priceLine(i.price) : ""}`);
       for (const x of (i.topics && i.topics.topics) || []) console.log(`    ${topicLine(x, i.name)}`);
@@ -239,6 +239,6 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     if (problems.length) { console.error("REFUSED, nothing written:\n- " + problems.join("\n- ")); process.exit(1); }
     fs.writeFileSync(path.join(dir, "digest.md"), renderMd(prep, lines));
     fs.writeFileSync(path.join(dir, "digest.html"), renderHtml(prep, lines));
-    console.log(`wrote ${path.relative(ROOT, dir)}/digest.md and digest.html`);
+    console.log(`wrote ${dir}/digest.md and digest.html`);
   } else { console.error("usage: node scripts/digest.mjs prep [hours] | build <dir>"); process.exit(1); }
 }

@@ -138,5 +138,12 @@ Not in the repo (.gitignore): data/raw, data/runs, data/state, data/digest, data
 - [x] V4 simpler skill (done 2026-12-12): SKILL.md 160 -> 75 lines, 3 parts only: 1 Setup, 2 Morning news, 3 Every
   morning. Fact-checked briefing, 30-min spike watch, feed page, themes moved to EXTRAS.md (read only when asked).
   Every command in it run once. Gold has no FRED series: setup now uses Yahoo futures (GC=F) and says so.
-- V5. Install in one step: Claude Code plugin from the GitHub repo + AGENTS.md so Codex can run it too.
+- [x] V5 one-step install (built 2026-12-12, NOT pushed yet): Claude Code plugin (.claude-plugin/plugin.json +
+  marketplace.json, skill moved to skills/receipts/, symlink kept at .claude/skills/receipts for this folder) and
+  AGENTS.md for Codex. Personal files moved to ~/.receipts ($RECEIPTS_HOME): plugin updates install to a new folder,
+  so data next to the code would be lost. Tested in a separate Claude config: install, 2 updates (data kept), setup,
+  prices, morning news, build check, delivery dry-run, all from the installed copy. Found + fixed: first run on a new
+  computer failed (state folder missing); morning run waited ~4 min/item for past headlines (now "learning" instead).
+  NOT tested: install from GitHub (needs push; private repo needs the user's git login), and a real Claude session
+  reading the plugin skill (shell `claude` is not signed in). Note: an unrelated public plugin is also named "receipts".
 Then: one full real test (scheduled run -> notification). Later: consequences, sentiment, tweets.

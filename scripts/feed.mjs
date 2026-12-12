@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { articleKey } from "./live_count.mjs";
-import { loadWatchlist } from "./watchlist.mjs";
+import { loadWatchlist, HOME } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const readJson = f => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
@@ -114,16 +114,16 @@ drawChips(); draw();
 `;
 }
 
-export function buildFeed({ out = path.join(ROOT, "data/feed.html"), nowMs = Date.now() } = {}) {
-  const runsDir = path.join(ROOT, "data/runs");
+export function buildFeed({ out = path.join(HOME, "data/feed.html"), nowMs = Date.now() } = {}) {
+  const runsDir = path.join(HOME, "data/runs");
   const briefings = fs.existsSync(runsDir) ? fs.readdirSync(runsDir).sort().map(r => readJson(path.join(runsDir, r, "briefing.json"))).filter(Boolean) : [];
-  const stories = collectStories(readJson(path.join(ROOT, "data/state/feed.json")), briefings);
-  const html = renderFeed({ stories, watchlist: loadWatchlist(), status: readJson(path.join(ROOT, "data/state/live_status.json")), builtAt: new Date(nowMs).toISOString() });
+  const stories = collectStories(readJson(path.join(HOME, "data/state/feed.json")), briefings);
+  const html = renderFeed({ stories, watchlist: loadWatchlist(), status: readJson(path.join(HOME, "data/state/live_status.json")), builtAt: new Date(nowMs).toISOString() });
   fs.writeFileSync(out, html);
   return { out, count: stories.length };
 }
 
 if (process.argv[1] && process.argv[1].endsWith("feed.mjs")) {
   const { out, count } = buildFeed();
-  console.log(`wrote ${path.relative(ROOT, out)} (${count} stories)`);
+  console.log(`wrote ${out} (${count} stories)`);
 }

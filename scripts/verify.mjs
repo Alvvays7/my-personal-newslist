@@ -16,6 +16,7 @@ import { parse, iso } from "./sources.mjs";
 import { status, normalizeArticles } from "./live_count.mjs";
 import { historyBlock } from "./history.mjs";
 import { slug } from "./news_counts.mjs";
+import { HOME } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const r2 = x => +x.toFixed(2);
@@ -233,7 +234,7 @@ function pairChange(raw, pct) {
 if (process.argv[1] && process.argv[1].endsWith("verify.mjs")) {
   let dirs = process.argv.slice(2);
   if (!dirs.length) {
-    dirs = fs.readdirSync(path.join(ROOT, "data/runs")).sort().map(r => path.join(ROOT, "data/runs", r));
+    dirs = fs.readdirSync(path.join(HOME, "data/runs")).sort().map(r => path.join(HOME, "data/runs", r));
     const cd = path.join(ROOT, "cards");
     if (fs.existsSync(cd)) dirs.push(...fs.readdirSync(cd).map(c => path.join(cd, c)).filter(c => fs.existsSync(path.join(c, "card.json"))));
   }

@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { HOME } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 export const METHODS = ["computer", "phone-ntfy", "phone-claude", "none"];
@@ -43,7 +44,7 @@ export function checkDelivery(d) {
 if (process.argv[1] && process.argv[1].endsWith("notify.mjs")) {
   const dir = process.argv[2], dry = process.argv.includes("--dry-run");
   if (!dir || !fs.existsSync(path.join(dir, "digest.md"))) { console.error("REFUSED: no digest.md in that folder; build the digest first"); process.exit(1); }
-  const df = path.join(ROOT, "delivery.json");
+  const df = path.join(HOME, "delivery.json");
   const wl = { delivery: fs.existsSync(df) ? JSON.parse(fs.readFileSync(df, "utf8")) : undefined };
   // --try <method> [--topic receipts-xxx]: one test send during setup, before anything is saved
   const tryAt = process.argv.indexOf("--try"), topicAt = process.argv.indexOf("--topic");

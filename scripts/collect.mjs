@@ -8,7 +8,7 @@ import * as src from "./sources.mjs";
 import { runLive, fetchWindow } from "./live_count.mjs";
 import { slug } from "./news_counts.mjs";
 import { historyBlock, onOrBefore } from "./history.mjs";
-import { loadWatchlist } from "./watchlist.mjs";
+import { loadWatchlist, HOME } from "./watchlist.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const KEEP_RUNS = 10;
@@ -19,7 +19,7 @@ const minus = (date, { y = 0, d = 0 }) => { const t = new Date(date + "T00:00:00
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const runId = iso(now).replace(/[-:]/g, "").slice(0, 13) + "Z";
-const runDir = path.join(ROOT, "data/runs", runId), rawDir = path.join(runDir, "raw");
+const runDir = path.join(HOME, "data/runs", runId), rawDir = path.join(runDir, "raw");
 fs.mkdirSync(rawDir, { recursive: true });
 const wlAll = loadWatchlist();
 // --items btc,wti : only these items (used for spike alerts, so only the spiking item is fact-checked)
@@ -43,7 +43,7 @@ console.log("== news levels");
 const live = await runLive(wl);
 // snapshot the news state used for these numbers, so verify.mjs can recompute them later
 const snapDir = path.join(rawDir, "news"); fs.mkdirSync(snapDir, { recursive: true });
-for (const s of live) for (const f of [path.join(ROOT, "data/state", `live_${slug(s.query)}.json`), path.join(ROOT, "data/news_counts", `${slug(s.query)}.json`)])
+for (const s of live) for (const f of [path.join(HOME, "data/state", `live_${slug(s.query)}.json`), path.join(HOME, "data/news_counts", `${slug(s.query)}.json`)])
   if (fs.existsSync(f)) fs.copyFileSync(f, path.join(snapDir, (f.includes("news_counts") ? "counts_" : "") + path.basename(f)));
 
 // ---------- 2. prices ----------
@@ -131,7 +131,7 @@ for (const it of wl.items) {
     const { fetched, item, ...lvl } = s;
     out.news_level.push(lvl);
     if (s.status === "SPIKE" && !out.spike) {
-      const cf = path.join(ROOT, "data/news_counts", `${slug(s.query)}.json`);
+      const cf = path.join(HOME, "data/news_counts", `${slug(s.query)}.json`);
       const countsFile = s.kind === "theme" && fs.existsSync(cf) ? JSON.parse(fs.readFileSync(cf, "utf8")) : null;
       out.spike = { query: s.query, kind: s.kind, last24h: s.last24h, baseline: s.baseline, ratio: s.ratio,
         history: daily ? historyBlock({ query: s.query, countsFile, priceKey: dailyKey, price: daily, today })
@@ -160,7 +160,7 @@ const file = path.join(runDir, "briefing.json");
 fs.writeFileSync(file, JSON.stringify(briefing, null, 2) + "\n");
 
 // keep only the last KEEP_RUNS runs (raw downloads are big)
-const runs = fs.readdirSync(path.join(ROOT, "data/runs")).sort();
-for (const r of runs.slice(0, Math.max(0, runs.length - KEEP_RUNS))) fs.rmSync(path.join(ROOT, "data/runs", r), { recursive: true });
+const runs = fs.readdirSync(path.join(HOME, "data/runs")).sort();
+for (const r of runs.slice(0, Math.max(0, runs.length - KEEP_RUNS))) fs.rmSync(path.join(HOME, "data/runs", r), { recursive: true });
 
-console.log(`\nwrote ${path.relative(ROOT, file)}  mode=${briefing.mode}  errors=${errors.length}`);
+console.log(`\nwrote ${file}  mode=${briefing.mode}  errors=${errors.length}`);

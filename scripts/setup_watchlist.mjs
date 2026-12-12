@@ -129,8 +129,9 @@ async function save(file) {
   if (problems.length) { console.error("REFUSED, nothing saved:\n- " + problems.join("\n- ")); process.exit(1); }
   const old = fs.existsSync(WATCHLIST) ? JSON.parse(fs.readFileSync(WATCHLIST, "utf8")) : {};
   const wl = buildWatchlist(plan, old);
+  fs.mkdirSync(path.dirname(WATCHLIST), { recursive: true });
   fs.writeFileSync(WATCHLIST, JSON.stringify(wl, null, 2) + "\n");
-  console.log(`saved watchlist.json (${wl.items.length} items). Every price source answered just now:`);
+  console.log(`saved ${WATCHLIST} (${wl.items.length} items). Every price source answered just now:`);
   for (const l of live) console.log("  " + l);
 }
 
