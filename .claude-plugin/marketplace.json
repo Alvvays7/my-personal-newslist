@@ -1,8 +1,8 @@
 {
-  "name": "receipts",
+  "name": "my-personal-newslist",
   "owner": { "name": "Alvvays7" },
-  "description": "Receipts: plain-English morning news for your own watchlist.",
+  "description": "My Personal Newslist: plain-English news for your own watchlist.",
   "plugins": [
-    { "name": "receipts", "source": "./", "description": "Plain-English morning news about only the things you follow. No advice." }
+    { "name": "my-personal-newslist", "source": "./", "description": "Plain-English morning news about only the things you follow. No advice." }
   ]
 }

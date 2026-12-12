@@ -1,4 +1,4 @@
-# Receipts: extras (only when the user asks)
+# My Personal Newslist: extras (only when the user asks)
 Not part of the morning news. Older, slower tools that still work. Rules for fact-check labels: FACTCHECK.md.
 
 ## Full fact-checked briefing
@@ -53,7 +53,7 @@ This writes `briefing.md` (the phone message) and `briefing.html`. It refuses if
 ### Verification (automatic)
 `render.mjs` and `push_text.mjs` run `scripts/verify.mjs` first and REFUSE if any number doesn't recompute from the
 run's raw downloads, or if a phone text contains a number that isn't in the data. If that happens, do not push the
-briefing: push one line "Receipts: verification failed, briefing not sent" and report the problems. Never edit the
+briefing: push one line "Newslist: verification failed, briefing not sent" and report the problems. Never edit the
 numbers to make it pass. To check by hand: `node "${CLAUDE_PLUGIN_ROOT}/scripts/verify.mjs" <run>`. Full test suite: `node tests/run.mjs`.
 
 ### 5. Phone texts (code builds them)

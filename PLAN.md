@@ -228,3 +228,6 @@ flags never appear if the first headline download never runs (no slow catch-up);
   download (Yahoo 10y, FRED full, CoinGecko 365-day history: 1 extra request per coin), recomputed at build. Last
   real price on or before each date; none within 7 days = "no data". CoinGecko's free history starts a day short of
   a year: shown as "since Dec 13, 2025". Real: Tesla down 15.0% 1 week / 21.9% 1 year; Shiba Inu tiny prices OK.
+- Renamed (2026-12-12, owner's pick): the news tracker is now "my-personal-newslist" (repo, plugin, marketplace,
+  skill, README, page titles). Personal folder ~/.my-personal-newslist, env NEWSLIST_HOME / NEWSLIST_NEWS_COUNTRY /
+  NEWSLIST_NEWS_LANGUAGE. "Receipts" stays the name of the claim-check mode (cards, RECEIPTS_RULES.md).

@@ -211,7 +211,7 @@ console.log("\n12. Morning notification");
   const { notifyText, checkDelivery } = await import("../scripts/notify.mjs");
   const md = "# Your news: Saturday, Dec 12\n_Last 24 hours._\n\n**Bitcoin**\n- Bitcoin slid under $46K. [read](https://x) (+2 more)\n- Second line. [read](https://y)\n\n**Apple**\n- Nothing new worth your time.\n\n**Oil**\n- Oil fell sharply. [read](https://z)\n";
   const n = notifyText(md);
-  t("notification uses only each item's first checked line", () => { eq(n.title, "Receipts · Saturday, Dec 12"); eq(n.short, "Bitcoin slid under $46K. · Oil fell sharply."); });
+  t("notification uses only each item's first checked line", () => { eq(n.title, "Newslist · Saturday, Dec 12"); eq(n.short, "Bitcoin slid under $46K. · Oil fell sharply."); });
   t("phone text lists items, skips 'nothing new'", () => eq(n.long, "Bitcoin: Bitcoin slid under $46K.\nOil: Oil fell sharply.\nOpen Claude Code for the rest."));
   t("delivery: the user's choice is required", () => ok(checkDelivery(undefined)[0].includes("ask the user")));
   t("delivery: bad time refused", () => ok(checkDelivery({ notify: "computer", time: "7am" }).length === 1));
@@ -309,9 +309,9 @@ console.log("\n15. Topic flag (a topic suddenly fills an item's headlines)");
 console.log("\n16. Personal files live outside the code folder");
 {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-home-"));
-  const run = args => execFileSync("node", ["--input-type=module", "-e", args], { env: { ...process.env, RECEIPTS_HOME: home }, encoding: "utf8" }).trim();
-  t("RECEIPTS_HOME decides where the watchlist is", () => eq(run('const m = await import("' + path.join(ROOT, "scripts/watchlist.mjs") + '"); console.log(m.WATCHLIST)'), path.join(home, "watchlist.json")));
-  t("default home is ~/.receipts", () => eq(execFileSync("node", ["--input-type=module", "-e", 'const m = await import("' + path.join(ROOT, "scripts/watchlist.mjs") + '"); console.log(m.HOME)'], { env: { ...process.env, RECEIPTS_HOME: "" }, encoding: "utf8" }).trim(), path.join(os.homedir(), ".receipts")));
+  const run = args => execFileSync("node", ["--input-type=module", "-e", args], { env: { ...process.env, NEWSLIST_HOME: home }, encoding: "utf8" }).trim();
+  t("NEWSLIST_HOME decides where the watchlist is", () => eq(run('const m = await import("' + path.join(ROOT, "scripts/watchlist.mjs") + '"); console.log(m.WATCHLIST)'), path.join(home, "watchlist.json")));
+  t("default home is ~/.my-personal-newslist", () => eq(execFileSync("node", ["--input-type=module", "-e", 'const m = await import("' + path.join(ROOT, "scripts/watchlist.mjs") + '"); console.log(m.HOME)'], { env: { ...process.env, NEWSLIST_HOME: "" }, encoding: "utf8" }).trim(), path.join(os.homedir(), ".my-personal-newslist")));
   t("first story save works on a brand-new computer (folders made)", () => {
     const f = path.join(home, "data/state/feed.json");
     run('const m = await import("' + path.join(ROOT, "scripts/live_count.mjs") + '"); m.addToFeed([{ title: "x", outlet: "y", url: "https://e.com/a", published: new Date().toISOString() }], { item: "i", query: "q" }, new Date().toISOString(), "' + f + '")');
@@ -399,7 +399,7 @@ console.log("\n20. The topic flag catches up a few days each morning");
     const b = await H.fillHistory("x", { nowMs: now, quick: true, pause: 0, log });
     const disk = JSON.parse(fs.readFileSync(H.historyFile("x"), "utf8"));
     console.log(JSON.stringify({ calls, first: Object.keys(a.days).sort(), disk: Object.keys(disk.days).sort() }));`;
-  const out = JSON.parse(execFileSync("node", ["--input-type=module", "-e", script], { env: { ...process.env, RECEIPTS_HOME: home }, encoding: "utf8" }).trim());
+  const out = JSON.parse(execFileSync("node", ["--input-type=module", "-e", script], { env: { ...process.env, NEWSLIST_HOME: home }, encoding: "utf8" }).trim());
   t("a morning downloads only the 3 newest missing days", () => eq(out.first.filter(d => d !== "2026-11-20"), ["2026-12-08", "2026-12-09", "2026-12-10"]));
   t("the next morning continues further back", () => ok(out.disk.includes("2026-12-05") && out.calls === 6, JSON.stringify(out)));
   t("days written by another download meanwhile are kept", () => ok(out.disk.includes("2026-11-20"), out.disk.join(",")));
@@ -429,7 +429,7 @@ console.log("\n22. Computer pop-up on Mac, Linux and Windows");
     fs.mkdirSync(${JSON.stringify(path.join(home, "data/state"))}, { recursive: true }); fs.writeFileSync(H.historyFile("x"), JSON.stringify({ query: "x", days: {} }));
     let calls = 0; globalThis.fetch = async () => { calls++; throw new Error("no"); };
     await H.fillHistory("x", { quick: true, pause: 0, log: () => {} }); console.log(calls);`;
-  t("20. while the setup download is still writing, the morning run leaves that search alone", () => eq(execFileSync("node", ["--input-type=module", "-e", script], { env: { ...process.env, RECEIPTS_HOME: home }, encoding: "utf8" }).trim(), "0"));
+  t("20. while the setup download is still writing, the morning run leaves that search alone", () => eq(execFileSync("node", ["--input-type=module", "-e", script], { env: { ...process.env, NEWSLIST_HOME: home }, encoding: "utf8" }).trim(), "0"));
 }
 
 console.log("\n23. Likes and dislikes");

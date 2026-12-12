@@ -40,7 +40,7 @@ export function renderFeed({ stories, watchlist, status, builtAt }) {
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Receipts: news feed</title>
+<title>My Personal Newslist: news feed</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0e1116;color:#e8edf3;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{position:sticky;top:0;background:#0e1116ee;backdrop-filter:blur(6px);border-bottom:1px solid #2a313c;padding:12px 16px;z-index:2}
@@ -63,7 +63,7 @@ details{margin-top:4px;font-size:13px;color:#c9d1d9}summary{cursor:pointer;color
 footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:#6e7681;font-size:12px}
 </style></head><body>
 <header>
-  <h1><b>Receipts</b> news feed</h1>
+  <h1><b>My Personal Newslist</b> news feed</h1>
   <div class="sub" id="sub"></div>
   <div class="chips" id="chips"></div>
   <div class="row"><input id="q" placeholder="Search headlines or outlets" aria-label="Search"><select id="lab" aria-label="Fact-check label"><option value="">All labels</option></select></div>

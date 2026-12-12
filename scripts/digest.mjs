@@ -263,7 +263,7 @@ export function renderHtml(prep, lines) {
   }).join("");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Receipts: your news, ${esc(dayName(prep.generated_at))}</title>
+<title>My Personal Newslist: ${esc(dayName(prep.generated_at))}</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0e1116;color:#e8edf3;font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:640px;margin:0 auto;padding:22px 18px 40px}h1{font-size:24px;margin:0}h1 b{color:#f2b84b}.sub{color:#9aa5b1;font-size:14px;margin:4px 0 8px}
@@ -272,7 +272,7 @@ ul.lines{list-style:none;margin:0;padding:0}ul.lines>li{padding:7px 0}.line{font
 details{font-size:13px;color:#9aa5b1;margin-top:2px}summary{cursor:pointer}details ul{margin:6px 0 0;padding-left:18px}details a{color:#c9d1d9}details span{color:#6e7681}
 .price{color:#c9d1d9;font-size:14px;margin:-2px 0 6px}.topic{font-size:14px;color:#9aa5b1;margin:0 0 6px}.topic.new{color:#f2b84b;font-weight:600}.skip{color:#6e7681;font-size:12.5px;margin:4px 0 6px}.top ol{margin:0;padding-left:22px}.top li{padding:4px 0;font-weight:600}.top b{color:#f2b84b}footer{color:#6e7681;font-size:12px;margin-top:18px}
 </style></head><body><main>
-<h1><b>Receipts</b>: your news</h1>
+<h1><b>My Personal Newslist</b></h1>
 <div class="sub">${esc(dayName(prep.generated_at))} · ${esc(windowText(prep).toLowerCase())}</div>
 ${(lines.top || []).length ? `<section class="top"><h2>Top today</h2><ol>${lines.top.map(t => `<li><b>${esc(prep.items.find(x => x.id === t.item).name)}:</b> ${esc(lines.items[t.item][t.line - 1].text)}</li>`).join("")}</ol></section>` : ""}
 ${sections}

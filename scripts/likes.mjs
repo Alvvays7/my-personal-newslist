@@ -1,4 +1,4 @@
-// What the user likes and doesn't like in their news, in their own words. Saved in ~/.receipts/likes.json
+// What the user likes and doesn't like in their news, in their own words. Saved in ~/.my-personal-newslist/likes.json
 // (private, never in git) and printed at the top of each day's stories.txt, so the lines follow it.
 // Notes only change which stories get a line and how much room an item gets. They never change the rules:
 // numbers and names are still checked by code, and there is never advice.

@@ -33,7 +33,7 @@ export function notifyText(md) {
   const mark = f => (flagged.has(f.item) ? "⚡ " : "");
   const short = order.slice(0, 2).map(f => mark(f) + f.text).join(" · ") || "Nothing big today.";
   const long = (order.length ? order.map(f => `${mark(f)}${f.item}: ${f.text}`).join("\n") : "Nothing big today.") + "\nOpen Claude Code for the rest.";
-  return { title: `Receipts · ${title.replace(/^Your news: /, "")}`, short, long };
+  return { title: `Newslist · ${title.replace(/^Your news: /, "")}`, short, long };
 }
 
 // Windows: a toast through Windows PowerShell 5.1 (built in). The text goes in by environment variables and

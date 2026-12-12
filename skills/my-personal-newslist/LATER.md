@@ -18,10 +18,10 @@ The person decides everything; never pick for them.
    the channel to subscribe to in the app. Pass those steps on word for word.
 3. Test on today's folder (run **2** first if there is none): `node "${CLAUDE_PLUGIN_ROOT}/scripts/notify.mjs" <folder>`. Ask if it arrived.
    If not, help fix it first (macOS may need notifications allowed for "Script Editor").
-4. In the Claude desktop app, create a scheduled task (tool `create_scheduled_task`) named `receipts-morning`,
-   cron `<MM> <HH> * * *`, working folder `~/.receipts`, with this prompt:
+4. In the Claude desktop app, create a scheduled task (tool `create_scheduled_task`) named `newslist-morning`,
+   cron `<MM> <HH> * * *`, working folder `~/.my-personal-newslist`, with this prompt:
 ```
-Use the receipts skill. Run its "2. Morning news" steps 1-3.
+Use the my-personal-newslist skill. Run its "2. Morning news" steps 1-3.
 Then send it: the skill's "3. Every morning" step 3 (notify) on that folder.
 If it prints "USE_PUSH_TOOL <file>", send that file's text with the PushNotification tool.
 Finish by replying with <folder>/digest.md word for word.
@@ -30,4 +30,4 @@ If any step fails, say plainly what failed; never invent lines.
    Keep the prompt exactly like this: no code paths in it (they change when the plugin updates).
    Tell them: it runs only while the Claude desktop app is open and the computer awake; a missed time is skipped.
    Claude Code in a terminal or Codex: no scheduler yet; they ask "what's my news?" by hand.
-5. Change later: rerun step 2 and update the task's time. Stop: delete the `receipts-morning` task.
+5. Change later: rerun step 2 and update the task's time. Stop: delete the `newslist-morning` task.

@@ -1,9 +1,9 @@
-# Receipts
+# My Personal Newslist
 
 Your morning news, in plain English, for only the things you follow.
 
 Instead of opening five news apps, open Claude Code (or Codex) and ask **"what's my news?"**.
-Receipts reads the last 24 hours of news for each item on your watchlist and gives you up to
+It reads the last 24 hours of news for each item on your watchlist and gives you up to
 5 short lines per item, with the original stories one tap away.
 
 > **Status: early, work in progress.** Not for trading. No buy/sell advice, ever.
@@ -23,15 +23,15 @@ Needs [Node.js](https://nodejs.org) 20+. No packages to install.
 
 **Claude Code**: type these two lines in Claude Code:
 ```
-/plugin marketplace add Alvvays7/receipts
-/plugin install receipts@receipts
+/plugin marketplace add Alvvays7/my-personal-newslist
+/plugin install my-personal-newslist@my-personal-newslist
 ```
-(On Claude Code 2.1.275 or later, one line also works: `/plugin install receipts --marketplace Alvvays7/receipts`.)
+(On Claude Code 2.1.275 or later, one line also works: `/plugin install my-personal-newslist --marketplace Alvvays7/my-personal-newslist`.)
 
 **Codex** (or Claude Code without the plugin):
 ```bash
-git clone https://github.com/Alvvays7/receipts
-cd receipts
+git clone https://github.com/Alvvays7/my-personal-newslist
+cd my-personal-newslist
 ```
 Open that folder in Codex. It reads `AGENTS.md`.
 
@@ -41,14 +41,14 @@ Open that folder in Codex. It reads `AGENTS.md`.
 2. Ask: **"what's my news?"**
    Any time, any day: open Claude Code or Codex and ask. The news comes right there in the chat.
 
-Your own files (watchlist, past headlines, each day's news) stay on your computer in `~/.receipts`.
-Updates never touch them. Set `RECEIPTS_HOME` to use another folder.
+Your own files (watchlist, past headlines, each day's news) stay on your computer in `~/.my-personal-newslist`.
+Updates never touch them. Set `NEWSLIST_HOME` to use another folder.
 
 ## Update
-Claude Code: `/plugin marketplace update receipts`. Codex: `git pull` in the receipts folder.
+Claude Code: `/plugin marketplace update my-personal-newslist`. Codex: `git pull` in the my-personal-newslist folder.
 
 ## For developers
-Run the tests (must say ALL PASSED): `node tests/run.mjs`. The skill is in `skills/receipts/`.
+Run the tests (must say ALL PASSED): `node tests/run.mjs`. The skill is in `skills/my-personal-newslist/`.
 
 ## Planned, slowly
 "What happened last time" history for big news, then sentiment.

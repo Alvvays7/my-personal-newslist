@@ -32,7 +32,7 @@ export const FRED_COMMODITIES = [
 // longer price history for the two biggest coins (Coinbase via FRED)
 const CRYPTO_HISTORY = { bitcoin: "CBBTCUSD", ethereum: "CBETHUSD" };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const UA = { "user-agent": "Mozilla/5.0 (receipts news tracker)" };
+const UA = { "user-agent": "Mozilla/5.0 (personal newslist)" };
 
 export const itemId = (name, taken) => {
   // any language: keep letters and marks (café, 北京, मुंबई), drop the rest
@@ -162,8 +162,8 @@ if (process.argv[1] && process.argv[1].endsWith("setup_watchlist.mjs")) {
   const [cmd, arg] = process.argv.slice(2);
   const flag = f => { const i = process.argv.indexOf(f); return i > 0 ? process.argv[i + 1] : undefined; };
   const country = flag("--country"), language = flag("--language");
-  if (country) process.env.RECEIPTS_NEWS_COUNTRY = country;
-  if (language) process.env.RECEIPTS_NEWS_LANGUAGE = language;
+  if (country) process.env.NEWSLIST_NEWS_COUNTRY = country;
+  if (language) process.env.NEWSLIST_NEWS_LANGUAGE = language;
   if (cmd === "find" && arg) await find(arg);
   else if (cmd === "news" && arg) await news(arg);
   else if (cmd === "save" && arg) await save(arg, country, language);

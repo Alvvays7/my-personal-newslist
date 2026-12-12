@@ -1,18 +1,18 @@
 ---
-name: receipts
+name: my-personal-newslist
 description: Plain-English news about the things the user follows (coins, stocks, any market, oil, any topic in any field). Use when the user asks "what's my news?", "what happened yesterday?", "anything new with my stuff?", for their morning briefing, wants to set up or change what they follow, or reacts to their news ("this is nice", "less of this", "no more price predictions"). Real prices from named free sources, a flag when a topic suddenly fills the news, short lines checked by code. Never gives advice.
 ---
 
-# Receipts: your morning news
+# My Personal Newslist: your news
 
 What it is: the user follows a few things; each morning they get short, plain lines about only those things, with a price
 line and a flag when a topic suddenly fills the news. Code fetches, counts and checks everything; you write the lines.
 
 Where things are:
 - **Code:** `${CLAUDE_PLUGIN_ROOT}` (the commands below use it). If that is not a real folder path (it still starts with
-  a dollar sign: not installed as a plugin), use the receipts folder, the one holding `scripts/`, in its place.
-- **The user's own files:** `~/.receipts` (watchlist, likes and dislikes, past headlines, each day's news). Never in git;
-  plugin updates don't touch it. Set `RECEIPTS_HOME` to use another folder.
+  a dollar sign: not installed as a plugin), use the my-personal-newslist folder, the one holding `scripts/`, in its place.
+- **The user's own files:** `~/.my-personal-newslist` (watchlist, likes and dislikes, past headlines, each day's news). Never in git;
+  plugin updates don't touch it. Set `NEWSLIST_HOME` to use another folder.
 
 Rules:
 - **Every number comes from a script.** Never type a price, percent or count yourself.
@@ -20,14 +20,14 @@ Rules:
 - If something failed, say so plainly. Never fill a gap or guess.
 
 Which part to use:
-- No `~/.receipts/watchlist.json` yet, or "change what I follow" → **1. Setup**
+- No `~/.my-personal-newslist/watchlist.json` yet, or "change what I follow" → **1. Setup**
 - "What's my news?", "what happened yesterday?" → **2. Morning news**
 - "This is nice", "less gossip", "no more X", "keep it short", "what do you know I like?" → **3. Likes and dislikes**
 - "Tell me more about that", "why did that happen?" about a line → **4. Tell me more**
 - A fact-checked briefing, spike watch every 30 minutes, or the news feed page → read `EXTRAS.md` next to this file.
 
 ## 1. Setup (once; again to change what they follow)
-To change the list ("add gold", "drop K-pop"): start from `~/.receipts/watchlist.json`, keep the other items as they
+To change the list ("add gold", "drop K-pop"): start from `~/.my-personal-newslist/watchlist.json`, keep the other items as they
 are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step 1's questions.
 1. Ask in plain words: "What do you want to follow? Coins, stocks from any market, indexes, oil or gold, or any topic
    ('AI chips', 'Ukraine war'). Or just tell me what you're into." Up to 15. If they describe themselves ("I like F1
@@ -45,8 +45,8 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    it worse: Google matches article text, so they cut good stories, not bad ones. At most 3 tries: if none reaches
    15, keep the best and tell the user plainly it is a small topic (few real stories a day; you skip the rest).
    Tell the user the score.
-4. Write the plan to `~/.receipts/setup_plan.json` (format at the top of `${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs`), then
-   `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" save ~/.receipts/setup_plan.json --country <XX> --language <xx>`. It tests every price source live and refuses if one fails.
+4. Write the plan to `~/.my-personal-newslist/setup_plan.json` (format at the top of `${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs`), then
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" save ~/.my-personal-newslist/setup_plan.json --country <XX> --language <xx>`. It tests every price source live and refuses if one fails.
 5. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/headlines.mjs"` (in the background if you can). It downloads 28 days of past headlines per item for
    the topic flag: about 4 minutes per item, first time only. Tell the user; the morning news works meanwhile. If it
    never runs, each morning downloads 3 missing days per item, so the flag starts by itself after about 3 mornings.
@@ -60,7 +60,7 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    30 seconds per item while the topic flag catches up. Tell the user it's coming if it will take over a minute).
    It shows what's new since they last asked. Away over a day? It catches up by itself (up to 7 days; about 8 seconds
    per missed day per item; say so first). "Catch me up on the week" / "last 3 days": `prep 168 --fetch` / `prep 72 --fetch`
-   (hours). Over 24 hours each item lists at most 150 stories, spread evenly over the days: pick the biggest events. It prints a folder like `~/.receipts/data/digest/2026-12-12`,
+   (hours). Over 24 hours each item lists at most 150 stories, spread evenly over the days: pick the biggest events. It prints a folder like `~/.my-personal-newslist/data/digest/2026-12-12`,
    each item's price line and any topic flag (both made by code and shown on the page; don't rewrite them).
    Read `<folder>/stories.txt`: every story of the last 24 hours, per item, with ids. If it starts with
    WHAT THE USER LIKES, follow it when choosing and ordering stories (it never overrides the rules below).
@@ -70,7 +70,7 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
 ```json
 { "items": { "btc": [ { "text": "Bitcoin slid under $46K after briefly topping $50K.", "stories": ["btc-2", "btc-1"] } ], "wti": [] } }
 ```
-   - Write in the user's news language (`news_language` in ~/.receipts/watchlist.json; en if missing).
+   - Write in the user's news language (`news_language` in ~/.my-personal-newslist/watchlist.json; en if missing).
    - At most 5 lines per item, most important first. About 12 words, never more than 16. Words a 12-year-old gets.
    - One line per event, listing every story id that reports it (the same news from many sites = one line).
    - If an item has a topic flag, lead with the story behind it.
@@ -87,7 +87,7 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
 
 ## 3. Likes and dislikes
 The user can react any time, in any words. Save it so every later morning follows it.
-1. Turn what they said into a short note in their words, for one item (its id from `~/.receipts/watchlist.json`) or
+1. Turn what they said into a short note in their words, for one item (its id from `~/.my-personal-newslist/watchlist.json`) or
    `all`, then: `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" add <item id | all> <like | dislike> "<note>"`.
    - "The Cybercab line was great" → `tesla like "robotaxi and Cybercab news"`.
    - "Stop the price predictions" → `all dislike "price predictions"`.

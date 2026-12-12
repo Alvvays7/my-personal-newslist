@@ -1,9 +1,9 @@
 {
-  "name": "receipts",
+  "name": "my-personal-newslist",
   "description": "Plain-English morning news about only the things you follow (coins, stocks, oil, topics). Real prices from named free sources, a flag when a topic suddenly fills the news, short lines checked by code. No advice.",
   "author": { "name": "Alvvays7" },
-  "homepage": "https://github.com/Alvvays7/receipts",
-  "repository": "https://github.com/Alvvays7/receipts",
+  "homepage": "https://github.com/Alvvays7/my-personal-newslist",
+  "repository": "https://github.com/Alvvays7/my-personal-newslist",
   "license": "MIT",
   "keywords": ["news", "morning briefing", "watchlist", "crypto", "stocks"]
 }
