@@ -54,7 +54,8 @@ Which part to use:
    - One line per event, listing every story id that reports it (the same news from many sites = one line).
    - If an item has a topic flag, lead with the story behind it.
    - Skip stories not really about the item (searches are loose), price predictions, and "should you buy" pieces.
-   - Only numbers that are in that line's own headlines ($50,000 -> $50K is fine). Dates as "Dec 11".
+   - Only numbers and names that are in that line's own headlines ($50,000 -> $50K is fine; don't add a team, company
+     or country the headlines don't name). Dates as "Dec 11".
    - Don't state a cause as fact: "amid quantum fears", not "because of quantum".
    - Every item must appear; use `[]` if nothing is worth a line.
 3. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" build <folder>`. If it says REFUSED, fix only the lines it names and build again.

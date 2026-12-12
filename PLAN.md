@@ -175,3 +175,6 @@ flags never appear if the first headline download never runs (no slow catch-up);
   fr, de, pt all return local news with our format. Full Hindi run: setup, prep, Hindi lines, a wrong number refused.
   Topic flag: Chinese/Japanese split into 2-letter words. Still English: page labels ("Your news", "read", ...),
   the advice check, and word counting for languages without spaces.
+- Name check (2026-12-12): names in a line (capitalized words, acronyms; not the first word, months, CEO) must be in
+  its headlines, allowing Japan/Japanese, Europe/European, Man/Manchester. Measured on all ~25 real lines written
+  today (4 users, English + Hindi): only the real slip ("Real Madrid") is refused.

@@ -61,6 +61,22 @@ export function storiesText(prep) {
 }
 
 // ---------- check ----------
+// ---------- names ----------
+const NAME_SKIP = new Set(("jan feb mar apr may jun jul aug sep sept oct nov dec january february march april june july august " +
+  "september october november december monday tuesday wednesday thursday friday saturday sunday ceo cfo cto coo").split(" "));
+// lower-case words of a text, possessives and dots removed ("Webb's" -> webb, "U.S." -> us); hyphens split
+export const nameWords = t => t.normalize("NFC").replace(/[’']s\b/g, "").replace(/\./g, "").split(/[^\p{L}\p{M}\p{N}&]+/u).filter(Boolean).map(w => w.toLowerCase());
+// the names in a line: words starting with a capital (not the first word, unless it is an acronym), months/days skipped
+export function lineNames(text) {
+  const toks = text.normalize("NFC").replace(/[’']s\b/g, "").replace(/\b([A-Z])\.(?=[A-Z]\.)/g, "$1").replace(/\./g, (m, i, s) => /[A-Z]/.test(s[i - 1] || "") && /[A-Z]/.test(s[i + 1] || "") ? "" : m)
+    .split(/[^\p{L}\p{M}\p{N}&]+/u).filter(Boolean);
+  return toks.filter((w, i) => /^\p{Lu}/u.test(w) && (i > 0 || /^\p{Lu}{2,}$/u.test(w)) && !NAME_SKIP.has(w.toLowerCase()));
+}
+// same name allowing small spelling changes: Japan/Japanese, Europe/European, Venezuela/Venezuelans, Man/Manchester
+export const sameName = (a, b) => { a = a.toLowerCase(); b = b.toLowerCase(); if (a === b) return true;
+  if (a.length >= 3 && b.startsWith(a)) return true; // short forms: "Man" City = Manchester City
+  if (a.length < 4 || b.length < 4) return false; const n = Math.max(4, Math.min(a.length, b.length) - 2); return a.slice(0, n) === b.slice(0, n); };
+
 export function checkLines(prep, lines) {
   const problems = [];
   const items = Object.fromEntries(prep.items.map(i => [i.id, i]));
@@ -86,6 +102,9 @@ export function checkLines(prep, lines) {
       const DATE = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b/g;
       for (const m of l.text.matchAll(DATE)) if (!days.includes(+m[1]) && !allowed.includes(+m[1])) problems.push(`${where}: date day ${m[1]} is not a day of its stories ("${l.text}")`);
       for (const v of numbers(l.text.replace(DATE, ""))) if (!allowed.some(a => close(v, a))) problems.push(`${where}: number ${v} is not in its headlines ("${l.text}")`);
+      // names (capitalized words, acronyms) must be in its headlines too (or the item's own name)
+      const known = [...src.flatMap(s => nameWords(s.title)), ...nameWords(item.name)];
+      for (const nm of lineNames(l.text)) if (!known.some(k => sameName(nm, k))) problems.push(`${where}: name "${nm}" is not in its headlines ("${l.text}")`);
     });
   }
   for (const i of prep.items) if (!(i.id in (lines.items || {}))) problems.push(`item "${i.id}" missing (use [] if nothing is worth a line)`);

@@ -363,5 +363,24 @@ console.log("\n18. Any language, any name");
   t("Hindi words stay whole for the topic flag", () => ok(headlineTerms("मुंबई में भारी बारिश से जलभराव", "आज तक", "मुंबई").has("जलभराव"), "जलभराव missing"));
 }
 
+console.log("\n19. Names in a line must be in its headlines");
+{
+  const { checkLines } = await import("../scripts/digest.mjs");
+  const st = (id, title) => ({ id, title, published: "2026-12-11T10:00:00Z" });
+  const prep = { items: [{ id: "pl", name: "Premier League", stories: [
+    st("pl-1", "Thibaut Courtois: If Those in Charge of Manchester City Have Cheated, It Has to Be Paid for"),
+    st("pl-2", "Japan's Oshima Shipbuilding Completes Bulker"), st("pl-3", "2 Indian yards added To European list"),
+    st("pl-4", "Nvidia CEO's hearings anger U.S. lawmakers"), st("pl-5", "दिल्ली में AQI 438 से गिरकर 214 पर आया") ] }] };
+  const run = (text, stories) => checkLines(prep, { items: { pl: [{ text, stories }] } });
+  t("a name not in the headline is refused (Real Madrid)", () => ok(run("Real Madrid's Courtois says Man City must pay if they cheated.", ["pl-1"]).some(p => p.includes('"Madrid"')), "Madrid not caught"));
+  t("short forms and spelling changes pass (Man City, Japanese, Europe, US)", () => {
+    eq(run("Courtois says Man City must pay if they cheated.", ["pl-1"]), []);
+    eq(run("A Japanese shipyard finished a new bulker.", ["pl-2"]), []);
+    eq(run("Europe added 2 Indian yards to its list.", ["pl-3"]), []);
+    eq(run("US lawmakers are angry at the Nvidia CEO.", ["pl-4"]), []);
+  });
+  t("other scripts: acronyms are checked, the rest is not case-based", () => { eq(run("दिल्ली में AQI 438 से गिरकर 214 पर आया।", ["pl-5"]), []); ok(run("दिल्ली में PM2 AQI 438 से गिरकर 214 पर आया।", ["pl-5"]).length > 0, "PM2 not caught"); });
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
