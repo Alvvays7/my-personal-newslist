@@ -52,9 +52,13 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    the topic flag: about 4 minutes per item, first time only. Tell the user; the morning news works meanwhile. If it
    never runs, each morning downloads 3 missing days per item, so the flag starts by itself after about 3 mornings.
 6. Show the saved list, one short line per item.
-7. Save anything they said about what they like or don't (part 3, step 1). Ask once, plainly: "Simple news (the main
-   things, no numbers) or detailed (more lines, figures, who said what)?" Simple is the default; for detailed run
-   `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" detail detailed`.
+7. Save anything they said about what they like or don't (part 3, step 1). Then ask once, plainly, how much news
+   they want, showing the 4 levels in one line each:
+   1 Quick: one line per item, only when something big happened.
+   2 Normal (default): up to 2 lines, only news that matters.
+   3 Newspaper: up to 3 lines, interesting stories too.
+   4 Deep dive: up to 8 lines, with numbers, who said what and the full price moves.
+   Unless they pick 2: `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" level <1-4>`.
 8. Run **2. Morning news** once so they see it. Tell them: any time, just ask "what's my news?" here, and tell me
    what you like or don't ("this is nice", "less of that"); I'll remember it.
 
@@ -75,26 +79,37 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
 { "items": { "btc": [ { "text": "Bitcoin slid under $46K after briefly topping $50K.", "stories": ["btc-2", "btc-1"] } ], "wti": [] } }
 ```
    - Write in the user's news language (`news_language` in ~/.my-personal-newslist/watchlist.json; en if missing).
-   - The WHAT THE USER LIKES block says SIMPLE (the default) or DETAILED.
-   - SIMPLE: what a friend would tell you over coffee. At most 3 lines per item, and fewer is better: 1 good line
-     beats 3 weak ones, and `[]` is fine. About 10 words, never more than 16. Words a 12-year-old gets. Each line
-     must be news the reader didn't know: it changes what happened, not how it's described.
+   - The WHAT THE USER LIKES block says the level (1 QUICK, 2 NORMAL, the default, 3 NEWSPAPER, 4 DEEP) and its
+     line limit. Fewer lines is always fine; `[]` is fine; most items are quiet on most days.
+   - What counts as news (levels 1-3):
+     - An item WITH a price (stock, coin, commodity, index, currency): only news that moves or could move that
+       price. Yes: the price itself moving a lot, results or earnings, a law, ban, approval or court ruling, a big
+       hack or outage, a big launch or deal of the company itself, a central bank or rate decision the headlines
+       tie to it, a big country or company adopting it. No: what a famous person thinks or predicts (an investor,
+       CEO or influencer "says"), a small or little-known company's own move (an exchange or wallet most people
+       never heard of), one firm buying, selling or moving coins or shares, a fund filed or dropped, a
+       partnership, forecasts and price targets, "could", "might", "may" pieces, unless the headlines say it moved
+       the price.
+     - An item WITHOUT a price (a topic): what actually changed: a result, a decision, a launch, a big first, a
+       date coming up the user would want. Not opinions, reactions or recaps.
+   - Levels 1-3, how to write: what a friend would tell you over coffee. About 10 words, never more than 16.
+     Words a 12-year-old gets. Each line must be news the reader didn't know.
      - Never say the same event twice in other words ("X beat Y to win" then "X ended Y's reign").
      - No background true of every case ("two-year reign"), no ceremony, venue or side details.
      - No figures except the item's own price or a big plain fact ("first in 40 years"): no percentages, test
        scores, fund flows, sales targets, holder losses. Keep the event, drop the number.
      - No market plumbing: ETF flows, on-chain data, analyst metrics, "addresses", "paper losses".
-     - Test each story: would someone who follows this casually care tomorrow? Yes: the thing itself changes (a big
-       price swing, a new law or ban, a hack, an upgrade, a launch, a result, a big first). No: one company's side
-       move that changes nothing for the item (a fund dropped or filed, a firm or person buying, selling or moving
-       coins or shares, a partnership, a hire), unless the headlines say it moved the price.
      - No jargon. If a line needs explaining, say it in plain words or drop it.
      - No "X says" when a company talks about itself or its own product: "Astra is rated a critical cyber risk",
        not "OpenAI rates Astra 'Critical' for cyber risk, OpenAI says". Keep who said it only when it changes the
        meaning: a rival's claim, a rumor, an accusation ("Rival says...", "reportedly").
-     - Coming events the user may want are good ("The World Blitz Championship starts Dec 26").
-   - DETAILED: up to 5 lines per item; figures, data, who said what and market details are welcome. Still about
-     12 words, never more than 16.
+   - 1 QUICK: at most 1 line per item, only if something big happened (would they be annoyed to miss it?).
+   - 2 NORMAL: at most 2 lines per item, the "what counts" rule above.
+   - 3 NEWSPAPER: at most 3 lines; besides the above, also notable stories a curious reader would enjoy (a big
+     opinion, an interesting side story), still plain and without figures.
+   - 4 DEEP: up to 8 lines; the reader wants to know everything: figures, data, who said what (opinions marked as
+     opinions), market details, smaller moves. Still about 12 words, never more than 16. No forecasts stated as
+     fact and never advice.
    - Most important first. One line per event, listing every story id that reports it (the same news from many
      sites = one line).
    - If an item has a topic flag, lead with the story behind it.
@@ -125,13 +140,13 @@ The user can react any time, in any words. Save it so every later morning follow
    If it is vague ("this is boring"), ask one short question: which part?
 2. If they want something new followed or something dropped, that is a list change: **1. Setup** (change).
 3. "Keep it short" / "just the headline": `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" length <1-5>` (lines per
-   item; the build enforces it; 5 = no extra limit). "More detail" / "give me the numbers":
-   `likes.mjs detail detailed` (up to 5 lines, figures, full price line); "keep it simple": `likes.mjs detail simple`.
+   item; the build enforces it; 5 = no extra limit). How much news: `likes.mjs level <1-4>` ("level 3", "more
+   detail" = one level up, "give me everything" = 4, "less" / "keep it simple" = one level down; say the new level).
    "What do you know I like?" → `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" list`. To forget one: `remove <number>`.
 4. Say in one line what you saved and that the next news will follow it. If they want it now, run **2** again
    with `prep --again` (no download; redoes the latest news with the same stories).
 Notes change which stories get a line and their order, never the rules: no advice, numbers and names only from the
-headlines, plain words, the line limit of their detail setting.
+headlines, plain words, the line limit of their level.
 
 ## 4. Tell me more
 Answer only from real headlines, checked like the lines. Never from memory.

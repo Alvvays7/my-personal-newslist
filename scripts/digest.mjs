@@ -150,7 +150,7 @@ export function checkLines(prep, lines, maxLines = MAX_LINES) {
     const item = items[itemId];
     if (!item) { problems.push(`unknown item "${itemId}"`); continue; }
     if (!Array.isArray(arr)) { problems.push(`${itemId}: must be a list of lines`); continue; }
-    if (arr.length > maxLines) problems.push(`${itemId}: ${arr.length} lines, max ${maxLines}${maxLines < MAX_LINES ? " (the user's detail or length setting)" : ""}`);
+    if (arr.length > maxLines) problems.push(`${itemId}: ${arr.length} lines, max ${maxLines}${maxLines < MAX_LINES ? " (the user's level or length setting)" : ""}`);
     const byId = Object.fromEntries(item.stories.map(s => [s.id, s]));
     arr.forEach((l, n) => {
       const where = `${itemId} line ${n + 1}`;
@@ -372,12 +372,12 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     const dir = path.resolve(arg);
     const prep = readJson(path.join(dir, "stories.json")), lines = readJson(path.join(dir, "lines.json"));
     const { loadLikes } = await import("./likes.mjs");
-    const { maxLinesFor } = await import("./likes.mjs");
+    const { maxLinesFor, isDeep } = await import("./likes.mjs");
     const likes = loadLikes();
     const problems = [...checkLines(prep, lines, maxLinesFor(likes)), ...checkTop(prep, lines), ...checkPrices(prep, loadWatchlist(), path.join(dir, "raw")), ...checkTopics(prep, path.join(dir, "raw"))];
     if (problems.length) { console.error("REFUSED, nothing written:\n- " + problems.join("\n- ")); process.exit(1); }
-    fs.writeFileSync(path.join(dir, "digest.md"), renderMd(prep, lines, { detailed: likes.detail === "detailed" }));
-    fs.writeFileSync(path.join(dir, "digest.html"), renderHtml(prep, lines, { detailed: likes.detail === "detailed" }));
+    fs.writeFileSync(path.join(dir, "digest.md"), renderMd(prep, lines, { detailed: isDeep(likes) }));
+    fs.writeFileSync(path.join(dir, "digest.html"), renderHtml(prep, lines, { detailed: isDeep(likes) }));
     fs.mkdirSync(path.dirname(shownFile()), { recursive: true });
     fs.writeFileSync(shownFile(), JSON.stringify(addShown(loadShown(), prep, lines, Date.now())));
     console.log(`wrote ${dir}/digest.md and digest.html`);

@@ -242,3 +242,7 @@ flags never appear if the first headline download never runs (no slow catch-up);
   must paste digest.md as written. CLAUDE.md source rule notes the page/on-request exception.
 - Start fresh (2026-12-13): `prep --fetch --fresh` ignores what was shown (full last 24 hours, a first-day view).
   Bank/analyst forecasts and price targets named as price predictions to skip.
+- 4 news levels (2026-12-13, owner chose Normal as default): 1 Quick (1 line), 2 Normal (2), 3 Newspaper (3), 4 Deep (8,
+  figures, links, full price line). likes.mjs level <1-4>; asked at setup. Priced items (levels 1-3): only news that moves
+  or could move the price (no famous-person views, little-known firms, coin moves, fund filings, forecasts). Fresh runs at
+  level 2 and 4 passed the build first time.

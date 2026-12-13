@@ -441,7 +441,7 @@ console.log("\n23. Likes and dislikes");
   t("unknown item, wrong kind, empty or too long: refused", () => { ok(addNote(l, ids, "teslaa", "like", "x").error); ok(addNote(l, ids, "all", "love", "x").error); ok(addNote(l, ids, "all", "like", "  ").error); ok(addNote(l, ids, "all", "like", "x".repeat(201)).error); });
   t("the same note twice is kept once", () => eq(addNote(l, ids, "tesla", "like", "cybercab news").likes.notes.length, 2));
   t("printed at the top of the stories, in plain words", () => { const x = likesText(l, items); ok(x.startsWith("WHAT THE USER LIKES") && x.includes("- Tesla: likes Cybercab news") && x.includes("- Everything: doesn't want price predictions"), x); });
-  t("notes for an item no longer followed are left out; none at all prints nothing", () => { eq(likesText(l, [{ id: "k-pop", name: "K-pop" }]).includes("Tesla"), false); ok(likesText({ notes: [] }, items).includes("Detail: SIMPLE")); });
+  t("notes for an item no longer followed are left out; none at all prints nothing", () => { eq(likesText(l, [{ id: "k-pop", name: "K-pop" }]).includes("Tesla"), false); ok(likesText({ notes: [] }, items).includes("Level: 2 NORMAL")); });
 }
 
 console.log("\n24. Pages that are never news");
@@ -553,18 +553,22 @@ console.log("\n30. Price context: 1 week, 1 month, 1 year");
   });
 }
 
-console.log("\n31. Simple news by default, detailed on request");
+console.log("\n31. News levels: quick, normal (default), newspaper, deep");
 {
-  const { maxLinesFor, likesText } = await import("../scripts/likes.mjs");
+  const { maxLinesFor, likesText, levelOf, parseLevel } = await import("../scripts/likes.mjs");
   const { shortPrice, priceSources } = await import("../scripts/prices.mjs");
   const { renderMd, renderHtml, checkLines } = await import("../scripts/digest.mjs");
   const { isNotNews } = await import("../scripts/news_counts.mjs");
   const { notifyText } = await import("../scripts/notify.mjs");
-  t("simple allows 3 lines per item, detailed 5; a length setting can only lower it", () => {
-    eq(maxLinesFor({ notes: [] }), 3); eq(maxLinesFor({ notes: [], detail: "detailed" }), 5);
-    eq(maxLinesFor({ notes: [], max_lines: 2 }), 2); eq(maxLinesFor({ notes: [], max_lines: 4 }), 3); eq(maxLinesFor({ notes: [], detail: "detailed", max_lines: 4 }), 4);
+  t("4 levels: quick 1 line, normal 2 (default), newspaper 3, deep 8; a length setting can only lower it", () => {
+    eq([1, 2, 3, 4].map(level => maxLinesFor({ notes: [], level })), [1, 2, 3, 8]); eq(maxLinesFor({ notes: [] }), 2);
+    eq(maxLinesFor({ notes: [], level: 4, max_lines: 3 }), 3); eq(maxLinesFor({ notes: [], level: 1, max_lines: 4 }), 1);
   });
-  t("the stories tell Claude which mode", () => { ok(likesText({ notes: [] }, []).includes("SIMPLE. At most 3")); ok(likesText({ notes: [], detail: "detailed" }, []).includes("DETAILED. Up to 5")); });
+  t("an older \"detailed\" setting counts as deep; level words and numbers are read; nonsense is not", () => {
+    eq(levelOf({ notes: [], detail: "detailed" }), 4); eq(levelOf({ notes: [], level: 9 }), 2);
+    eq(["quick", "Normal", "newspaper", "deep", "3"].map(parseLevel), [1, 2, 3, 4, 3]); eq(parseLevel("5"), null); eq(parseLevel("max"), null);
+  });
+  t("the stories tell Claude the level", () => { ok(likesText({ notes: [] }, []).includes("Level: 2 NORMAL. At most 2 lines")); ok(likesText({ notes: [], level: 4 }, []).includes("Level: 4 DEEP. At most 8 lines")); });
   const silver = { source: "Yahoo Finance", value: 43.29, change_pct: -1.4, basis: "day", prev_date: "2026-12-10", as_of: "2026-12-11", currency: "USD", periods: [{ label: "1 week", pct: -5.2 }] };
   const btc = { source: "CoinGecko", value: 47683, change_pct: 1.9, basis: "24h", as_of: "2026-12-13T06:00:00Z", currency: "USD" };
   const now = Date.parse("2026-12-13T08:00:00Z");
@@ -596,7 +600,7 @@ console.log("\n31. Simple news by default, detailed on request");
   });
   t("the page: short price in the heading, source and date under the item", () => { const h = renderHtml(prep, lines); ok(h.includes('Silver <span class="sp">$43.29</span>')); ok(h.includes("price: Yahoo Finance, Dec 11")); ok(renderHtml(prep, lines, { detailed: true }).includes("down 1.4%")); });
   t("the (parked) notification still reads items when a price sits beside the name", () => eq(notifyText(simple).long.split("\n")[0], "Silver: Gold and silver prices tumbled as crude oil fell 7%."));
-  t("a 4th line is refused in simple mode", () => ok(checkLines(prep, { items: { ...lines.items, btc: Array(4).fill(lines.items.btc[0]) } }, 3).some(p => p.includes("max 3"))));
+  t("a 3rd line is refused at the normal level; deep allows 8", () => { ok(checkLines(prep, { items: { ...lines.items, btc: Array(3).fill(lines.items.btc[0]) } }, 2).some(p => p.includes("max 2"))); eq(checkLines(prep, { items: { ...lines.items, btc: Array(8).fill(lines.items.btc[0]) } }, 8), []); });
   t("city price pages are not news (real titles from the 2026-12-13 run); real stories are kept", () => {
     for (const x of ["Silver Rate Today in Delhi (12 Dec 2026)", "Silver Rate Today in Patiala, 12 Dec 2026 - Live Silver Prices Per 10gm & kg", "Gold rate today in Hyderabad, December 12: Check latest 22K, 24K gold and silver prices", "Bengaluru Bullion Rates Dec 12: Gold & Silver Prices", "symbol__ Stock Quote Price and Forecast"]) ok(isNotNews(x), x);
     for (const x of ["Inflation rate today in the US hits a record", "Crude Oil Price Today: Brent Falls to $89", "Gold and silver prices in India, 12 December: Domestic rates fall amid selling pressure", "Crude oil tanks 7% over the week; gold, silver prices tumble; key factors to know"]) ok(!isNotNews(x), x);
