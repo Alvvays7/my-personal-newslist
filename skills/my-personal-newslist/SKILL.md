@@ -116,6 +116,8 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    - If prep marks an item "BIG DAY", the price moved more than on almost any day; lead with the story behind
      the move if a headline gives one. Code adds a "History:" line under it (what happened the other times it
      moved this sharply). Don't write your own history line and never say what it means for the future.
+     The same when prep says the US Fed raised or cut rates: code adds a "History:" line per priced item. If a
+     headline reports the decision, it can be a line (usually under the item it moved most).
    - Skip stories not really about the item (searches are loose), price predictions (including a bank's or analyst's
      forecast, target or "could hit $X", raised or cut), and "should you buy" pieces.
    - Only numbers and names that are in that line's own headlines ($50,000 -> $50K is fine; don't add a team, company

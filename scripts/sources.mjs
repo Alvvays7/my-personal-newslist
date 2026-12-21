@@ -26,6 +26,11 @@ export const parse = {
     return r.timestamp.map((t, i) => ({ date: day(t * 1000), value: c[i] }))
       .filter(p => p.value != null).map(p => ({ ...p, value: +p.value.toFixed(4) }));
   },
+  // New York Fed: the Fed's target rate (upper end) for every day since 2015
+  nyfed(text) {
+    return JSON.parse(text).refRates.filter(x => x.effectiveDate && typeof x.targetRateTo === "number")
+      .map(x => ({ date: x.effectiveDate, value: x.targetRateTo })).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  },
   coingeckoHistory(text) {
     return JSON.parse(text).prices.map(([t, v]) => ({ date: day(t), value: +v.toFixed(2) }));
   }
@@ -51,6 +56,13 @@ export async function coingeckoPrices(ids, rawDir) {
   const f = path.join(rawDir, "coingecko_price.json");
   const j = JSON.parse(await get(`https://api.coingecko.com/api/v3/simple/price?ids=${ids.join(",")}&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true`, f));
   return { prices: j, raw: path.basename(f), retrieved: iso(Date.now()) };
+}
+
+// the US Fed's target rate from the New York Fed's free data service (official, no key)
+export async function nyfedRates(rawDir) {
+  const f = path.join(rawDir, "nyfed_effr.json");
+  const series = parse.nyfed(await get(`https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2015-01-01&endDate=${day(Date.now())}`, f, { signal: AbortSignal.timeout(30000) }));
+  return { series, raw: path.basename(f), retrieved: iso(Date.now()) };
 }
 
 export async function coingeckoHistory(id, rawDir) {

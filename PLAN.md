@@ -251,3 +251,7 @@ flags never appear if the first headline download never runs (no slow catch-up);
   Counts only at levels 1-3; range and middle at level 4; every case on the page. Recomputed at build (in the price).
   Coins: long Yahoo SYM-USD history (FRED CBBTCUSD now blocked), used only within 10% of CoinGecko. Next: step 2
   (rate decisions), step 3 (other events, confirmed in Google News).
+- Last time, step 2 (2026-12-21): for 3 days after the US Fed changes its rate (New York Fed data service, official,
+  no key; FRED was blocking), each priced item gets a History line: what it did 30 days after every earlier change the
+  same way. Real replay of the Dec 10 hike: Silver 8 up / 9 down / 2 flat, Bitcoin 4/15, Oil 15/4. ECB not reachable
+  from here (data-api.ecb.europa.eu timed out): later.

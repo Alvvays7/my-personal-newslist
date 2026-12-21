@@ -7,7 +7,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import * as src from "./sources.mjs";
-import { lastTime } from "./last_time.mjs";
+import { lastTime, afterRateChange } from "./last_time.mjs";
+
+// the US Fed's target rate (New York Fed), saved once per run; missing = no rate history line
+const fedRates = rawDir => { const f = path.join(rawDir, "nyfed_effr.json"); try { return fs.existsSync(f) ? src.parse.nyfed(fs.readFileSync(f, "utf8")) : null; } catch { return null; } };
+const withSource = (x, source) => x && { ...x, source };
 
 // long daily history for a coin (CoinGecko's free history is only a year): Yahoo "<SYMBOL>-USD", set at setup;
 // the two biggest coins are known. Used only if its last close is within 10% of CoinGecko's price (the same coin).
@@ -26,6 +30,7 @@ export async function fetchPrices(watchlist, dir) {
   // a year of daily prices per coin, for the week / month / year changes (a failure only leaves those out)
   for (const id of cg) { try { await src.coingeckoHistory(id, rawDir); } catch {} await new Promise(r => setTimeout(r, 1500)); }
   for (const i of watchlist.items) if (i.price && i.price.source === "coingecko" && coinHistoryTicker(i)) { try { await src.yahoo(coinHistoryTicker(i), rawDir); } catch {} }
+  if (watchlist.items.some(i => i.price)) { try { await src.nyfedRates(rawDir); } catch {} }
   for (const i of watchlist.items) {
     if (!i.price || i.price.source === "coingecko") continue;
     try { i.price.source === "yahoo" ? await src.yahoo(i.price.id, rawDir) : await src.fred(i.price.id, rawDir); }
@@ -66,13 +71,16 @@ export function computePrice(item, rawDir) {
     const change = typeof p.usd_24h_change === "number" ? r(p.usd_24h_change, 2) : null;
     // last time: the long Yahoo history, only if it is clearly the same coin
     const tk = coinHistoryTicker(item), yf = tk && path.join(rawDir, `yahoo_${tk}.json`);
-    let lt = null;
+    let lt = null, rh = null;
     if (yf && fs.existsSync(yf)) {
       const long = src.parse.yahoo(fs.readFileSync(yf, "utf8")), last = long.at(-1);
-      if (last && Math.abs(last.value / p.usd - 1) <= 0.1) { lt = lastTime(long, change, as_of.slice(0, 10)); if (lt) lt.source = `Yahoo Finance ${tk}`; }
+      if (last && Math.abs(last.value / p.usd - 1) <= 0.1) {
+        lt = withSource(lastTime(long, change, as_of.slice(0, 10)), `Yahoo Finance ${tk}`);
+        rh = withSource(afterRateChange(long, fedRates(rawDir), as_of.slice(0, 10)), `New York Fed (rates), Yahoo Finance ${tk}`);
+      }
     }
     return { source: "CoinGecko", series: id, value: p.usd, change_pct: change,
-      basis: "24h", as_of, currency: "USD", periods: hist ? periodChanges(hist, as_of.slice(0, 10), p.usd) : null, last_time: lt };
+      basis: "24h", as_of, currency: "USD", periods: hist ? periodChanges(hist, as_of.slice(0, 10), p.usd) : null, last_time: lt, rate_history: rh };
   }
   const f = path.join(rawDir, source === "yahoo" ? `yahoo_${id}.json` : `fred_${id}.csv`);
   if (!fs.existsSync(f)) return { error: `no ${source} download` };
@@ -85,7 +93,8 @@ export function computePrice(item, rawDir) {
   const cur = source === "yahoo" ? (meta.instrumentType === "INDEX" ? "points" : (meta.currency || "USD")) : "USD";
   return { source: source === "yahoo" ? "Yahoo Finance" : "FRED", series: id, value: b.value, prev: a.value, prev_date: a.date,
     change_pct: r((b.value / a.value - 1) * 100, 2), basis: "day", as_of: b.date, currency: cur, periods: periodChanges(s, b.date, b.value),
-    last_time: (lt => lt && { ...lt, source: source === "yahoo" ? `Yahoo Finance ${id}` : `FRED ${id}` })(lastTime(s, (b.value / a.value - 1) * 100, b.date)) };
+    last_time: withSource(lastTime(s, (b.value / a.value - 1) * 100, b.date), source === "yahoo" ? `Yahoo Finance ${id}` : `FRED ${id}`),
+    rate_history: withSource(afterRateChange(s, fedRates(rawDir), b.date), `New York Fed (rates), ${source === "yahoo" ? "Yahoo Finance" : "FRED"} ${id}`) };
 }
 
 const money = (v, cur) => {

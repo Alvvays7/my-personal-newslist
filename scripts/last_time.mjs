@@ -63,3 +63,47 @@ export function lastTimeDeep(lt, name) {
 }
 // every case, for the page
 export const lastTimeCases = lt => lt.cases.map(c => `${fd(c.date)}: ${c.move > 0 ? "+" : ""}${c.move}% that day, ${c.after > 0 ? "+" : ""}${c.after}% a month later`);
+
+// ---------- step 2: after a central bank changes its rate ----------
+// rate days -> the days the target changed: [{date, from, to, dir: "up" | "down"}]
+export function rateChanges(rates) {
+  const out = [];
+  for (let i = 1; i < rates.length; i++) if (rates[i].value !== rates[i - 1].value)
+    out.push({ date: rates[i].date, from: rates[i - 1].value, to: rates[i].value, dir: rates[i].value > rates[i - 1].value ? "up" : "down" });
+  return out;
+}
+export const RECENT_DAYS = 3;
+// if the bank changed its rate in the 3 days up to asOf: what the item did a month after every earlier change the
+// same way (one per month), from the last real price before each change to the first real price 30+ days later
+export function afterRateChange(series, rates, asOf, bank = "the US Fed") {
+  if (!series || series.length < 400 || !rates || !rates.length) return null;
+  const ch = rateChanges(rates), now = ch.filter(c => c.date <= asOf && Date.parse(asOf) - Date.parse(c.date) <= RECENT_DAYS * 864e5).at(-1);
+  if (!now) return null;
+  const cases = []; let lastCase = null;
+  for (const c of ch) {
+    if (c.dir !== now.dir || c.date >= now.date) continue;
+    if (lastCase && Date.parse(c.date) - Date.parse(lastCase) <= HORIZON_DAYS * 864e5) continue;
+    const bi = series.findLastIndex(p => p.date < c.date);
+    if (bi < 0 || Date.parse(c.date) - Date.parse(series[bi].date) > 7 * 864e5) continue; // no price just before
+    const target = addDays(c.date, HORIZON_DAYS), later = series.find(p => p.date >= target);
+    if (!later || later.date > asOf || Date.parse(later.date) - Date.parse(target) > 7 * 864e5) continue;
+    cases.push({ date: c.date, from: c.from, to: c.to, after: r((later.value / series[bi].value - 1) * 100, 1) });
+    lastCase = c.date;
+  }
+  const higher = cases.filter(c => c.after > 0).length, lower = cases.filter(c => c.after < 0).length;
+  return { bank, direction: now.dir, date: now.date, from: now.from, to: now.to, horizon_days: HORIZON_DAYS,
+    since: cases.length ? cases[0].date : series[0].date, cases, higher, lower, same: cases.length - higher - lower, enough: cases.length >= MIN_CASES };
+}
+export function rateLine(rh, name) {
+  if (!rh || !rh.enough) return null;
+  const word = rh.direction === "up" ? "raised" : "cut", same = rh.same ? `, unchanged ${rh.same}` : "";
+  return `History: the last ${rh.cases.length} times ${rh.bank} ${word} rates (since ${year(rh.since)}), a month later ${name} was higher ${rh.higher} times and lower ${rh.lower}${same}.`;
+}
+export function rateDeep(rh, name) {
+  const base = rateLine(rh, name);
+  if (!base) return null;
+  const a = rh.cases.map(c => c.after).sort((x, y) => x - y), mid = a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
+  const s = v => `${v > 0 ? "+" : ""}${r(v, 1)}%`;
+  return `${base} A month later it ranged from ${s(a[0])} to ${s(a.at(-1))}; the middle case was ${s(mid)}.`;
+}
+export const rateCases = rh => rh.cases.map(c => `${fd(c.date)}: ${c.from}% to ${c.to}%, ${c.after > 0 ? "+" : ""}${c.after}% a month later`);

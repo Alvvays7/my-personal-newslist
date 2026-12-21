@@ -659,5 +659,43 @@ console.log("\n32. What happened last time: the item's own big days (history onl
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
+console.log("\n33. What happened last time: after the US Fed changes rates (history only)");
+{
+  const { rateChanges, afterRateChange, rateLine, rateDeep } = await import("../scripts/last_time.mjs");
+  const { parse } = await import("../scripts/sources.mjs");
+  const { renderMd } = await import("../scripts/digest.mjs");
+  const dd = k => new Date(Date.parse("2020-01-01") + k * 864e5).toISOString().slice(0, 10);
+  // made-up item: 1000 days, slowly rising; made-up rate: up every 90 days, one cut, one quick second hike
+  const s = Array.from({ length: 1000 }, (_, k) => ({ date: dd(k), value: +(100 + k * 0.05 + (k % 90 < 30 && k > 100 ? -3 : 0)).toFixed(4) }));
+  const rates = []; let rate = 1;
+  for (let k = 0; k < 1000; k++) { if (k % 90 === 50) rate += 0.25; if (k === 400) rate -= 0.5; if (k === 595) rate += 0.25; rates.push({ date: dd(k), value: rate }); }
+  t("rate changes are found with their direction", () => { const c = rateChanges(rates); eq(c[0], { date: dd(50), from: 1, to: 1.25, dir: "up" }); ok(c.some(x => x.dir === "down")); });
+  const asOf = dd(951), rh = afterRateChange(s, rates, asOf);
+  t("in the 3 days after a hike: every earlier hike, one per month, from the price just before", () => {
+    ok(rh && rh.enough); eq(rh.direction, "up"); eq(rh.date, dd(950)); ok(rh.cases.every(c => c.to > c.from));
+    ok(rateChanges(rates).some(c => c.date === dd(595))); ok(!rh.cases.some(c => c.date === dd(595))); // 5 days after the hike on day 590: one per month
+    const c = rh.cases[0], bi = s.findLastIndex(p => p.date < c.date), later = s.find(p => p.date >= new Date(Date.parse(c.date) + 30 * 864e5).toISOString().slice(0, 10));
+    eq(c.after, +((later.value / s[bi].value - 1) * 100).toFixed(1));
+  });
+  t("no change in the last 3 days: nothing", () => { eq(afterRateChange(s, rates, dd(955)), null); eq(afterRateChange(s, rates, dd(930)), null); });
+  t("a cut looks only at cuts (one here: too few, no line)", () => {
+    const r2 = [...rates.slice(0, 990), ...rates.slice(990).map(x => ({ ...x, value: x.value - 0.25 }))], c = afterRateChange(s, r2, dd(991));
+    eq(c.direction, "down"); eq(c.cases.length, 1); eq(c.enough, false); eq(rateLine(c, "Gold"), null);
+  });
+  t("the plain line has counts only; the deep line adds the range", () => {
+    ok(rateLine(rh, "Silver").startsWith(`History: the last ${rh.cases.length} times the US Fed raised rates (since 2020), a month later Silver was higher`)); ok(!rateLine(rh, "Silver").includes("%"));
+    ok(rateDeep(rh, "Silver").includes("ranged from"));
+  });
+  t("the New York Fed download is read as the target rate per day, oldest first", () => {
+    const j = JSON.stringify({ refRates: [{ effectiveDate: "2026-12-10", targetRateTo: 4.25 }, { effectiveDate: "2026-12-09", targetRateTo: 4 }, { effectiveDate: "2026-12-08" }] });
+    eq(parse.nyfed(j), [{ date: "2026-12-09", value: 4 }, { date: "2026-12-10", value: 4.25 }]);
+  });
+  t("the item is shown with its History line even with no news, and both history lines can appear", () => {
+    const price = { source: "Yahoo Finance", value: 50, change_pct: 0.1, basis: "day", as_of: asOf, prev_date: dd(950), currency: "USD", rate_history: rh, last_time: null };
+    const m = renderMd({ generated_at: asOf + "T08:00:00Z", hours: 24, items: [{ id: "s", name: "Silver", stories: [], price }] }, { items: { s: [] } });
+    ok(m.includes("**Silver**")); ok(m.includes("_History: the last")); ok(!m.includes("Nothing new"));
+  });
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

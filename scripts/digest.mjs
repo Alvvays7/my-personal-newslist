@@ -14,7 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fetchPrices, computePrice, priceLine, shortPrice, priceSources } from "./prices.mjs";
-import { lastTimeLine, lastTimeDeep, lastTimeCases } from "./last_time.mjs";
+import { lastTimeLine, lastTimeDeep, lastTimeCases, rateLine, rateDeep, rateCases } from "./last_time.mjs";
 import { topicsOfDay } from "./topics.mjs";
 import { baselineDays } from "./headlines.mjs";
 import { slug, isNotNews } from "./news_counts.mjs";
@@ -102,7 +102,8 @@ export function prepStories(feed, watchlist, nowMs, hours = 24, seen = { urls: n
 export function storiesText(prep) {
   const told = (prep.told || []).length ? `ALREADY TOLD THE USER (${whenText(prep.since)}). Don't repeat these. Mention one again only if a story below adds
 something new, and say what is new.\n${prep.told.map(t => `- ${t.item}: ${t.text}`).join("\n")}\n\n` : "";
-  const big = i => i.price && i.price.last_time ? ` — BIG DAY: ${i.price.last_time.direction} ${Math.abs(i.price.last_time.move)}%, one of its biggest daily moves` : "";
+  const big = i => (i.price && i.price.last_time ? ` — BIG DAY: ${i.price.last_time.direction} ${Math.abs(i.price.last_time.move)}%, one of its biggest daily moves` : "") +
+    (i.price && i.price.rate_history ? ` — the US Fed ${i.price.rate_history.direction === "up" ? "raised" : "cut"} rates ${i.price.rate_history.date}` : "");
   return told + prep.items.map(i => `## ${i.name} (item id: ${i.id}) — ${i.stories.length} stories${big(i)}\n` +
     ((i.topics && i.topics.topics) || []).map(x => `TOPIC FLAG (shown by the page, don't repeat the numbers): ${topicLine(x, i.name)}\n`).join("") +
     (i.stories.length ? i.stories.map(s => `[${s.id}] ${s.published.slice(0, 16).replace("T", " ")} | ${s.title} | ${s.outlet}`).join("\n") : "(none)")).join("\n\n") + "\n";
@@ -256,7 +257,8 @@ export function renderMd(prep, lines, { detailed = false } = {}) {
     const flags = detailed ? all : arr.length ? plainFlags(all) : [];
     // simple: a quiet item is only named in the "Nothing new" line, with its price ("Silver $43.29")
     // a big day with enough history gets its own "History:" line (made by code, recomputed at build)
-    const hist = i.price && !i.price.error ? (detailed ? lastTimeDeep : lastTimeLine)(i.price.last_time, i.name) : null;
+    const ok = i.price && !i.price.error;
+    const hist = [ok ? (detailed ? lastTimeDeep : lastTimeLine)(i.price.last_time, i.name) : null, ok ? (detailed ? rateDeep : rateLine)(i.price.rate_history, i.name) : null].filter(Boolean).join("_\n_") || null;
     if (!arr.length && !hist) quiet.push(!detailed && i.price ? `${i.name} ${shortPrice(i.price, Date.parse(prep.generated_at))}` : i.name);
     if (!arr.length && !hist && (!detailed || (!i.price && !flags.length))) continue;
     if (detailed || !i.price) { md += `\n**${i.name}**\n`; if (i.price) md += `_${priceLine(i.price, Date.parse(prep.generated_at))}_\n`; }
@@ -283,7 +285,10 @@ export function renderHtml(prep, lines, { detailed = false } = {}) {
     const lt = i.price && !i.price.error ? i.price.last_time : null, ltl = lastTimeDeep(lt, i.name);
     const histHtml = ltl ? `<div class="hist">${esc(ltl)}<details><summary>every case (${esc(lt.source)})</summary><ul>${lastTimeCases(lt).map(c => `<li>${esc(c)}</li>`).join("")}</ul></details></div>`
       : lt && !lt.enough ? `<div class="skip">A big day, but only ${lt.cases.length} similar days in its history: too few to compare.</div>` : "";
-    return `<section>${head}${((i.topics && i.topics.topics) || []).map(x => `<div class="topic${x.new ? " new" : ""}">${esc(topicLine(x, i.name))}</div>`).join("")}<ul class="lines">${body}</ul>${histHtml}<div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})${src}</div></section>`;
+    const rh = i.price && !i.price.error ? i.price.rate_history : null, rhl = rateDeep(rh, i.name);
+    const rateHtml = rhl ? `<div class="hist">${esc(rhl)}<details><summary>every case (${esc(rh.source)})</summary><ul>${rateCases(rh).map(c => `<li>${esc(c)}</li>`).join("")}</ul></details></div>`
+      : rh && !rh.enough ? `<div class="skip">${esc(rh.bank)} changed rates, but only ${rh.cases.length} similar changes in this item's history: too few to compare.</div>` : "";
+    return `<section>${head}${((i.topics && i.topics.topics) || []).map(x => `<div class="topic${x.new ? " new" : ""}">${esc(topicLine(x, i.name))}</div>`).join("")}<ul class="lines">${body}</ul>${histHtml}${rateHtml}<div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})${src}</div></section>`;
   }).join("");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
