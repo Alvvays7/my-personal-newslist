@@ -13,12 +13,12 @@
 //   - no advice wording
 import fs from "node:fs";
 import path from "node:path";
-import { fetchPrices, computePrice, priceLine, shortPrice, priceSources } from "./prices.mjs";
-import { lastTimeLine, lastTimeDeep, lastTimeCases, rateLine, rateDeep, rateCases } from "./last_time.mjs";
+import { fetchPrices, computePrice, priceLine, shortPrice, priceSources, longSeries } from "./prices.mjs";
+import { lastTimeLine, lastTimeDeep, lastTimeCases, rateLine, rateDeep, rateCases, confirmHit, eventOutcomes, eventLine, eventDeep, eventCases, MAX_PAST } from "./last_time.mjs";
 import { topicsOfDay } from "./topics.mjs";
 import { baselineDays } from "./headlines.mjs";
-import { slug, isNotNews } from "./news_counts.mjs";
-import { loadWatchlist, HOME } from "./watchlist.mjs";
+import { slug, isNotNews, searchQuery, parseItems } from "./news_counts.mjs";
+import { loadWatchlist, HOME, newsEdition } from "./watchlist.mjs";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -226,7 +226,55 @@ export function checkPrices(prep, watchlist, rawDir) {
   return problems;
 }
 
+// ---------- step 3: "history" in lines.json (one big event a day, past dates suggested by Claude) ----------
+// { "line": {"item": "bitcoin", "line": 1}, "event": "big crypto exchange hacks", "items": ["bitcoin"],
+//   "words": ["hack", "stolen", "theft"], "past": [{ "date": "2025-02-21", "name": "Bybit" }, ...] }
+const dayAdd = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+export function checkHistoryRequest(prep, lines, watchlist) {
+  const h = lines.history, problems = [];
+  if (!h) return problems;
+  const today = prep.generated_at.slice(0, 10), priced = new Set(watchlist.items.filter(i => i.price).map(i => i.id));
+  if (!h.line || !(lines.items[h.line.item] || [])[h.line.line - 1]) problems.push("history.line must point to a line you wrote ({item, line})");
+  if (typeof h.event !== "string" || h.event.split(/\s+/).length > 6 || !h.event.trim()) problems.push("history.event: what kind of event, plural, at most 6 words (\"big crypto exchange hacks\")");
+  if (!Array.isArray(h.items) || !h.items.length || h.items.some(x => !priced.has(x))) problems.push("history.items: ids of items with a price that this event is about");
+  if (!Array.isArray(h.words) || !h.words.length || h.words.some(w => typeof w !== "string" || !w.trim())) problems.push("history.words: words a headline about such an event uses (\"hack\", \"stolen\")");
+  if (!Array.isArray(h.past) || !h.past.length || h.past.length > MAX_PAST) problems.push(`history.past: 1-${MAX_PAST} past events`);
+  else for (const e of h.past) if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || "") || e.date >= dayAdd(today, -31) || typeof e.name !== "string" || !e.name.trim()) problems.push(`history.past: ${JSON.stringify(e)} needs a "date" (YYYY-MM-DD, over a month ago) and a "name"`);
+  return problems;
+}
+const eventFile = (rawDir, k) => path.join(rawDir, `event_${k}.xml`);
+// pure: the confirmed past events from the saved searches; refuses if a search is missing
+export function confirmedPast(lines, rawDir) {
+  const h = lines.history, idx = path.join(rawDir, "events.json");
+  if (!fs.existsSync(idx)) return { problems: ["history: run `digest.mjs history <folder>` first (it checks each past date in Google News)"] };
+  const saved = JSON.parse(fs.readFileSync(idx, "utf8"));
+  if (JSON.stringify(saved.past) !== JSON.stringify(h.past) || JSON.stringify(saved.words) !== JSON.stringify(h.words)) return { problems: ["history changed since it was checked: run `digest.mjs history <folder>` again"] };
+  const past = [];
+  h.past.forEach((e, k) => {
+    const f = eventFile(rawDir, k); if (!fs.existsSync(f)) return;
+    const hit = confirmHit(parseItems(fs.readFileSync(f, "utf8")), e.name, h.words);
+    if (hit) past.push({ date: e.date, name: e.name, proof: { title: hit.title, outlet: hit.outlet, url: hit.url } });
+  });
+  return { problems: [], past };
+}
+// pure: per item, what it did a month after each confirmed event
+export function eventHistory(prep, lines, watchlist, rawDir) {
+  if (!lines.history) return { problems: [], events: {} };
+  const { problems, past } = confirmedPast(lines, rawDir);
+  if (problems.length) return { problems, events: {} };
+  const events = {}, asOf = prep.generated_at.slice(0, 10);
+  for (const id of lines.history.items) { const it = watchlist.items.find(i => i.id === id); events[id] = eventOutcomes(longSeries(it, rawDir), past, asOf); }
+  return { problems: [], events, event: lines.history.event };
+}
+
 // ---------- render ----------
+function eventHtml(ev, i) {
+  const e = ev && ev.events ? ev.events[i.id] : null;
+  if (!e) return "";
+  const l = eventDeep(e, ev.event, i.name);
+  if (!l) return `<div class="skip">Only ${e.cases.length} past ${esc(ev.event)} could be confirmed with prices: too few to compare.</div>`;
+  return `<div class="hist">${esc(l)}<details><summary>every case, with the headline that proves the date</summary><ul>${eventCases(e).map(c => `<li>${esc(c.text)}: <a href="${esc(c.proof.url)}" target="_blank" rel="noopener">${esc(c.proof.title)}</a> <span>${esc(c.proof.outlet)}</span></li>`).join("")}</ul><div>Past events were suggested by Claude and kept only if a headline from that day confirms them. Some real ones may be missing.</div></details></div>`;
+}
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // the user's own local day (they read it in the morning where they live)
 const dayName = iso => { const d = new Date(iso); return `${DAYS[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`; };
@@ -245,7 +293,7 @@ export function plainFlags(flags) {
   return fresh.filter(x => !fresh.some(y => y !== x && y.term.length > x.term.length && y.term.includes(x.term))).slice(0, 1);
 }
 export const plainTopicLine = x => `⚡ Lots of news today about "${x.term}".`;
-export function renderMd(prep, lines, { detailed = false } = {}) {
+export function renderMd(prep, lines, { detailed = false, ev = null } = {}) {
   const sub = detailed ? `${windowText(prep)}. Tap a line's link to read the original.` : prep.hours >= 48 && !(prep.since && Date.parse(prep.generated_at) - Date.parse(prep.since) <= prep.hours * 3600e3) ? `Catching up on the last ${Math.round(prep.hours / 24)} days.` : "";
   let md = `# Your news: ${dayName(prep.generated_at)}\n${sub ? `_${sub}_\n` : ""}`;
   const link = (i, l) => { if (!detailed) return ""; const first = i.stories.find(s => s.id === l.stories[0]); return ` [read](${first.url})${l.stories.length > 1 ? ` (+${l.stories.length - 1} more)` : ""}`; };
@@ -258,7 +306,9 @@ export function renderMd(prep, lines, { detailed = false } = {}) {
     // simple: a quiet item is only named in the "Nothing new" line, with its price ("Silver $43.29")
     // a big day with enough history gets its own "History:" line (made by code, recomputed at build)
     const ok = i.price && !i.price.error;
-    const hist = [ok ? (detailed ? lastTimeDeep : lastTimeLine)(i.price.last_time, i.name) : null, ok ? (detailed ? rateDeep : rateLine)(i.price.rate_history, i.name) : null].filter(Boolean).join("_\n_") || null;
+    const evi = ev && ev.events ? ev.events[i.id] : null;
+    const hist = [ok ? (detailed ? lastTimeDeep : lastTimeLine)(i.price.last_time, i.name) : null, ok ? (detailed ? rateDeep : rateLine)(i.price.rate_history, i.name) : null,
+      evi ? (detailed ? eventDeep : eventLine)(evi, ev.event, i.name) : null].filter(Boolean).join("_\n_") || null;
     if (!arr.length && !hist) quiet.push(!detailed && i.price ? `${i.name} ${shortPrice(i.price, Date.parse(prep.generated_at))}` : i.name);
     if (!arr.length && !hist && (!detailed || (!i.price && !flags.length))) continue;
     if (detailed || !i.price) { md += `\n**${i.name}**\n`; if (i.price) md += `_${priceLine(i.price, Date.parse(prep.generated_at))}_\n`; }
@@ -271,7 +321,7 @@ export function renderMd(prep, lines, { detailed = false } = {}) {
   return md;
 }
 
-export function renderHtml(prep, lines, { detailed = false } = {}) {
+export function renderHtml(prep, lines, { detailed = false, ev = null } = {}) {
   const sections = prep.items.map(i => {
     const arr = lines.items[i.id] || [], byId = Object.fromEntries(i.stories.map(s => [s.id, s]));
     const used = new Set(arr.flatMap(l => l.stories));
@@ -288,7 +338,7 @@ export function renderHtml(prep, lines, { detailed = false } = {}) {
     const rh = i.price && !i.price.error ? i.price.rate_history : null, rhl = rateDeep(rh, i.name);
     const rateHtml = rhl ? `<div class="hist">${esc(rhl)}<details><summary>every case (${esc(rh.source)})</summary><ul>${rateCases(rh).map(c => `<li>${esc(c)}</li>`).join("")}</ul></details></div>`
       : rh && !rh.enough ? `<div class="skip">${esc(rh.bank)} changed rates, but only ${rh.cases.length} similar changes in this item's history: too few to compare.</div>` : "";
-    return `<section>${head}${((i.topics && i.topics.topics) || []).map(x => `<div class="topic${x.new ? " new" : ""}">${esc(topicLine(x, i.name))}</div>`).join("")}<ul class="lines">${body}</ul>${histHtml}${rateHtml}<div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})${src}</div></section>`;
+    return `<section>${head}${((i.topics && i.topics.topics) || []).map(x => `<div class="topic${x.new ? " new" : ""}">${esc(topicLine(x, i.name))}</div>`).join("")}<ul class="lines">${body}</ul>${histHtml}${rateHtml}${eventHtml(ev, i)}<div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})${src}</div></section>`;
   }).join("");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -387,13 +437,36 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     const { loadLikes } = await import("./likes.mjs");
     const { maxLinesFor, isDeep } = await import("./likes.mjs");
     const likes = loadLikes();
-    const problems = [...checkLines(prep, lines, maxLinesFor(likes)), ...checkTop(prep, lines), ...checkPrices(prep, loadWatchlist(), path.join(dir, "raw")), ...checkTopics(prep, path.join(dir, "raw"))];
+    const ev = eventHistory(prep, lines, loadWatchlist(), path.join(dir, "raw"));
+    const problems = [...checkHistoryRequest(prep, lines, loadWatchlist()), ...ev.problems, ...checkLines(prep, lines, maxLinesFor(likes)), ...checkTop(prep, lines), ...checkPrices(prep, loadWatchlist(), path.join(dir, "raw")), ...checkTopics(prep, path.join(dir, "raw"))];
     if (problems.length) { console.error("REFUSED, nothing written:\n- " + problems.join("\n- ")); process.exit(1); }
-    fs.writeFileSync(path.join(dir, "digest.md"), renderMd(prep, lines, { detailed: isDeep(likes) }));
-    fs.writeFileSync(path.join(dir, "digest.html"), renderHtml(prep, lines, { detailed: isDeep(likes) }));
+    fs.writeFileSync(path.join(dir, "digest.md"), renderMd(prep, lines, { detailed: isDeep(likes), ev }));
+    fs.writeFileSync(path.join(dir, "digest.html"), renderHtml(prep, lines, { detailed: isDeep(likes), ev }));
     fs.mkdirSync(path.dirname(shownFile()), { recursive: true });
     fs.writeFileSync(shownFile(), JSON.stringify(addShown(loadShown(), prep, lines, Date.now())));
     console.log(`wrote ${dir}/digest.md and digest.html`);
+  } else if (cmd === "history") {
+    // check each past date Claude suggested in Google News (a day either side), save every search for the build
+    const dir = path.resolve(arg), rawDir = path.join(dir, "raw");
+    const prep = readJson(path.join(dir, "stories.json")), lines = readJson(path.join(dir, "lines.json"));
+    const problems = checkHistoryRequest(prep, lines, loadWatchlist());
+    if (!lines.history) problems.push('lines.json has no "history"');
+    if (problems.length) { console.error("REFUSED:\n- " + problems.join("\n- ")); process.exit(1); }
+    const h = lines.history;
+    fs.mkdirSync(rawDir, { recursive: true });
+    console.log(`checking ${h.past.length} past "${h.event}" in Google News (about 3 seconds each)...`);
+    for (const [k, e] of h.past.entries()) {
+      const url = `https://news.google.com/rss/search?q=${encodeURIComponent(searchQuery(`${e.name} ${h.words[0]}`))}+after:${dayAdd(e.date, -1)}+before:${dayAdd(e.date, 2)}&${newsEdition()}`;
+      let text = "";
+      for (const wait of [30, 90, null]) { const res = await fetch(url); if (res.ok) { text = await res.text(); break; } if (wait === null) break; await new Promise(z => setTimeout(z, wait * 1000)); }
+      fs.writeFileSync(eventFile(rawDir, k), text);
+      const hit = text && confirmHit(parseItems(text), e.name, h.words);
+      console.log(`  ${e.date} ${e.name}: ${hit ? `confirmed by "${hit.title}" (${hit.outlet})` : "NOT confirmed (left out)"}`);
+      await new Promise(z => setTimeout(z, 2500));
+    }
+    fs.writeFileSync(path.join(rawDir, "events.json"), JSON.stringify({ past: h.past, words: h.words }));
+    const { events } = eventHistory(prep, lines, loadWatchlist(), rawDir);
+    for (const [id, ev] of Object.entries(events)) console.log(`  ${id}: ${ev ? `${ev.cases.length} usable cases${ev.enough ? "" : " (under 5: no line)"}` : "no long price history: no line"}`);
   } else if (cmd === "links") {
     // "send me the links": each line of a built news with its stories' links (optionally one item)
     const dir = path.resolve(arg), want = process.argv[4];
@@ -405,5 +478,5 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
         for (const id of l.stories) { const st = i.stories.find(x => x.id === id); if (st) console.log(`  ${st.outlet || "link"}: ${st.url}`); }
       }
     }
-  } else { console.error("usage: node scripts/digest.mjs prep [hours] | build <dir> | links <dir> [item]"); process.exit(1); }
+  } else { console.error("usage: node scripts/digest.mjs prep [hours] | build <dir> | history <dir> | links <dir> [item]"); process.exit(1); }
 }

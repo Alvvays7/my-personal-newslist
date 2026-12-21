@@ -56,6 +56,23 @@ export function periodChanges(series, asOf, value) {
   });
 }
 
+// pure: the item's long daily history from the saved downloads (a coin: its Yahoo history, only if within 10% of
+// CoinGecko's price), or null
+export function longSeries(item, rawDir) {
+  if (!item.price) return null;
+  const { source, id } = item.price;
+  if (source === "coingecko") {
+    const tk = coinHistoryTicker(item), yf = tk && path.join(rawDir, `yahoo_${tk}.json`), pf = path.join(rawDir, "coingecko_price.json");
+    if (!yf || !fs.existsSync(yf) || !fs.existsSync(pf)) return null;
+    const long = src.parse.yahoo(fs.readFileSync(yf, "utf8")), now = (JSON.parse(fs.readFileSync(pf, "utf8"))[id] || {}).usd;
+    return long.length && now && Math.abs(long.at(-1).value / now - 1) <= 0.1 ? long : null;
+  }
+  const f = path.join(rawDir, source === "yahoo" ? `yahoo_${id}.json` : `fred_${id}.csv`);
+  if (!fs.existsSync(f)) return null;
+  const text = fs.readFileSync(f, "utf8");
+  return source === "yahoo" ? src.parse.yahoo(text) : src.parse.fred(text);
+}
+
 // pure (reads only the saved files): the numbers for one item, or null for a topic
 export function computePrice(item, rawDir) {
   if (!item.price) return null;

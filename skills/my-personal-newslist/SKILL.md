@@ -126,6 +126,17 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    - Every item must appear; use `[]` if nothing is worth a line.
    - If 3 or more items have lines, add `"top"`: the day's 1-3 biggest lines across all items, as pointers to
      lines you wrote: `"top": [{ "item": "tesla", "line": 1 }, { "item": "k-pop", "line": 2 }]`. Shown first.
+   - "history" (optional, at most one a day): only if one of your lines is a BIG event of a kind that has happened
+     before and can move the price of items the user follows: a war or strike, a big hack, a ban or new law, a
+     default, a big company collapse, an election result. Not for ordinary news. Add to lines.json:
+     `"history": { "line": {"item": "bitcoin", "line": 1}, "event": "big crypto exchange hacks", "items": ["bitcoin"],`
+     `  "words": ["hack", "stolen", "theft", "heist", "breach"], "past": [{ "date": "2025-02-21", "name": "Bybit" }, ...] }`
+     - event: the kind of event, plural, at most 6 words. items: only the priced items it is really about.
+     - past: EVERY event of this kind you know of in the last 10 years, the ones that went against the story too,
+       up to 15, most recent first. Never pick only the ones that fit. name: the word every headline about it would
+       use (the exchange, the country, the company). words: what headlines about this kind of event say.
+     - Then `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" history <folder>`: it checks each date in Google News
+       (about 3 seconds each) and keeps only dates a headline confirms. Don't change dates to make them pass.
 3. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" build <folder>`. If it says REFUSED, fix only the lines it names and build again.
 4. Reply in the chat with `<folder>/digest.md` exactly as written: copy it, don't reformat it, don't add sources,
    dates or links. Nothing before or after it: no notes on searches, sources, scores, the topic flag, files, links

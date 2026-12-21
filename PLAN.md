@@ -255,3 +255,8 @@ flags never appear if the first headline download never runs (no slow catch-up);
   no key; FRED was blocking), each priced item gets a History line: what it did 30 days after every earlier change the
   same way. Real replay of the Dec 10 hike: Silver 8 up / 9 down / 2 flat, Bitcoin 4/15, Oil 15/4. ECB not reachable
   from here (data-api.ecb.europa.eu timed out): later.
+- Last time, step 3 (2026-12-21): on a big event (war, hack, ban, collapse...) Claude adds "history" to lines.json with
+  EVERY similar past event it knows (10 years, max 15); `digest.mjs history` checks each date in Google News (a day
+  either side; a headline must name it and say what happened); unconfirmed dates are dropped; build recomputes from the
+  saved searches and refuses if dates changed. Real run: 6 hacks confirmed, Upbit 2019 + 2 planted wrong dates dropped;
+  Bitcoin a month later higher 2, lower 4. Not yet seen: a fresh Claude choosing a big event on its own.

@@ -697,5 +697,57 @@ console.log("\n33. What happened last time: after the US Fed changes rates (hist
   });
 }
 
+console.log("\n34. What happened last time: other big events, dates proven by headlines");
+{
+  const { confirmHit, eventOutcomes, eventLine, eventDeep } = await import("../scripts/last_time.mjs");
+  const { checkHistoryRequest, confirmedPast, eventHistory, renderMd, renderHtml } = await import("../scripts/digest.mjs");
+  const hits = [{ title: "Bybit Hack Drains $1.5 Billion From Cryptocurrency Exchange", outlet: "SecurityWeek", url: "https://x/1" }, { title: "Bybit launches new card", outlet: "Y", url: "https://x/2" }];
+  t("a date is confirmed only by a headline naming the event and saying what happened", () => {
+    eq(confirmHit(hits, "Bybit", ["hack", "stolen"]).outlet, "SecurityWeek"); eq(confirmHit(hits, "Binance", ["hack"]), null); eq(confirmHit([hits[1]], "Bybit", ["hack"]), null);
+    eq(confirmHit([{ title: "DMM Bitcoin: hackers steal $305M", outlet: "T", url: "u" }], "DMM Bitcoin", ["steal"]).outlet, "T");
+  });
+  const dd = k => new Date(Date.parse("2018-01-01") + k * 864e5).toISOString().slice(0, 10);
+  const series = Array.from({ length: 2000 }, (_, k) => ({ date: dd(k), value: 100 + (k % 200 < 100 ? k % 200 : 200 - k % 200) }));
+  const past = [100, 300, 500, 700, 900, 1100, 1110].map((k, n) => ({ date: dd(k), name: "Ex" + n, proof: { title: "t", outlet: "o", url: "u" + n } }));
+  const ev = eventOutcomes(series, past, dd(1999));
+  t("outcomes run from the last price before each event to a month later; two events within a month count once", () => {
+    eq(ev.cases.length, 6); ok(!ev.cases.some(c => c.name === "Ex6"));
+    const c = ev.cases[0], bi = series.findLastIndex(p => p.date < c.date), later = series.find(p => p.date >= dd(130));
+    eq(c.after, +((later.value / series[bi].value - 1) * 100).toFixed(1)); eq(ev.higher + ev.lower + ev.same, 6);
+  });
+  t("an event too recent for a month-later price is left out", () => eq(eventOutcomes(series, [{ date: dd(1990), name: "Late" }], dd(1999)).cases.length, 0));
+  t("the line says \"we could confirm\" and has no percentages; under 5 cases no line", () => {
+    const l = eventLine(ev, "big crypto exchange hacks", "Bitcoin"); ok(l.startsWith("History: after the last 6 big crypto exchange hacks we could confirm, a month later Bitcoin was higher")); ok(!l.includes("%"));
+    ok(eventDeep(ev, "big crypto exchange hacks", "Bitcoin").includes("ranged from")); eq(eventLine({ ...ev, enough: false }, "x", "Bitcoin"), null);
+  });
+  const wl = { items: [{ id: "btc", name: "Bitcoin", price: { source: "yahoo", id: "BTCX" } }, { id: "ai", name: "AI" }] };
+  const prep = { generated_at: dd(1999) + "T08:00:00Z", hours: 24, items: [{ id: "btc", name: "Bitcoin", stories: [{ id: "btc-1", title: "Big exchange hacked", outlet: "R", url: "https://r/1" }], price: null }, { id: "ai", name: "AI", stories: [], price: null }] };
+  const lines = { items: { btc: [{ text: "A big exchange was hacked.", stories: ["btc-1"] }], ai: [] },
+    history: { line: { item: "btc", line: 1 }, event: "big crypto exchange hacks", items: ["btc"], words: ["hack", "stolen"], past: past.map(({ date, name }) => ({ date, name })) } };
+  t("the request is checked: real line, priced items only, real dates over a month ago, at most 15", () => {
+    eq(checkHistoryRequest(prep, lines, wl), []);
+    ok(checkHistoryRequest(prep, { ...lines, history: { ...lines.history, items: ["ai"] } }, wl).length);
+    ok(checkHistoryRequest(prep, { ...lines, history: { ...lines.history, past: [{ date: dd(1990), name: "Late" }] } }, wl).length);
+    ok(checkHistoryRequest(prep, { ...lines, history: { ...lines.history, past: Array(16).fill(lines.history.past[0]) } }, wl).length);
+    ok(checkHistoryRequest(prep, { ...lines, history: { ...lines.history, line: { item: "btc", line: 2 } } }, wl).length);
+  });
+  // saved searches: 6 confirm, one (Ex3) has no matching headline
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ev-")), raw = path.join(dir, "raw"); fs.mkdirSync(raw);
+  const rss = items => `<rss><channel>${items.map(t => `<item><title>${t} - Outlet</title><link>https://n/${encodeURIComponent(t)}</link><pubDate>Mon, 01 Jan 2018 00:00:00 GMT</pubDate><source url="https://o">Outlet</source></item>`).join("")}</channel></rss>`;
+  t("the build refuses until the dates were checked", () => ok(confirmedPast(lines, raw).problems[0].includes("history <folder>")));
+  past.forEach((e, k) => fs.writeFileSync(path.join(raw, `event_${k}.xml`), rss(k === 3 ? ["Ex3 posts results"] : [`Hackers hit ${e.name}: funds stolen`])));
+  fs.writeFileSync(path.join(raw, "events.json"), JSON.stringify({ past: lines.history.past, words: lines.history.words }));
+  fs.writeFileSync(path.join(raw, "yahoo_BTCX.json"), JSON.stringify({ chart: { result: [{ meta: { currency: "USD" }, timestamp: series.map(p => Date.parse(p.date) / 1000), indicators: { quote: [{ close: series.map(p => p.value) }] } }] } }));
+  t("a date no headline confirms is left out; the proof headline is kept", () => { const c = confirmedPast(lines, raw); eq(c.past.length, 6); ok(!c.past.some(e => e.name === "Ex3")); ok(c.past[0].proof.title.includes("Ex0")); });
+  t("changing the dates after the check is refused", () => ok(confirmedPast({ ...lines, history: { ...lines.history, past: [{ date: dd(50), name: "New" }, ...lines.history.past] } }, raw).problems[0].includes("again")));
+  const evh = eventHistory(prep, lines, wl, raw);
+  t("each item's line is recomputed from the saved files", () => { eq(evh.problems, []); eq(evh.events.btc.cases.length, 5); ok(evh.events.btc.enough); });
+  t("the news shows the History line under the item; the page shows each case with its proof headline", () => {
+    ok(renderMd(prep, lines, { ev: evh }).includes("_History: after the last 5 big crypto exchange hacks we could confirm"));
+    const h = renderHtml(prep, lines, { ev: evh }); ok(h.includes("the headline that proves the date")); ok(h.includes("Some real ones may be missing"));
+  });
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

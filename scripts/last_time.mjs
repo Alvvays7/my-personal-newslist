@@ -107,3 +107,43 @@ export function rateDeep(rh, name) {
   return `${base} A month later it ranged from ${s(a[0])} to ${s(a.at(-1))}; the middle case was ${s(mid)}.`;
 }
 export const rateCases = rh => rh.cases.map(c => `${fd(c.date)}: ${c.from}% to ${c.to}%, ${c.after > 0 ? "+" : ""}${c.after}% a month later`);
+
+// ---------- step 3: after other big events (wars, hacks, laws...), dates suggested by Claude, proven by headlines ----------
+// A past date counts only if Google News has a headline from that day (one day either side, for time zones) whose
+// title names the event (its name) and says what happened (one of the event words). The headline is kept as proof.
+export const MAX_PAST = 15;
+const lc = x => String(x).toLowerCase();
+export function confirmHit(items, name, words) {
+  const key = lc(name).split(/\s+/)[0];
+  return items.find(i => lc(i.title).includes(key) && words.some(w => lc(i.title).includes(lc(w)))) || null;
+}
+// series: the item's long daily history; past: [{date, proof}] confirmed dates; outcome from the last price before
+// each date to the first price 30+ days later (one per month; only with real prices on both ends, before asOf)
+export function eventOutcomes(series, past, asOf) {
+  if (!series || series.length < 400) return null;
+  const cases = []; let lastCase = null;
+  for (const e of [...past].sort((a, b) => a.date < b.date ? -1 : 1)) {
+    if (lastCase && Date.parse(e.date) - Date.parse(lastCase) <= HORIZON_DAYS * 864e5) continue;
+    const bi = series.findLastIndex(p => p.date < e.date);
+    if (bi < 0 || Date.parse(e.date) - Date.parse(series[bi].date) > 7 * 864e5) continue;
+    const target = addDays(e.date, HORIZON_DAYS), later = series.find(p => p.date >= target);
+    if (!later || later.date > asOf || Date.parse(later.date) - Date.parse(target) > 7 * 864e5) continue;
+    cases.push({ date: e.date, name: e.name, proof: e.proof, after: r((later.value / series[bi].value - 1) * 100, 1) });
+    lastCase = e.date;
+  }
+  const higher = cases.filter(c => c.after > 0).length, lower = cases.filter(c => c.after < 0).length;
+  return { cases, higher, lower, same: cases.length - higher - lower, enough: cases.length >= MIN_CASES };
+}
+export function eventLine(ev, event, name) {
+  if (!ev || !ev.enough) return null;
+  const same = ev.same ? `, unchanged ${ev.same}` : "";
+  return `History: after the last ${ev.cases.length} ${event} we could confirm, a month later ${name} was higher ${ev.higher} times and lower ${ev.lower}${same}.`;
+}
+export function eventDeep(ev, event, name) {
+  const base = eventLine(ev, event, name);
+  if (!base) return null;
+  const a = ev.cases.map(c => c.after).sort((x, y) => x - y), mid = a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
+  const s = v => `${v > 0 ? "+" : ""}${r(v, 1)}%`;
+  return `${base} A month later it ranged from ${s(a[0])} to ${s(a.at(-1))}; the middle case was ${s(mid)}.`;
+}
+export const eventCases = ev => ev.cases.map(c => ({ text: `${fd(c.date)}, ${c.name}: ${c.after > 0 ? "+" : ""}${c.after}% a month later`, proof: c.proof }));
