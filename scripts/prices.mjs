@@ -7,6 +7,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import * as src from "./sources.mjs";
+import { lastTime } from "./last_time.mjs";
+
+// long daily history for a coin (CoinGecko's free history is only a year): Yahoo "<SYMBOL>-USD", set at setup;
+// the two biggest coins are known. Used only if its last close is within 10% of CoinGecko's price (the same coin).
+export const COIN_YAHOO = { bitcoin: "BTC-USD", ethereum: "ETH-USD" };
+export const coinHistoryTicker = item => item.history && item.history.source === "yahoo" ? item.history.id : COIN_YAHOO[item.price.id] || null;
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const fdate = d => `${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;
@@ -19,6 +25,7 @@ export async function fetchPrices(watchlist, dir) {
   if (cg.length) try { await src.coingeckoPrices(cg, rawDir); } catch (e) { for (const i of watchlist.items) if (i.price && i.price.source === "coingecko") errors[i.id] = e.message; }
   // a year of daily prices per coin, for the week / month / year changes (a failure only leaves those out)
   for (const id of cg) { try { await src.coingeckoHistory(id, rawDir); } catch {} await new Promise(r => setTimeout(r, 1500)); }
+  for (const i of watchlist.items) if (i.price && i.price.source === "coingecko" && coinHistoryTicker(i)) { try { await src.yahoo(coinHistoryTicker(i), rawDir); } catch {} }
   for (const i of watchlist.items) {
     if (!i.price || i.price.source === "coingecko") continue;
     try { i.price.source === "yahoo" ? await src.yahoo(i.price.id, rawDir) : await src.fred(i.price.id, rawDir); }
@@ -56,8 +63,16 @@ export function computePrice(item, rawDir) {
     const as_of = new Date(p.last_updated_at * 1000).toISOString().replace(/\.\d+Z$/, "Z");
     const hf = path.join(rawDir, `coingecko_${id}_365d.json`); // full precision (tiny coins), not the 2-decimal parser
     const hist = fs.existsSync(hf) ? JSON.parse(fs.readFileSync(hf, "utf8")).prices.map(([t, v]) => ({ date: new Date(t).toISOString().slice(0, 10), value: v })) : null;
-    return { source: "CoinGecko", series: id, value: p.usd, change_pct: typeof p.usd_24h_change === "number" ? r(p.usd_24h_change, 2) : null,
-      basis: "24h", as_of, currency: "USD", periods: hist ? periodChanges(hist, as_of.slice(0, 10), p.usd) : null };
+    const change = typeof p.usd_24h_change === "number" ? r(p.usd_24h_change, 2) : null;
+    // last time: the long Yahoo history, only if it is clearly the same coin
+    const tk = coinHistoryTicker(item), yf = tk && path.join(rawDir, `yahoo_${tk}.json`);
+    let lt = null;
+    if (yf && fs.existsSync(yf)) {
+      const long = src.parse.yahoo(fs.readFileSync(yf, "utf8")), last = long.at(-1);
+      if (last && Math.abs(last.value / p.usd - 1) <= 0.1) { lt = lastTime(long, change, as_of.slice(0, 10)); if (lt) lt.source = `Yahoo Finance ${tk}`; }
+    }
+    return { source: "CoinGecko", series: id, value: p.usd, change_pct: change,
+      basis: "24h", as_of, currency: "USD", periods: hist ? periodChanges(hist, as_of.slice(0, 10), p.usd) : null, last_time: lt };
   }
   const f = path.join(rawDir, source === "yahoo" ? `yahoo_${id}.json` : `fred_${id}.csv`);
   if (!fs.existsSync(f)) return { error: `no ${source} download` };
@@ -69,7 +84,8 @@ export function computePrice(item, rawDir) {
   const meta = source === "yahoo" ? JSON.parse(text).chart.result[0].meta : {};
   const cur = source === "yahoo" ? (meta.instrumentType === "INDEX" ? "points" : (meta.currency || "USD")) : "USD";
   return { source: source === "yahoo" ? "Yahoo Finance" : "FRED", series: id, value: b.value, prev: a.value, prev_date: a.date,
-    change_pct: r((b.value / a.value - 1) * 100, 2), basis: "day", as_of: b.date, currency: cur, periods: periodChanges(s, b.date, b.value) };
+    change_pct: r((b.value / a.value - 1) * 100, 2), basis: "day", as_of: b.date, currency: cur, periods: periodChanges(s, b.date, b.value),
+    last_time: (lt => lt && { ...lt, source: source === "yahoo" ? `Yahoo Finance ${id}` : `FRED ${id}` })(lastTime(s, (b.value / a.value - 1) * 100, b.date)) };
 }
 
 const money = (v, cur) => {

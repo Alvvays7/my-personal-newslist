@@ -246,3 +246,8 @@ flags never appear if the first headline download never runs (no slow catch-up);
   figures, links, full price line). likes.mjs level <1-4>; asked at setup. Priced items (levels 1-3): only news that moves
   or could move the price (no famous-person views, little-known firms, coin moves, fund filings, forecasts). Fresh runs at
   level 2 and 4 passed the build first time.
+- Last time, step 1 (2026-12-21): on an item's own big days (98th percentile daily move, ~5-7 a year) a History line:
+  what it did 30 days after every past move like it (one per month, real prices only, under 5 cases = no line).
+  Counts only at levels 1-3; range and middle at level 4; every case on the page. Recomputed at build (in the price).
+  Coins: long Yahoo SYM-USD history (FRED CBBTCUSD now blocked), used only within 10% of CoinGecko. Next: step 2
+  (rate decisions), step 3 (other events, confirmed in Google News).

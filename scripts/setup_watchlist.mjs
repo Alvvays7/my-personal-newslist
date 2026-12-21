@@ -29,8 +29,6 @@ export const FRED_COMMODITIES = [
   { words: ["oil", "crude", "wti"], id: "DCOILWTICO", name: "Oil (WTI, US benchmark)" },
   { words: ["oil", "crude", "brent"], id: "DCOILBRENTEU", name: "Oil (Brent, global benchmark)" },
 ];
-// longer price history for the two biggest coins (Coinbase via FRED)
-const CRYPTO_HISTORY = { bitcoin: "CBBTCUSD", ethereum: "CBETHUSD" };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const UA = { "user-agent": "Mozilla/5.0 (personal newslist)" };
 
@@ -74,7 +72,7 @@ export function buildWatchlist(plan, old = {}, country, language) {
     items: plan.map(it => {
       const out = { id: itemId(it.name, taken), name: it.name, kind: it.kind };
       if (it.price) out.price = { source: it.price.source, id: it.price.id };
-      if (it.price && it.price.source === "coingecko" && CRYPTO_HISTORY[it.price.id]) out.history = { source: "fred", id: CRYPTO_HISTORY[it.price.id] };
+      if (it.history) out.history = it.history;
       out.news_queries = [it.news];
       if (it.themes && it.themes.length) out.themes = it.themes;
       return out;
@@ -134,6 +132,15 @@ async function save(file, country, language) {
         const r = await src.coingeckoPrices([id], tmp);
         if (!r.prices[id] || typeof r.prices[id].usd !== "number") throw new Error(`CoinGecko has no price for "${id}"`);
         live.push(`${it.name}: $${r.prices[id].usd} (CoinGecko "${id}")`);
+        // long history for "what happened last time": Yahoo <SYMBOL>-USD, only if it is the same coin (within 10%)
+        try {
+          const j = await (await fetch(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(id)}`, { headers: UA })).json();
+          const c = (j.coins || []).find(x => x.id === id);
+          if (c) {
+            const tk = `${c.symbol.toUpperCase()}-USD`, y = await src.yahoo(tk, tmp), last = y.series.at(-1);
+            if (last && Math.abs(last.value / r.prices[id].usd - 1) <= 0.1 && y.series.length >= 400) { it.history = { source: "yahoo", id: tk }; live.push(`  history: Yahoo "${tk}" since ${y.series[0].date}`); }
+          }
+        } catch {}
       } else if (source === "yahoo") {
         const r = await src.yahoo(id, tmp);
         const last = r.series[r.series.length - 1];

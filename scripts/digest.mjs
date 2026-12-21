@@ -14,6 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fetchPrices, computePrice, priceLine, shortPrice, priceSources } from "./prices.mjs";
+import { lastTimeLine, lastTimeDeep, lastTimeCases } from "./last_time.mjs";
 import { topicsOfDay } from "./topics.mjs";
 import { baselineDays } from "./headlines.mjs";
 import { slug, isNotNews } from "./news_counts.mjs";
@@ -101,7 +102,8 @@ export function prepStories(feed, watchlist, nowMs, hours = 24, seen = { urls: n
 export function storiesText(prep) {
   const told = (prep.told || []).length ? `ALREADY TOLD THE USER (${whenText(prep.since)}). Don't repeat these. Mention one again only if a story below adds
 something new, and say what is new.\n${prep.told.map(t => `- ${t.item}: ${t.text}`).join("\n")}\n\n` : "";
-  return told + prep.items.map(i => `## ${i.name} (item id: ${i.id}) — ${i.stories.length} stories\n` +
+  const big = i => i.price && i.price.last_time ? ` — BIG DAY: ${i.price.last_time.direction} ${Math.abs(i.price.last_time.move)}%, one of its biggest daily moves` : "";
+  return told + prep.items.map(i => `## ${i.name} (item id: ${i.id}) — ${i.stories.length} stories${big(i)}\n` +
     ((i.topics && i.topics.topics) || []).map(x => `TOPIC FLAG (shown by the page, don't repeat the numbers): ${topicLine(x, i.name)}\n`).join("") +
     (i.stories.length ? i.stories.map(s => `[${s.id}] ${s.published.slice(0, 16).replace("T", " ")} | ${s.title} | ${s.outlet}`).join("\n") : "(none)")).join("\n\n") + "\n";
 }
@@ -253,12 +255,15 @@ export function renderMd(prep, lines, { detailed = false } = {}) {
     const arr = lines.items[i.id] || [], all = (i.topics && i.topics.topics) || [];
     const flags = detailed ? all : arr.length ? plainFlags(all) : [];
     // simple: a quiet item is only named in the "Nothing new" line, with its price ("Silver $43.29")
-    if (!arr.length) quiet.push(!detailed && i.price ? `${i.name} ${shortPrice(i.price, Date.parse(prep.generated_at))}` : i.name);
-    if (!arr.length && (!detailed || (!i.price && !flags.length))) continue;
+    // a big day with enough history gets its own "History:" line (made by code, recomputed at build)
+    const hist = i.price && !i.price.error ? (detailed ? lastTimeDeep : lastTimeLine)(i.price.last_time, i.name) : null;
+    if (!arr.length && !hist) quiet.push(!detailed && i.price ? `${i.name} ${shortPrice(i.price, Date.parse(prep.generated_at))}` : i.name);
+    if (!arr.length && !hist && (!detailed || (!i.price && !flags.length))) continue;
     if (detailed || !i.price) { md += `\n**${i.name}**\n`; if (i.price) md += `_${priceLine(i.price, Date.parse(prep.generated_at))}_\n`; }
     else md += `\n**${i.name}** · ${shortPrice(i.price, Date.parse(prep.generated_at))}\n`;
     for (const x of flags) md += `${detailed ? topicLine(x, i.name) : plainTopicLine(x)}\n`;
     for (const l of arr) md += `- ${l.text}${link(i, l)}\n`;
+    if (hist) md += `_${hist}_\n`;
   }
   if (quiet.length) md += `\n_Nothing new worth your time: ${quiet.join(", ")}._\n`;
   return md;
@@ -268,14 +273,17 @@ export function renderHtml(prep, lines, { detailed = false } = {}) {
   const sections = prep.items.map(i => {
     const arr = lines.items[i.id] || [], byId = Object.fromEntries(i.stories.map(s => [s.id, s]));
     const used = new Set(arr.flatMap(l => l.stories));
-    if (!arr.length && !i.price && !((i.topics && i.topics.topics) || []).length) return "";
+    if (!arr.length && !i.price && !((i.topics && i.topics.topics) || []).length) return ""; // (an item with a price always has a section)
     const body = arr.length ? arr.map(l => `<li><div class="line">${esc(l.text)}</div><details><summary>${l.stories.length} source${l.stories.length > 1 ? "s" : ""}</summary><ul>${
       l.stories.map(id => byId[id]).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <span>${esc(s.outlet)}</span></li>`).join("")}</ul></details></li>`).join("")
       : "";
     const now = Date.parse(prep.generated_at);
     const head = i.price && !detailed ? `<h2>${esc(i.name)} <span class="sp">${esc(shortPrice(i.price, now))}</span></h2>` : `<h2>${esc(i.name)}</h2>${i.price ? `<div class="price">${esc(priceLine(i.price, now))}</div>` : ""}`;
     const src = i.price && !detailed && !i.price.error ? ` · price: ${esc(priceSources([i.price]))}` : "";
-    return `<section>${head}${((i.topics && i.topics.topics) || []).map(x => `<div class="topic${x.new ? " new" : ""}">${esc(topicLine(x, i.name))}</div>`).join("")}<ul class="lines">${body}</ul><div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})${src}</div></section>`;
+    const lt = i.price && !i.price.error ? i.price.last_time : null, ltl = lastTimeDeep(lt, i.name);
+    const histHtml = ltl ? `<div class="hist">${esc(ltl)}<details><summary>every case (${esc(lt.source)})</summary><ul>${lastTimeCases(lt).map(c => `<li>${esc(c)}</li>`).join("")}</ul></details></div>`
+      : lt && !lt.enough ? `<div class="skip">A big day, but only ${lt.cases.length} similar days in its history: too few to compare.</div>` : "";
+    return `<section>${head}${((i.topics && i.topics.topics) || []).map(x => `<div class="topic${x.new ? " new" : ""}">${esc(topicLine(x, i.name))}</div>`).join("")}<ul class="lines">${body}</ul>${histHtml}<div class="skip">${i.stories.length} stories read, ${i.stories.length - used.size} not shown (repeats, smaller stories, or not about ${esc(i.name)})${src}</div></section>`;
   }).join("");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -286,7 +294,7 @@ main{max-width:640px;margin:0 auto;padding:22px 18px 40px}h1{font-size:24px;marg
 section{border-top:1px solid #2a313c;padding:14px 0 6px}h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#f2b84b;margin:0 0 6px}
 ul.lines{list-style:none;margin:0;padding:0}ul.lines>li{padding:7px 0}.line{font-weight:600}.line.quiet{font-weight:400;color:#9aa5b1}
 details{font-size:13px;color:#9aa5b1;margin-top:2px}summary{cursor:pointer}details ul{margin:6px 0 0;padding-left:18px}details a{color:#c9d1d9}details span{color:#6e7681}
-.sp{color:#c9d1d9;font-weight:400}.price{color:#c9d1d9;font-size:14px;margin:-2px 0 6px}.topic{font-size:14px;color:#9aa5b1;margin:0 0 6px}.topic.new{color:#f2b84b;font-weight:600}.skip{color:#6e7681;font-size:12.5px;margin:4px 0 6px}.top ol{margin:0;padding-left:22px}.top li{padding:4px 0;font-weight:600}.top b{color:#f2b84b}footer{color:#6e7681;font-size:12px;margin-top:18px}
+.sp{color:#c9d1d9;font-weight:400}.hist{font-size:14px;color:#c9d1d9;margin:4px 0 6px;font-style:italic}.price{color:#c9d1d9;font-size:14px;margin:-2px 0 6px}.topic{font-size:14px;color:#9aa5b1;margin:0 0 6px}.topic.new{color:#f2b84b;font-weight:600}.skip{color:#6e7681;font-size:12.5px;margin:4px 0 6px}.top ol{margin:0;padding-left:22px}.top li{padding:4px 0;font-weight:600}.top b{color:#f2b84b}footer{color:#6e7681;font-size:12px;margin-top:18px}
 </style></head><body><main>
 <h1><b>My Personal Newslist</b></h1>
 <div class="sub">${esc(dayName(prep.generated_at))} · ${esc(windowText(prep).toLowerCase())}</div>
@@ -364,7 +372,7 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     fs.writeFileSync(path.join(dir, "stories.txt"), likesText(loadLikes(), loadWatchlist().items) + storiesText(prep));
     console.log(dir);
     for (const i of prep.items) {
-      console.log(`  ${i.name}: ${i.stories.length} stories${i.price ? " · " + priceLine(i.price, now) : ""}`);
+      console.log(`  ${i.name}: ${i.stories.length} stories${i.price ? " · " + priceLine(i.price, now) : ""}${i.price && i.price.last_time ? " · BIG DAY" : ""}`);
       for (const x of (i.topics && i.topics.topics) || []) console.log(`    ${topicLine(x, i.name)}`);
       if (i.topics && i.topics.status === "LEARNING") console.log(`    (topic flag: not enough past days yet)`);
     }

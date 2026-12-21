@@ -232,9 +232,9 @@ console.log("\n13. First-time watchlist setup");
   t("the same thing twice is refused", () => ok(checkPlan([good[0], { ...good[0] }]).some(p => /listed twice/.test(p))));
   t("more than 15 items is refused", () => ok(checkPlan(Array.from({ length: 16 }, (_, i) => ({ name: "T" + i, kind: "topic", news: "t" + i }))).some(p => /max 15/.test(p))));
   const wl = buildWatchlist(good);
-  t("watchlist gets simple ids, news searches, and long Bitcoin history", () => {
-    eq(wl.items.map(i => i.id), ["bitcoin", "nvidia", "ai-chips"]);
-    eq(wl.items[0].history, { source: "fred", id: "CBBTCUSD" });
+  t("watchlist gets simple ids, news searches, and a coin's long history when setup found one", () => {
+    eq(wl.items.map(i => i.id), ["bitcoin", "nvidia", "ai-chips"]); eq(wl.items[0].history, undefined);
+    eq(buildWatchlist([{ ...good[0], history: { source: "yahoo", id: "BTC-USD" } }]).items[0].history, { source: "yahoo", id: "BTC-USD" });
     eq(wl.items[2].price, undefined); eq(wl.items[1].news_queries, ["Nvidia"]);
   });
 }
@@ -605,6 +605,58 @@ console.log("\n31. News levels: quick, normal (default), newspaper, deep");
     for (const x of ["Silver Rate Today in Delhi (12 Dec 2026)", "Silver Rate Today in Patiala, 12 Dec 2026 - Live Silver Prices Per 10gm & kg", "Gold rate today in Hyderabad, December 12: Check latest 22K, 24K gold and silver prices", "Bengaluru Bullion Rates Dec 12: Gold & Silver Prices", "symbol__ Stock Quote Price and Forecast"]) ok(isNotNews(x), x);
     for (const x of ["Inflation rate today in the US hits a record", "Crude Oil Price Today: Brent Falls to $89", "Gold and silver prices in India, 12 December: Domestic rates fall amid selling pressure", "Crude oil tanks 7% over the week; gold, silver prices tumble; key factors to know"]) ok(!isNotNews(x), x);
   });
+}
+
+console.log("\n32. What happened last time: the item's own big days (history only)");
+{
+  const { dailyMoves, bigCut, lastTime, lastTimeLine, lastTimeDeep, MIN_CASES } = await import("../scripts/last_time.mjs");
+  const { computePrice, coinHistoryTicker } = await import("../scripts/prices.mjs");
+  const { renderMd } = await import("../scripts/digest.mjs");
+  // made-up series: flat 100 with small wiggles; every 60 days a -10% day, then +5% or -5% over the next month
+  const s = []; let v = 100;
+  for (let k = 0; k < 900; k++) {
+    const date = new Date(Date.parse("2023-01-01") + k * 864e5).toISOString().slice(0, 10);
+    if (k % 60 === 30) v *= 0.9; else if (k % 60 > 30 && k % 60 <= 45) v *= (Math.floor(k / 60) % 3 === 0 ? 0.99659 : 1.00326); else v *= (k % 2 ? 1.002 : 0.998);
+    s.push({ date, value: +v.toFixed(4) });
+  }
+  const asOf = s.at(-1).date;
+  const lt = lastTime(s, -11, asOf);
+  t("a big fall finds every past big fall, one per month, each with a real price a month later", () => {
+    ok(lt && lt.enough); eq(lt.direction, "down"); eq(lt.cases.length, 14); ok(lt.cases.every(c => c.move <= -9.9));
+    eq(lt.higher + lt.lower + lt.same, lt.cases.length);
+  });
+  t("higher and lower are counted from the real price 30 days later", () => {
+    const c = lt.cases[0], i = s.findIndex(p => p.date === c.date), later = s.find(p => p.date >= new Date(Date.parse(c.date) + 30 * 864e5).toISOString().slice(0, 10));
+    eq(c.after, +((later.value / s[i].value - 1) * 100).toFixed(1));
+  });
+  t("a normal day gets nothing; a big rise looks only at big rises", () => { eq(lastTime(s, -0.3, asOf), null); const up = lastTime(s, 12, asOf); eq(up.cases.length, 0); eq(up.enough, false); });
+  t("too little history (under ~1.5 years) gets nothing", () => eq(lastTime(s.slice(0, 300), -11, s[299].date), null));
+  t("cases inside the last month are left out (no price a month later yet)", () => ok(lt.cases.every(c => Date.parse(c.date) <= Date.parse(asOf) - 30 * 864e5)));
+  t("the plain line has counts and no percentages; the deep line adds the range", () => {
+    const l = lastTimeLine(lt, "Silver");
+    ok(l.startsWith("History: the last 14 times Silver fell this sharply in a day (since 2023), a month later it was higher")); ok(!l.includes("%"));
+    ok(lastTimeDeep(lt, "Silver").includes("ranged from"));
+  });
+  t("under 5 cases: no line at all", () => eq(lastTimeLine({ ...lt, cases: lt.cases.slice(0, MIN_CASES - 1), enough: false }, "Silver"), null));
+  t("the 98th percentile cut is the item's own", () => { const m = dailyMoves(s); ok(bigCut(m) > 0.19 && bigCut(m) <= 10.01); });
+  t("a coin uses its long Yahoo history (set at setup, or known for the 2 biggest)", () => {
+    eq(coinHistoryTicker({ price: { source: "coingecko", id: "bitcoin" } }), "BTC-USD");
+    eq(coinHistoryTicker({ price: { source: "coingecko", id: "solana" }, history: { source: "yahoo", id: "SOL-USD" } }), "SOL-USD");
+    eq(coinHistoryTicker({ price: { source: "coingecko", id: "tinycoin" } }), null);
+  });
+  // end to end on a saved Yahoo-shaped download: computePrice adds last_time, and the build check compares it
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lt-"));
+  const ts = s.map(p => Date.parse(p.date + "T00:00:00Z") / 1000), closes = s.map(p => p.value);
+  closes[closes.length - 1] = +(closes.at(-2) * 0.89).toFixed(4);
+  fs.writeFileSync(path.join(dir, "yahoo_XAG.json"), JSON.stringify({ chart: { result: [{ meta: { currency: "USD" }, timestamp: ts, indicators: { quote: [{ close: closes }] } }] } }));
+  const p = computePrice({ id: "silver", name: "Silver", price: { source: "yahoo", id: "XAG" } }, dir);
+  t("the saved download gives the same answer every time (the build recomputes it)", () => { ok(p.last_time && p.last_time.enough); eq(p.last_time.source, "Yahoo Finance XAG"); eq(JSON.stringify(computePrice({ id: "silver", name: "Silver", price: { source: "yahoo", id: "XAG" } }, dir)), JSON.stringify(p)); });
+  const prep = { generated_at: asOf + "T08:00:00Z", hours: 24, items: [{ id: "silver", name: "Silver", stories: [], price: p }] };
+  t("a big day is shown even with no news lines, and never folded into Nothing new", () => {
+    const m = renderMd(prep, { items: { silver: [] } }); ok(m.includes("**Silver**")); ok(m.includes("_History: the last")); ok(!m.includes("Nothing new"));
+  });
+  t("a normal day keeps the item folded as before", () => { const q = { ...prep, items: [{ ...prep.items[0], price: { ...p, last_time: null } }] }; ok(renderMd(q, { items: { silver: [] } }).includes("Nothing new worth your time: Silver")); });
+  fs.rmSync(dir, { recursive: true, force: true });
 }
 
 console.log(`\n${fail ? "FAILED" : "ALL PASSED"}: ${pass} passed, ${fail} failed`);
