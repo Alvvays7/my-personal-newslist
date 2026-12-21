@@ -104,7 +104,7 @@ export function storiesText(prep) {
 something new, and say what is new.\n${prep.told.map(t => `- ${t.item}: ${t.text}`).join("\n")}\n\n` : "";
   const big = i => (i.price && i.price.last_time ? ` — BIG DAY: ${i.price.last_time.direction} ${Math.abs(i.price.last_time.move)}%, one of its biggest daily moves` : "") +
     (i.price && i.price.rate_history ? ` — the US Fed ${i.price.rate_history.direction === "up" ? "raised" : "cut"} rates ${i.price.rate_history.date}` : "");
-  return told + prep.items.map(i => `## ${i.name} (item id: ${i.id}) — ${i.stories.length} stories${big(i)}\n` +
+  return told + "Story times below are UTC.\n\n" + prep.items.map(i => `## ${i.name} (item id: ${i.id}) — ${i.stories.length} stories${big(i)}\n` +
     ((i.topics && i.topics.topics) || []).map(x => `TOPIC FLAG (shown by the page, don't repeat the numbers): ${topicLine(x, i.name)}\n`).join("") +
     (i.stories.length ? i.stories.map(s => `[${s.id}] ${s.published.slice(0, 16).replace("T", " ")} | ${s.title} | ${s.outlet}`).join("\n") : "(none)")).join("\n\n") + "\n";
 }
@@ -268,6 +268,10 @@ export function eventHistory(prep, lines, watchlist, rawDir) {
 }
 
 // ---------- render ----------
+// items with no lines and no History line (an item with a History line has its own section)
+const quietOnPage = (prep, lines, ev) => prep.items.filter(i => !(lines.items[i.id] || []).length &&
+  !(i.price && !i.price.error && (lastTimeLine(i.price.last_time, i.name) || rateLine(i.price.rate_history, i.name))) &&
+  !(ev && ev.events && eventLine(ev.events[i.id], ev.event, i.name)));
 function eventHtml(ev, i) {
   const e = ev && ev.events ? ev.events[i.id] : null;
   if (!e) return "";
@@ -355,7 +359,7 @@ details{font-size:13px;color:#9aa5b1;margin-top:2px}summary{cursor:pointer}detai
 <div class="sub">${esc(dayName(prep.generated_at))} · ${esc(windowText(prep).toLowerCase())}</div>
 ${(lines.top || []).length ? `<section class="top"><h2>Top today</h2><ol>${lines.top.map(t => `<li><b>${esc(prep.items.find(x => x.id === t.item).name)}:</b> ${esc(lines.items[t.item][t.line - 1].text)}</li>`).join("")}</ol></section>` : ""}
 ${sections}
-${prep.items.filter(i => !(lines.items[i.id] || []).length).length ? `<section><div class="line quiet">Nothing new worth your time: ${esc(prep.items.filter(i => !(lines.items[i.id] || []).length).map(i => i.name).join(", "))}.</div></section>` : ""}
+${quietOnPage(prep, lines, ev).length ? `<section><div class="line quiet">Nothing new worth your time: ${esc(quietOnPage(prep, lines, ev).map(i => i.name).join(", "))}.</div></section>` : ""}
 <footer>Lines are short rewrites of real headlines (Google News search). Every number in a line was checked against its headlines. Open "sources" to see the originals.</footer>
 </main></body></html>
 `;
@@ -427,7 +431,7 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     fs.writeFileSync(path.join(dir, "stories.txt"), likesText(loadLikes(), loadWatchlist().items) + storiesText(prep));
     console.log(dir);
     for (const i of prep.items) {
-      console.log(`  ${i.name}: ${i.stories.length} stories${i.price ? " · " + priceLine(i.price, now) : ""}${i.price && i.price.last_time ? " · BIG DAY" : ""}`);
+      console.log(`  ${i.name}: ${i.stories.length} ${i.stories.length === 1 ? "story" : "stories"}${i.price ? " · " + priceLine(i.price, now) : ""}${i.price && i.price.last_time ? " · BIG DAY" : ""}`);
       for (const x of (i.topics && i.topics.topics) || []) console.log(`    ${topicLine(x, i.name)}`);
       if (i.topics && i.topics.status === "LEARNING") console.log(`    (topic flag: not enough past days yet)`);
     }
@@ -471,8 +475,10 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     // "send me the links": each line of a built news with its stories' links (optionally one item)
     const dir = path.resolve(arg), want = process.argv[4];
     const prep = readJson(path.join(dir, "stories.json")), lines = readJson(path.join(dir, "lines.json"));
+    if (want && !prep.items.some(i => i.id === want)) { console.error(`no item "${want}" in this news (ids: ${prep.items.map(i => i.id).join(", ")})`); process.exit(1); }
     for (const i of prep.items) {
       if (want && i.id !== want) continue;
+      if (!(lines.items[i.id] || []).length) console.log(`${i.name}: no lines in this news (${path.basename(dir)}). If the user means lines from an earlier news, use that folder.`);
       for (const l of lines.items[i.id] || []) {
         console.log(`${i.name}: ${l.text}`);
         for (const id of l.stories) { const st = i.stories.find(x => x.id === id); if (st) console.log(`  ${st.outlet || "link"}: ${st.url}`); }

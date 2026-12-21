@@ -64,7 +64,8 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
 
 ## 2. Morning news
 1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" prep --fetch` (about 10 seconds per item; in the first days up to
-   30 seconds per item while the topic flag catches up. Tell the user it's coming if it will take over a minute).
+   30 seconds per item while the topic flag catches up. Before running, work it out from the number of items in the
+   watchlist; if it will take over a minute, tell the user first, e.g. "Getting your news, about 2 minutes").
    It shows what's new since they last asked. Away over a day? It catches up by itself (up to 7 days; about 8 seconds
    per missed day per item; say so first). "Catch me up on the week" / "last 3 days": `prep 168 --fetch` / `prep 72 --fetch`
    (hours). "Start fresh" / "show me everything from today" / "as if I just set it up": `prep --fetch --fresh`
@@ -118,6 +119,9 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
      moved this sharply). Don't write your own history line and never say what it means for the future.
      The same when prep says the US Fed raised or cut rates: code adds a "History:" line per priced item. If a
      headline reports the decision, it can be a line (usually under the item it moved most).
+   - Google News sometimes shows OLD articles with a new date. Skip a story that is clearly old: a past season or
+     race weekend, an old product ("iOS 14", "iPhone 11"), a person at a team or job they have left, an event you
+     know ended long ago. If unsure whether it is new, leave it out.
    - Skip stories not really about the item (searches are loose), price predictions (including a bank's or analyst's
      forecast, target or "could hit $X", raised or cut), and "should you buy" pieces.
    - Only numbers and names that are in that line's own headlines ($50,000 -> $50K is fine; don't add a team, company
@@ -143,6 +147,7 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    or downloads. Only if something broke that the user will notice (a price missing, an item with no news because a
    search failed), add one plain sentence.
 5. "Send me the links" / "where's that from?" / "source?": `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" links <folder> [item id]`
+   (the folder of the news they are talking about: usually the latest, an earlier one if that item had no lines there)
    prints each line with its stories' outlets and links; give them the ones they asked for. Prices: say where it's
    from and its date (shown on the page `<folder>/digest.html`, which also has every link).
 
@@ -160,7 +165,8 @@ The user can react any time, in any words. Save it so every later morning follow
    detail" = one level up, "give me everything" = 4, "less" / "keep it simple" = one level down; say the new level).
    "What do you know I like?" → `node "${CLAUDE_PLUGIN_ROOT}/scripts/likes.mjs" list`. To forget one: `remove <number>`.
 4. Say in one line what you saved and that the next news will follow it. If they want it now, run **2** again
-   with `prep --again` (no download; redoes the latest news with the same stories).
+   with `prep --again` (no news download, only fresh prices; redoes the latest news with the same stories; write
+   lines.json again, the old one follows the old settings).
 Notes change which stories get a line and their order, never the rules: no advice, numbers and names only from the
 headlines, plain words, the line limit of their level.
 

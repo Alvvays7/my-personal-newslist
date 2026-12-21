@@ -45,6 +45,19 @@ function saveMerged(f, h, oldest) {
 }
 
 export const QUICK_DAYS = 3;
+// the full download (setup) marks each search it is working on: "<file>.downloading" = {pid, at}, refreshed every day
+// it saves and removed at the end. The morning run leaves a search alone only while that marker is fresh and its
+// process is alive (a file just touched by an earlier morning run is not a download).
+export const markerFile = f => f + ".downloading";
+export function downloadBusy(f, nowMs = Date.now()) {
+  const m = markerFile(f);
+  if (!fs.existsSync(m)) return false;
+  try {
+    const { pid, at } = JSON.parse(fs.readFileSync(m, "utf8"));
+    if (!(nowMs - at < 180e3)) return false;
+    try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; }
+  } catch { return false; }
+}
 // download missing baseline days (slow pace: about 8 s per day; all at once ~4 min per search)
 // quick (the morning run): only the newest QUICK_DAYS missing days, so the flag catches up over a few mornings
 // even if the full download (`node scripts/headlines.mjs`) never runs
@@ -53,19 +66,22 @@ export async function fillHistory(query, { nowMs = Date.now(), log = console.err
   const f = historyFile(query);
   const h = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : { query, source: "Google News RSS search, one day at a time (max 100 per day)", days: {} };
   const missing = wantedDays(nowMs).filter(d => !h.days[d]).reverse(); // newest first
-  // the full download from setup saves after every day: if it touched this file in the last 3 minutes it is still
-  // running, so the morning run leaves this search to it (two downloads at once risk Google blocking both)
-  const age = fs.existsSync(f) ? nowMs - fs.statSync(f).mtimeMs : Infinity; // a few seconds "in the future" = clock rounding
-  const busy = quick && age > -5000 && age < 180e3;
+  // while the full download from setup works on this search, the morning run leaves it alone (two downloads at
+  // once risk Google blocking both)
+  const busy = quick && downloadBusy(f, nowMs);
+  const mark = () => { if (!quick) fs.writeFileSync(markerFile(f), JSON.stringify({ pid: process.pid, at: Date.now() })); };
   const todo = busy ? [] : quick ? missing.slice(0, maxDays) : missing;
   if (busy && missing.length) log(`"${query}": past headlines are downloading in the background (topic flag still learning)`);
   else if (quick && missing.length > todo.length) log(`"${query}": topic flag still learning (${missing.length} past days missing, ${todo.length} downloaded now)`);
   if (!quick && missing.length > 3) log(`"${query}": downloading ${missing.length} days of past headlines (about ${Math.ceil(missing.length * pause / 60000)} min, first time only)`);
-  for (const [k, d] of todo.entries()) {
-    try { h.days[d] = await fetchDay(query, d); saveMerged(f, h); }
-    catch (e) { log(`"${query}" ${d}: ${e.message} (left as a gap)`); }
-    if (k < todo.length - 1) await sleep(pause);
-  }
+  try {
+    for (const [k, d] of todo.entries()) {
+      mark();
+      try { h.days[d] = await fetchDay(query, d); saveMerged(f, h); }
+      catch (e) { log(`"${query}" ${d}: ${e.message} (left as a gap)`); }
+      if (k < todo.length - 1) await sleep(pause);
+    }
+  } finally { if (!quick) fs.rmSync(markerFile(f), { force: true }); }
   saveMerged(f, h, addDays(new Date(nowMs).toISOString().slice(0, 10), -KEEP_DAYS));
   return h;
 }

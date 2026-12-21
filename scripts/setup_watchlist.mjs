@@ -1,7 +1,7 @@
 // First-run setup: turns "I follow Bitcoin, Nvidia, oil and AI chips" into a working watchlist.json.
 // Claude does the talking; this script does the lookups and proves every source works before saving.
 //   node scripts/setup_watchlist.mjs find "<name>"      price sources that match (CoinGecko coins, Yahoo tickers, FRED oil)
-//   node scripts/setup_watchlist.mjs news "<search>"    how many news stories that search finds in 24h + 5 examples
+//   node scripts/setup_watchlist.mjs news "<search>"    how many news stories that search finds in 24h + 20 headlines spread over the day
 //   node scripts/setup_watchlist.mjs save <plan.json>   checks every item for real, then writes watchlist.json
 // plan.json: [{ "name": "Bitcoin", "kind": "crypto", "price": { "source": "coingecko", "id": "bitcoin" }, "news": "bitcoin" },
 //             { "name": "AI chips", "kind": "topic", "news": "AI chips" }]
@@ -145,7 +145,7 @@ async function save(file, country, language) {
         const r = await src.yahoo(id, tmp);
         const last = r.series[r.series.length - 1];
         if (!last) throw new Error(`Yahoo has no prices for "${id}"`);
-        live.push(`${it.name}: ${last.value} ${r.currency || ""} on ${last.date} (Yahoo "${id}", ${r.name})`);
+        live.push(`${it.name}: ${+last.value.toFixed(2)} ${r.currency || ""} on ${last.date} (Yahoo "${id}", ${r.name})`);
       } else {
         const r = await src.fred(id, tmp);
         const last = r.series[r.series.length - 1];

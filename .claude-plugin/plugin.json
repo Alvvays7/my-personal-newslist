@@ -1,6 +1,6 @@
 {
   "name": "my-personal-newslist",
-  "description": "Plain-English morning news about only the things you follow (coins, stocks, oil, topics). Real prices from named free sources, a flag when a topic suddenly fills the news, short lines checked by code. No advice.",
+  "description": "Plain-English news about only the things you follow (coins, stocks, oil, any topic). Short lines checked by code, real prices, 4 detail levels, and what happened last time after big moves and events (history only). No advice.",
   "author": { "name": "Alvvays7" },
   "homepage": "https://github.com/Alvvays7/my-personal-newslist",
   "repository": "https://github.com/Alvvays7/my-personal-newslist",

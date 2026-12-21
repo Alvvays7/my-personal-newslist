@@ -58,7 +58,12 @@ export function likesText(likes, items) {
 if (process.argv[1] && process.argv[1].endsWith("likes.mjs")) {
   const [cmd, a, b, c] = process.argv.slice(2);
   const likes = loadLikes();
-  const show = l => l.notes.length ? l.notes.forEach((n, k) => console.log(`${k + 1}. ${n.item}: ${n.kind} ${n.text} (${n.added})`)) : console.log("No notes yet.");
+  const show = l => {
+    let names = {}; try { names = Object.fromEntries(loadWatchlist().items.map(i => [i.id, i.name])); } catch {} const lv = levelOf(l);
+    console.log(`Level ${lv} (${LEVELS[lv].name.toLowerCase()}): at most ${maxLinesFor(l)} line${maxLinesFor(l) > 1 ? "s" : ""} per item.`);
+    if (!l.notes.length) console.log("No notes yet.");
+    l.notes.forEach((n, k) => console.log(`${k + 1}. ${n.item === "all" ? "Everything" : names[n.item] || n.item}: ${n.kind === "like" ? "likes" : "doesn't want"} ${n.text} (${n.added})`));
+  };
   if (cmd === "list") show(likes);
   else if (cmd === "add") {
     const ids = loadWatchlist().items.map(i => i.id);

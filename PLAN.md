@@ -260,3 +260,7 @@ flags never appear if the first headline download never runs (no slow catch-up);
   either side; a headline must name it and say what happened); unconfirmed dates are dropped; build recomputes from the
   saved searches and refuses if dates changed. Real run: 6 hacks confirmed, Upbit 2019 + 2 planted wrong dates dropped;
   Bitcoin a month later higher 2, lower 4. Not yet seen: a fresh Claude choosing a big event on its own.
+- Full product check (2026-12-21): fresh GitHub install + fresh-agent new user through every feature. Fixed: false
+  "downloading" message (now a live marker from the real download, not file age), old re-dated articles (skill rule),
+  links with no lines, likes list shows level and names, README/plugin description, rounding, UTC label, page quiet
+  list. Open: "F1" short name refused, slow first run, long level-4 links in chat.

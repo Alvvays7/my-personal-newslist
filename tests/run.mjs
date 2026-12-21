@@ -427,9 +427,14 @@ console.log("\n22. Computer pop-up on Mac, Linux and Windows");
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-busy-"));
   const script = `const H = await import(${JSON.stringify(path.join(ROOT, "scripts/headlines.mjs"))}); const fs = await import("node:fs");
     fs.mkdirSync(${JSON.stringify(path.join(home, "data/state"))}, { recursive: true }); fs.writeFileSync(H.historyFile("x"), JSON.stringify({ query: "x", days: {} }));
+    if (process.env.MARK === "live") fs.writeFileSync(H.markerFile(H.historyFile("x")), JSON.stringify({ pid: process.pid, at: Date.now() }));
+    if (process.env.MARK === "dead") fs.writeFileSync(H.markerFile(H.historyFile("x")), JSON.stringify({ pid: 999999, at: Date.now() }));
     let calls = 0; globalThis.fetch = async () => { calls++; throw new Error("no"); };
     await H.fillHistory("x", { quick: true, pause: 0, log: () => {} }); console.log(calls);`;
-  t("20. while the setup download is still writing, the morning run leaves that search alone", () => eq(execFileSync("node", ["--input-type=module", "-e", script], { env: { ...process.env, NEWSLIST_HOME: home }, encoding: "utf8" }).trim(), "0"));
+  const run = mark => execFileSync("node", ["--input-type=module", "-e", script], { env: { ...process.env, NEWSLIST_HOME: home, MARK: mark }, encoding: "utf8" }).trim();
+  t("20. while the setup download is still running, the morning run leaves that search alone", () => eq(run("live"), "0"));
+  t("20. a file just written by an earlier morning run is not a download: the morning run catches up (bug found 2026-12-21)", () => eq(run("none"), "3"));
+  t("20. a marker left by a download that died does not block", () => eq(run("dead"), "3"));
 }
 
 console.log("\n23. Likes and dislikes");
@@ -745,6 +750,8 @@ console.log("\n34. What happened last time: other big events, dates proven by he
   t("the news shows the History line under the item; the page shows each case with its proof headline", () => {
     ok(renderMd(prep, lines, { ev: evh }).includes("_History: after the last 5 big crypto exchange hacks we could confirm"));
     const h = renderHtml(prep, lines, { ev: evh }); ok(h.includes("the headline that proves the date")); ok(h.includes("Some real ones may be missing"));
+    const p2 = { ...prep, items: prep.items }, l2 = { ...lines, items: { btc: [], ai: [] }, history: { ...lines.history } };
+    const h2 = renderHtml(p2, l2, { ev: evh }); ok(h2.includes("Nothing new worth your time: AI.<")); ok(!h2.includes("Nothing new worth your time: Bitcoin"));
   });
   fs.rmSync(dir, { recursive: true, force: true });
 }
