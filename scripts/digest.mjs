@@ -377,6 +377,7 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     const hours = catchUpHours(+arg || null, lastAt ? now - Date.parse(lastAt) : null);
     const feedFile = path.join(HOME, "data/state/feed.json");
     const todaySample = {};
+    const PAUSE = 2000; // between Google News searches (proved 2026-12-26: 41 searches 2 s apart, none refused)
     if (process.argv.includes("--fetch")) {
       // the morning run: get the last 24 hours for every search (Google gives at most 100 per search, a sample of the day),
       // saved for the feed; the main search's sample is also today's input for the topic flag
@@ -387,18 +388,18 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
           if (q === (i.news_queries || [])[0]) todaySample[i.id] = { query: q, fetched_at: new Date(now).toISOString(), items: got.map(g => ({ t: g.title, o: g.outlet })) };
           console.error(`fetched "${q}": ${got.length}${got.length >= 100 ? " (Google's cap: a 100-story sample of the day)" : ""}`); }
         catch (e) { console.error(`fetch failed for "${q}": ${e.message}`); }
-        await new Promise(r => setTimeout(r, 8000));
+        await new Promise(r => setTimeout(r, PAUSE));
       }
       // days away: one search per missed day (Google gives 100 per search; a week-long search skips whole days)
       const days = missedDays(now, hours);
       if (days.length) {
         const { fetchDayItems } = await import("./headlines.mjs");
         const searches = wl.items.reduce((n, i) => n + (i.news_queries || []).length + (i.themes || []).length, 0);
-        console.error(`catching up ${days.length} more day(s): about ${Math.ceil(days.length * searches * 8 / 60)} min more (longer if Google asks us to slow down)`);
+        console.error(`catching up ${days.length} more day(s): about ${Math.ceil(days.length * searches * 2.5 / 60)} min more (longer if Google asks us to slow down)`);
         for (const i of wl.items) for (const q of [...(i.news_queries || []), ...(i.themes || [])]) for (const d of days) {
           try { const got = await fetchDayItems(q, d); addToFeed(got, { item: i.id, query: q }, new Date().toISOString().replace(/\.\d+Z$/, "Z")); }
           catch (e) { console.error(`fetch failed for "${q}" on ${d}: ${e.message} (left as a gap)`); }
-          await new Promise(r => setTimeout(r, 8000));
+          await new Promise(r => setTimeout(r, PAUSE));
         }
       }
     }
@@ -414,7 +415,9 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
     const prices = await fetchPrices(loadWatchlist(), dir);
     for (const i of prep.items) i.price = prices[i.id] || null;
     // topic flag: today's sample vs the stored daily samples (downloaded the first time, ~4 min per item)
-    const { fillHistory } = await import("./headlines.mjs");
+    const { fillHistory, baselineDays: baseDays, startBackground } = await import("./headlines.mjs");
+    const { TOPIC_RULE } = await import("./topics.mjs");
+    const short = [];
     const seenFile = path.join(HOME, "data/state/topics_seen.json"), seen = fs.existsSync(seenFile) ? readJson(seenFile) : {};
     fs.mkdirSync(path.join(dir, "raw"), { recursive: true });
     for (const i of prep.items) {
@@ -424,7 +427,10 @@ if (process.argv[1] && process.argv[1].endsWith("digest.mjs")) {
       fs.writeFileSync(path.join(dir, "raw", `today_${slug(t.query)}.json`), JSON.stringify(t));
       fs.writeFileSync(path.join(dir, "raw", `headlines_${slug(t.query)}.json`), JSON.stringify(h));
       i.topics = markNew(computeTopics(t.items, h, Date.parse(prep.generated_at), t.query), seen, localDate(now));
+      if (baseDays(h, now).length < TOPIC_RULE.MIN_BASE_DAYS) short.push(t.query);
     }
+    // the topic flag still lacks past days: download them in the background, after this news, not before it
+    if (short.length && startBackground(short, now)) console.error(`past headlines for the topic flag are downloading in the background (${short.length} search${short.length > 1 ? "es" : ""}, about ${Math.ceil(short.length * 4)} min; the news does not wait)`);
     fs.writeFileSync(seenFile, JSON.stringify(seen, null, 2) + "\n");
     fs.writeFileSync(path.join(dir, "stories.json"), JSON.stringify(prep, null, 2) + "\n");
     const { loadLikes, likesText } = await import("./likes.mjs");

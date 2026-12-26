@@ -49,8 +49,8 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
 4. Write the plan to `~/.my-personal-newslist/setup_plan.json` (format at the top of `${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs`), then
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup_watchlist.mjs" save ~/.my-personal-newslist/setup_plan.json --country <XX> --language <xx>`. It tests every price source live and refuses if one fails.
 5. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/headlines.mjs"` (in the background if you can). It downloads 28 days of past headlines per item for
-   the topic flag: about 4 minutes per item, first time only. Tell the user; the morning news works meanwhile. If it
-   never runs, each morning downloads 3 missing days per item, so the flag starts by itself after about 3 mornings.
+   the topic flag: about 4 minutes per item, first time only. Tell the user; the news works meanwhile and does not
+   wait for it. If you can't run it, skip it: the first news starts it in the background by itself.
 6. Show the saved list, one short line per item.
 7. Save anything they said about what they like or don't (part 3, step 1). Then ask once, plainly, how much news
    they want, showing the 4 levels in one line each:
@@ -63,11 +63,10 @@ are, do steps 2-3 only for new items, then step 4 with the whole list. Skip step
    what you like or don't ("this is nice", "less of that"); I'll remember it.
 
 ## 2. Morning news
-1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" prep --fetch` (about 10 seconds per item; in the first days up to
-   30 seconds per item while the topic flag catches up. Before running, work it out from the number of items in the
-   watchlist; if it will take over a minute, tell the user first, e.g. "Getting your news, about 2 minutes").
-   It shows what's new since they last asked. Away over a day? It catches up by itself (up to 7 days; about 8 seconds
-   per missed day per item; say so first). "Catch me up on the week" / "last 3 days": `prep 168 --fetch` / `prep 72 --fetch`
+1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/digest.mjs" prep --fetch` (about 3 seconds per search, first time
+   included; most items have one search. Over 20 searches? Tell the user first, e.g. "Getting your news, about a minute").
+   It shows what's new since they last asked. Away over a day? It catches up by itself (up to 7 days; about 3 seconds
+   per missed day per item; say so first if over a minute). "Catch me up on the week" / "last 3 days": `prep 168 --fetch` / `prep 72 --fetch`
    (hours). "Start fresh" / "show me everything from today" / "as if I just set it up": `prep --fetch --fresh`
    (the full last 24 hours, ignoring what they were already shown). Over 24 hours each item lists at most 150 stories, spread evenly over the days: pick the biggest events. It prints a folder like `~/.my-personal-newslist/data/digest/2026-12-12`,
    each item's price and any topic flag (both made by code and shown in the news; don't rewrite them).

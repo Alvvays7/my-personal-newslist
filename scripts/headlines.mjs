@@ -7,6 +7,8 @@ import path from "node:path";
 import { slug, parseItems, searchQuery, isNotNews } from "./news_counts.mjs";
 import { HOME, newsEdition } from "./watchlist.mjs";
 import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
+import { TOPIC_RULE } from "./topics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const STATE = path.join(HOME, "data/state");
@@ -58,6 +60,22 @@ export function downloadBusy(f, nowMs = Date.now()) {
     try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; }
   } catch { return false; }
 }
+// the morning run fetches a few past days only when that gets the topic flag working today (enough days); with
+// fewer it would make the user wait for nothing, so it fetches none and the background download does them (pure)
+export function quickDays(h, nowMs, maxDays = QUICK_DAYS) {
+  const days = wantedDays(nowMs), have = days.filter(d => h.days[d]).length, missing = days.length - have;
+  const n = Math.min(maxDays, missing);
+  return have + n >= TOPIC_RULE.MIN_BASE_DAYS ? n : 0;
+}
+// start the full download in the background (detached: it carries on after the news is shown). Not when one is
+// already running for any of these searches. NEWSLIST_NO_BACKGROUND=1 turns it off (tests).
+export function startBackground(queries, nowMs = Date.now()) {
+  if (process.env.NEWSLIST_NO_BACKGROUND === "1") return false;
+  if (queries.some(q => downloadBusy(historyFile(q), nowMs))) return false;
+  const child = spawn(process.execPath, [fileURLToPath(import.meta.url)], { detached: true, stdio: "ignore", windowsHide: true, env: process.env });
+  child.unref();
+  return true;
+}
 // download missing baseline days (slow pace: about 8 s per day; all at once ~4 min per search)
 // quick (the morning run): only the newest QUICK_DAYS missing days, so the flag catches up over a few mornings
 // even if the full download (`node scripts/headlines.mjs`) never runs
@@ -70,9 +88,9 @@ export async function fillHistory(query, { nowMs = Date.now(), log = console.err
   // once risk Google blocking both)
   const busy = quick && downloadBusy(f, nowMs);
   const mark = () => { if (!quick) fs.writeFileSync(markerFile(f), JSON.stringify({ pid: process.pid, at: Date.now() })); };
-  const todo = busy ? [] : quick ? missing.slice(0, maxDays) : missing;
+  const todo = busy ? [] : quick ? missing.slice(0, quickDays(h, nowMs, maxDays)) : missing;
   if (busy && missing.length) log(`"${query}": past headlines are downloading in the background (topic flag still learning)`);
-  else if (quick && missing.length > todo.length) log(`"${query}": topic flag still learning (${missing.length} past days missing, ${todo.length} downloaded now)`);
+  else if (quick && missing.length > todo.length) log(`"${query}": topic flag still learning (${missing.length} past days missing, ${todo.length} downloaded now${todo.length ? "" : "; the rest download in the background"})`);
   if (!quick && missing.length > 3) log(`"${query}": downloading ${missing.length} days of past headlines (about ${Math.ceil(missing.length * pause / 60000)} min, first time only)`);
   try {
     for (const [k, d] of todo.entries()) {

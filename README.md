@@ -34,6 +34,7 @@ Every name and number above was checked by code against the real headlines befor
 /plugin install my-personal-newslist@my-personal-newslist
 ```
 Then say **"set up my watchlist: Bitcoin, Nvidia, oil and AI models"**, and after that **"what's my news?"**.
+The news takes about 15 seconds for 4 items, the first time too.
 Codex and other ways to install are [below](#install).
 
 ## What it does

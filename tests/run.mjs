@@ -395,12 +395,15 @@ console.log("\n20. The topic flag catches up a few days each morning");
       if (calls === 2) { const f = H.historyFile("x"); const d = JSON.parse(fs.readFileSync(f, "utf8")); d.days["2026-11-20"] = [{ t: "bg", o: "o" }]; fs.writeFileSync(f, JSON.stringify(d)); }
       return { ok: true, status: 200, text: async () => "<rss><channel><item><title>x news - Outlet</title><source>Outlet</source><pubDate>Thu, 10 Dec 2026 10:00:00 GMT</pubDate><link>https://e.x/1</link></item></channel></rss>" }; };
     const now = Date.parse("2026-12-12T07:00:00Z"), log = () => {};
+    // 4 old days already saved (4 + 3 new = 7, enough for the flag, so the morning run fetches 3)
+    fs.mkdirSync(${JSON.stringify(path.join(home, "data/state"))}, { recursive: true });
+    fs.writeFileSync(H.historyFile("x"), JSON.stringify({ query: "x", days: Object.fromEntries(["2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17"].map(d => [d, [{ t: "old", o: "o" }]])) }));
     const a = await H.fillHistory("x", { nowMs: now, quick: true, pause: 0, log });
     const b = await H.fillHistory("x", { nowMs: now, quick: true, pause: 0, log });
     const disk = JSON.parse(fs.readFileSync(H.historyFile("x"), "utf8"));
     console.log(JSON.stringify({ calls, first: Object.keys(a.days).sort(), disk: Object.keys(disk.days).sort() }));`;
   const out = JSON.parse(execFileSync("node", ["--input-type=module", "-e", script], { env: { ...process.env, NEWSLIST_HOME: home }, encoding: "utf8" }).trim());
-  t("a morning downloads only the 3 newest missing days", () => eq(out.first.filter(d => d !== "2026-11-20"), ["2026-12-08", "2026-12-09", "2026-12-10"]));
+  t("a morning downloads only the 3 newest missing days", () => eq(out.first.filter(d => d > "2026-12-01"), ["2026-12-08", "2026-12-09", "2026-12-10"]));
   t("the next morning continues further back", () => ok(out.disk.includes("2026-12-05") && out.calls === 6, JSON.stringify(out)));
   t("days written by another download meanwhile are kept", () => ok(out.disk.includes("2026-11-20"), out.disk.join(",")));
 }
@@ -426,7 +429,7 @@ console.log("\n22. Computer pop-up on Mac, Linux and Windows");
 {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "receipts-busy-"));
   const script = `const H = await import(${JSON.stringify(path.join(ROOT, "scripts/headlines.mjs"))}); const fs = await import("node:fs");
-    fs.mkdirSync(${JSON.stringify(path.join(home, "data/state"))}, { recursive: true }); fs.writeFileSync(H.historyFile("x"), JSON.stringify({ query: "x", days: {} }));
+    fs.mkdirSync(${JSON.stringify(path.join(home, "data/state"))}, { recursive: true }); fs.writeFileSync(H.historyFile("x"), JSON.stringify({ query: "x", days: Object.fromEntries(H.wantedDays(Date.now()).slice(0, 4).map(d => [d, [{ t: "old", o: "o" }]])) }));
     if (process.env.MARK === "live") fs.writeFileSync(H.markerFile(H.historyFile("x")), JSON.stringify({ pid: process.pid, at: Date.now() }));
     if (process.env.MARK === "dead") fs.writeFileSync(H.markerFile(H.historyFile("x")), JSON.stringify({ pid: 999999, at: Date.now() }));
     let calls = 0; globalThis.fetch = async () => { calls++; throw new Error("no"); };
@@ -435,6 +438,28 @@ console.log("\n22. Computer pop-up on Mac, Linux and Windows");
   t("20. while the setup download is still running, the morning run leaves that search alone", () => eq(run("live"), "0"));
   t("20. a file just written by an earlier morning run is not a download: the morning run catches up (bug found 2026-12-21)", () => eq(run("none"), "3"));
   t("20. a marker left by a download that died does not block", () => eq(run("dead"), "3"));
+}
+
+console.log("\n35. Faster first run: no waiting for past headlines that cannot make a flag yet");
+{
+  const H = await import("../scripts/headlines.mjs");
+  const now = Date.parse("2026-12-26T09:00:00Z"), days = H.wantedDays(now), with_ = n => ({ days: Object.fromEntries(days.slice(0, n).map(d => [d, []])) });
+  t("a new user (no past days): fetch none now, the background download does them", () => eq(H.quickDays(with_(0), now), 0));
+  t("3 days saved: 3 more still is not 7, fetch none", () => eq(H.quickDays(with_(3), now), 0));
+  t("4 days saved: 3 more makes 7, the flag works today, fetch 3", () => eq(H.quickDays(with_(4), now), 3));
+  t("27 of 28 days saved: fetch the 1 missing", () => eq(H.quickDays(with_(27), now), 1));
+  t("all 28 saved: nothing to fetch", () => eq(H.quickDays(with_(28), now), 0));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "newslist-bg-"));
+  const script = `const H = await import(${JSON.stringify(path.join(ROOT, "scripts/headlines.mjs"))}); const fs = await import("node:fs");
+    fs.mkdirSync(${JSON.stringify(path.join(home, "data/state"))}, { recursive: true });
+    let calls = 0; globalThis.fetch = async () => { calls++; throw new Error("no"); };
+    await H.fillHistory("x", { quick: true, pause: 0, log: () => {} });
+    if (process.env.MARK === "live") fs.writeFileSync(H.markerFile(H.historyFile("x")), JSON.stringify({ pid: process.pid, at: Date.now() }));
+    console.log(calls + " " + H.startBackground(["x"]));`;
+  const run = (env) => execFileSync("node", ["--input-type=module", "-e", script], { env: { ...process.env, NEWSLIST_HOME: home, ...env }, encoding: "utf8" }).trim();
+  t("a new user's first news makes no past-day searches", () => eq(run({ NEWSLIST_NO_BACKGROUND: "1" }).split(" ")[0], "0"));
+  t("the background download is not started twice", () => eq(run({ MARK: "live" }), "0 false"));
+  t("NEWSLIST_NO_BACKGROUND=1 turns it off", () => eq(run({ NEWSLIST_NO_BACKGROUND: "1" }), "0 false"));
 }
 
 console.log("\n23. Likes and dislikes");

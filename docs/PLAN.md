@@ -268,3 +268,6 @@ flags never appear if the first headline download never runs (no slow catch-up);
   demos moved into docs/ (cards still tested there); example watchlist uses Yahoo for Bitcoin history.
 - Tests on GitHub (2026-12-26): runs on every push, Node 20/22/24, no internet; README badge. One test fixed that
   failed in American time zones (the test time, not the product).
+- Faster first run (2026-12-26): 2 s between searches instead of 8 (proved: 41 real searches, none refused); the
+  morning run fetches past days only when that makes the topic flag work today, else the news starts the full
+  download in the background. Real first run, 4 items: 1:53 -> 15 s.
