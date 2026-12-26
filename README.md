@@ -1,5 +1,7 @@
 # My Personal Newslist
 
+[![tests](https://github.com/Alvvays7/my-personal-newslist/actions/workflows/tests.yml/badge.svg)](https://github.com/Alvvays7/my-personal-newslist/actions/workflows/tests.yml) [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Your morning news in plain English, for only the things you follow.**
 Free. Runs on your own Claude Code or Codex. No account, no server, no ads.
 

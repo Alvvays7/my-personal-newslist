@@ -575,7 +575,7 @@ console.log("\n31. News levels: quick, normal (default), newspaper, deep");
   });
   t("the stories tell Claude the level", () => { ok(likesText({ notes: [] }, []).includes("Level: 2 NORMAL. At most 2 lines")); ok(likesText({ notes: [], level: 4 }, []).includes("Level: 4 DEEP. At most 8 lines")); });
   const silver = { source: "Yahoo Finance", value: 43.29, change_pct: -1.4, basis: "day", prev_date: "2026-12-10", as_of: "2026-12-11", currency: "USD", periods: [{ label: "1 week", pct: -5.2 }] };
-  const btc = { source: "CoinGecko", value: 47683, change_pct: 1.9, basis: "24h", as_of: "2026-12-13T06:00:00Z", currency: "USD" };
+  const btc = { source: "CoinGecko", value: 47683, change_pct: 1.9, basis: "24h", as_of: "2026-12-13T10:00:00Z", currency: "USD" };
   const now = Date.parse("2026-12-13T08:00:00Z");
   t("simple price is the price alone; old prices still say how old; a failure says so", () => {
     eq(shortPrice(silver, now), "$43.29"); eq(shortPrice(silver, Date.parse("2026-12-17T08:00:00Z")), "$43.29 (6 days old)"); eq(shortPrice({ error: "HTTP 500" }, now), "price unavailable today");

@@ -266,3 +266,5 @@ flags never appear if the first headline download never runs (no slow catch-up);
   list. Open: "F1" short name refused, slow first run, long level-4 links in chat.
 - GitHub cleanup (2026-12-26): README opens with a real news run and a quick start; notes and the old claim-card
   demos moved into docs/ (cards still tested there); example watchlist uses Yahoo for Bitcoin history.
+- Tests on GitHub (2026-12-26): runs on every push, Node 20/22/24, no internet; README badge. One test fixed that
+  failed in American time zones (the test time, not the product).
