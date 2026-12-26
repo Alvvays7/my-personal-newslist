@@ -118,7 +118,7 @@ t("render refuses a corrupted run", () => {
 console.log("\n9. Claim cards: real card passes, corrupted copies fail");
 const ta = async (name, fn) => { try { await fn(); pass++; console.log("  ok   " + name); } catch (e) { fail++; console.log("  FAIL " + name + "\n       " + e.message); } };
 const cardFx = path.join(FX, "card-btc-quantum");
-const cardDirs = fs.existsSync(path.join(ROOT, "cards")) ? fs.readdirSync(path.join(ROOT, "cards")).map(c => path.join(ROOT, "cards", c)).filter(c => fs.existsSync(path.join(c, "card.json"))) : [];
+const cardDirs = fs.existsSync(path.join(ROOT, "docs/examples/cards")) ? fs.readdirSync(path.join(ROOT, "docs/examples/cards")).map(c => path.join(ROOT, "docs/examples/cards", c)).filter(c => fs.existsSync(path.join(c, "card.json"))) : [];
 for (const d of [cardFx, ...cardDirs]) await ta(`card ${path.basename(d)} passes`, async () => eq((await verifyCard(d)).problems, []));
 async function corruptCard(name, fn, expect) {
   await ta(name, async () => {

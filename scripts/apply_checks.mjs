@@ -1,4 +1,4 @@
-// Merges Claude's fact-checks into a briefing and REFUSES bad ones (rules from FACTCHECK.md).
+// Merges Claude's fact-checks into a briefing and REFUSES bad ones (rules from docs/FACTCHECK.md).
 // Usage: node scripts/apply_checks.mjs <run-dir>
 // Reads <run-dir>/checks.json:
 //   { "<item id>#<news index>": { "label": "...", "why": "one plain sentence",

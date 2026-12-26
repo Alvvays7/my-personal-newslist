@@ -264,3 +264,5 @@ flags never appear if the first headline download never runs (no slow catch-up);
   "downloading" message (now a live marker from the real download, not file age), old re-dated articles (skill rule),
   links with no lines, likes list shows level and names, README/plugin description, rounding, UTC label, page quiet
   list. Open: "F1" short name refused, slow first run, long level-4 links in chat.
+- GitHub cleanup (2026-12-26): README opens with a real news run and a quick start; notes and the old claim-card
+  demos moved into docs/ (cards still tested there); example watchlist uses Yahoo for Bitcoin history.

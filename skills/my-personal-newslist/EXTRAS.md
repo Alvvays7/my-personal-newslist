@@ -1,5 +1,5 @@
 # My Personal Newslist: extras (only when the user asks)
-Not part of the morning news. Older, slower tools that still work. Rules for fact-check labels: FACTCHECK.md.
+Not part of the morning news. Older, slower tools that still work. Rules for fact-check labels: docs/FACTCHECK.md.
 
 ## Full fact-checked briefing
 Run from the project root.
@@ -16,11 +16,11 @@ If it reports errors, keep going; they will be shown in the briefing.
 Open `<run>/briefing.json`. For each item, each entry in `news[]` (index 0, 1, 2...):
 1. Find the article. The `url` is a Google News redirect. If it won't open, search the exact headline + outlet.
    If you can't read it (paywall, blocked), say so: the label is then at best UNVERIFIED.
-2. Split it into claims: number, event, cause, opinion (FACTCHECK.md section 1).
+2. Split it into claims: number, event, cause, opinion (docs/FACTCHECK.md section 1).
 3. Check:
    - **Numbers about a watched item:** use the run's own data, never memory:
      `node "${CLAUDE_PLUGIN_ROOT}/scripts/lookup.mjs" <run> list` then `node "${CLAUDE_PLUGIN_ROOT}/scripts/lookup.mjs" <run> <series-key> <date> [<date2>]`
-     Tolerances are in FACTCHECK.md section 3. Daily data can't check intraday claims: say so.
+     Tolerances are in docs/FACTCHECK.md section 3. Daily data can't check intraday claims: say so.
    - **Events:** find the primary source (company, regulator, central bank, paper, official statement),
      or 2+ outlets that did their own reporting. Copies of one wire story count as ONE source.
    - **Cause claims** ("X fell because of Y"): at best PARTLY VERIFIED: "timing matches, cause not proven".

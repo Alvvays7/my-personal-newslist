@@ -146,7 +146,7 @@
     "news_counts": [
       {
         "id": "bq",
-        "file": "data/news_counts/bitcoin-quantum.json"
+        "file": "docs/examples/news_counts/bitcoin-quantum.json"
       }
     ],
     "facts": [

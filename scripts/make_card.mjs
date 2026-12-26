@@ -1,9 +1,9 @@
 // Builds a Receipts claim card from a spec. Claude writes the spec; CODE computes every number.
-// Usage: node scripts/make_card.mjs cards/specs/<id>.json
-// Writes cards/<id>/card.json, cards/<id>/raw/ (every download) and cards/<id>/card.html.
+// Usage: node scripts/make_card.mjs docs/examples/cards/specs/<id>.json
+// Writes docs/examples/cards/<id>/ (card.json, raw/ with every download, card.html).
 //
 // Spec rules (enforced):
-//  - verdict.label is one of the six verdicts (RECEIPTS_RULES.md)
+//  - verdict.label is one of the six verdicts (docs/RECEIPTS_RULES.md)
 //  - verdict.sentence, notes, fact labels and mark labels contain NO digits: numbers only enter through
 //    placeholders like {peak_to_spike.change}, filled by code from real data
 //  - every series has a "measures" and "does_not_measure" (or is in sources.KNOWN)
@@ -27,7 +27,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // ---------- build ----------
 if (process.argv[1] && process.argv[1].endsWith("make_card.mjs")) {
   const spec = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-  const dir = path.join(ROOT, "cards", spec.id), rawDir = path.join(dir, "raw");
+  const dir = path.join(ROOT, "docs/examples/cards", spec.id), rawDir = path.join(dir, "raw");
   fs.mkdirSync(rawDir, { recursive: true });
   const problems = [];
   if (!VERDICTS.includes(spec.verdict.label)) problems.push(`verdict "${spec.verdict.label}" is not one of ${VERDICTS.join(", ")}`);
@@ -76,7 +76,7 @@ if (process.argv[1] && process.argv[1].endsWith("make_card.mjs")) {
   // the build fails if the card doesn't recompute from its own raw data
   const v = await verifyCard(dir);
   if (v.problems.length) { fs.rmSync(path.join(dir, "card.html")); console.error("REFUSED: card failed verification (card.html removed):\n- " + v.problems.join("\n- ")); process.exit(1); }
-  console.log(`wrote cards/${spec.id}/card.json and card.html (verified)`);
+  console.log(`wrote docs/examples/cards/${spec.id}/card.json and card.html (verified)`);
   console.log(`verdict: ${card.verdict.label}: ${card.verdict.sentence}`);
   for (const [id, f] of Object.entries(facts)) console.log(`  ${id}: ${JSON.stringify(Object.fromEntries(Object.entries(f).filter(([k]) => !["kind", "label", "series", "id", "counts"].includes(k))))}`);
 }

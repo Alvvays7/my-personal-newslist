@@ -9,7 +9,7 @@
     "cause": "quantum computing risks"
   },
   "series": [{ "source": "fred", "id": "CBBTCUSD" }],
-  "news_counts": [{ "id": "bq", "file": "data/news_counts/bitcoin-quantum.json" }],
+  "news_counts": [{ "id": "bq", "file": "docs/examples/news_counts/bitcoin-quantum.json" }],
   "facts": [
     { "id": "spike", "kind": "first_spike", "label": "First quantum news spike", "counts": "bq", "from": "2026-11-01" },
     { "id": "before", "kind": "change", "label": "Peak to the day before the spike", "series": "fred:CBBTCUSD", "from": "peak:2024-01-01..2026-12-02", "to": "2026-12-02" },

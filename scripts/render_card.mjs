@@ -1,5 +1,5 @@
 // Renders a claim card (card.json) as one self-contained 16:9 HTML page. No frameworks.
-// Usage: node scripts/render_card.mjs cards/<id>     (re-renders card.html from card.json + raw/)
+// Usage: node scripts/render_card.mjs docs/examples/cards/<id>     (re-renders card.html from card.json + raw/)
 import fs from "node:fs";
 import path from "node:path";
 

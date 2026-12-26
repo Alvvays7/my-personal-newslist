@@ -12,8 +12,8 @@
         "id": "bitcoin"
       },
       "history": {
-        "source": "fred",
-        "id": "CBBTCUSD"
+        "source": "yahoo",
+        "id": "BTC-USD"
       },
       "news_queries": [
         "bitcoin"

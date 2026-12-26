@@ -1,11 +1,38 @@
 # My Personal Newslist
 
-Your morning news, in plain English, for only the things you follow.
+**Your morning news in plain English, for only the things you follow.**
+Free. Runs on your own Claude Code or Codex. No account, no server, no ads.
 
-Instead of opening five news apps, open Claude Code (or Codex) and ask **"what's my news?"**.
-It reads the latest news for each thing you follow and tells you only what matters, in a few short lines.
+You ask **"what's my news?"** and get this (a real run, Dec 26, 2026):
 
-> **Status: early, work in progress.** Not for trading. No buy/sell advice, ever.
+> **Bitcoin** · $49,366
+> - US spot Bitcoin ETFs are heading for their first year of net outflows.
+> - China plans to widen its curbs on Bitcoin mining.
+>
+> **Nvidia** · $141.83
+> - SpaceX is reportedly buying $250 billion of AI chips from Nvidia.
+> - Short bets against Nvidia hit their highest level since March 2023.
+>
+> **Oil** · $80.93
+> - Iran says tankers hit mines near Hormuz.
+> - Oil rose after Russia-Ukraine talks ended abruptly.
+>
+> **AI models**
+> - Musk says Grok 4.8 ships next week and Grok 4.9 in January.
+> - Tencent released open weights for its Hy4.1 flash model.
+
+Out of about 300 headlines that day, it kept 8. No predictions, no "a famous investor says", no clickbait.
+Every name and number above was checked by code against the real headlines before it was shown.
+
+**Not for trading. No buy/sell advice, ever.** Early, work in progress.
+
+## Quick start (Claude Code)
+```
+/plugin marketplace add Alvvays7/my-personal-newslist
+/plugin install my-personal-newslist@my-personal-newslist
+```
+Then say **"set up my watchlist: Bitcoin, Nvidia, oil and AI models"**, and after that **"what's my news?"**.
+Codex and other ways to install are [below](#install).
 
 ## What it does
 - **Short, plain news:** 1 to 2 lines per item by default, only news that matters. For anything with a price,
@@ -23,7 +50,6 @@ It reads the latest news for each thing you follow and tells you only what matte
   "Start fresh" shows the full last 24 hours.
 - **Ask more:** "tell me more about that", "why did that happen?" (only from headlines), "send me the links".
 
-Free: runs on your own Claude Code / Codex. No server, no account, no database.
 News comes from Google News search; prices from Yahoo Finance, CoinGecko and FRED; US Fed rates from the New York Fed.
 Needs [Node.js](https://nodejs.org) 20+. No packages to install.
 
@@ -59,6 +85,7 @@ Claude Code: `/plugin marketplace update my-personal-newslist`. Codex: `git pull
 
 ## For developers
 Run the tests (must say ALL PASSED): `node tests/run.mjs`. The skill is in `skills/my-personal-newslist/`.
+How it was built and the fact-check rules: [docs/](docs/).
 
 ## Planned, slowly
 European Central Bank rate changes in the history lines, then sentiment.

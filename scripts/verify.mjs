@@ -1,5 +1,5 @@
 // Recomputes every number in a run from its saved raw downloads. Any mismatch = FAIL.
-// Usage: node scripts/verify.mjs [run-dir or card-dir ...]   (no argument: every run in data/runs and every card in cards/)
+// Usage: node scripts/verify.mjs [run-dir or card-dir ...]   (no argument: every run in data/runs and every card in docs/examples/cards/)
 // Exit code 1 if any run has a problem.
 //
 // Checks:
@@ -236,7 +236,7 @@ if (process.argv[1] && process.argv[1].endsWith("verify.mjs")) {
   let dirs = process.argv.slice(2);
   if (!dirs.length) {
     dirs = fs.readdirSync(path.join(HOME, "data/runs")).sort().map(r => path.join(HOME, "data/runs", r));
-    const cd = path.join(ROOT, "cards");
+    const cd = path.join(ROOT, "docs/examples/cards");
     if (fs.existsSync(cd)) dirs.push(...fs.readdirSync(cd).map(c => path.join(cd, c)).filter(c => fs.existsSync(path.join(c, "card.json"))));
   }
   let bad = 0;

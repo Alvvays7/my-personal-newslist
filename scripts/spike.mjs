@@ -1,5 +1,5 @@
 // News spike detector. Reads a daily counts file and flags spike days.
-// Usage: node scripts/spike.mjs data/news_counts/bitcoin-quantum.json
+// Usage: node scripts/spike.mjs docs/examples/news_counts/bitcoin-quantum.json
 //
 // Rule (approved by owner, 2026-12-10; no WATCH level for now):
 //   baseline = MEDIAN of up to the previous BASELINE_DAYS full days (median ignores one-off busy days)
